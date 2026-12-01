@@ -31,7 +31,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { HISTORICAL_ARCHIVE } from "@shared/archive";
-import { AREA_META } from "@shared/vocational";
+import { AREA_META, getAreaMeta } from "@shared/vocational";
 import { InstitutionalFooter } from "@/components/InstitutionalFooter";
 
 const chartColors = ["#1976b7", "#10a979", "#f3a737", "#c55337", "#75cff7", "#248277"];
@@ -435,16 +435,16 @@ export default function AdminDashboard() {
                 </span>
                 <div>
                   <p className="text-xs font-black uppercase tracking-[0.14em] text-[#1976b7]">
-                    Catálogo Único Oficial
+                    Oferta Educativa 2027 · IES N.° 11
                   </p>
                   <p className="mt-0.5 font-display text-base font-extrabold text-[#102d54]">
-                    18 Tecnicaturas Superiores del IES N.° 11
+                    13 Tecnicaturas Superiores · Oferta Educativa 2027
                   </p>
                 </div>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dff7ef] px-3.5 py-1.5 text-xs font-black text-[#08714d]">
                 <span className="h-2 w-2 rounded-full bg-[#10a979]" />
-                Oferta Oficial Vigente
+                6 Áreas Oficiales · Gestión Estatal
               </span>
             </div>
 
@@ -493,12 +493,12 @@ export default function AdminDashboard() {
                 {/* Ranking de Carreras */}
                 <div className="rounded-[1.65rem] border border-white bg-white p-6 shadow-sm">
                   <h3 className="font-display text-xl font-extrabold text-[#102d54]">
-                    Ranking de las 18 Tecnicaturas Superiores
+                    Ranking de las 13 Tecnicaturas Superiores
                   </h3>
                   <p className="mb-4 text-xs font-semibold text-[#526064]">
-                    Frecuencia de afinidad número uno por tecnicatura
+                    Frecuencia de afinidad número uno por tecnicatura (Oferta Educativa 2027)
                   </p>
-                  <div className="h-[650px]">
+                  <div className="h-[560px]">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         data={visibleRanking}
@@ -509,7 +509,7 @@ export default function AdminDashboard() {
                         <YAxis
                           type="category"
                           dataKey="short"
-                          width={140}
+                          width={150}
                           axisLine={false}
                           tickLine={false}
                           tick={{ fontSize: 11, fontWeight: 700, fill: "#526064" }}
@@ -521,11 +521,11 @@ export default function AdminDashboard() {
                             boxShadow: "0 12px 28px rgba(23,33,36,.14)",
                           }}
                         />
-                        <Bar dataKey="count" radius={[0, 8, 8, 0]} fill="#406bff">
+                        <Bar dataKey="count" radius={[0, 8, 8, 0]} fill="#1976b7">
                           {visibleRanking.map((item: any) => (
                             <Cell
                               key={item.program}
-                              fill={AREA_META[item.area as keyof typeof AREA_META]?.color ?? "#406bff"}
+                              fill={getAreaMeta(item.area).color}
                             />
                           ))}
                         </Bar>
@@ -539,10 +539,10 @@ export default function AdminDashboard() {
                   {/* Áreas Vocacionales */}
                   <div className="rounded-[1.65rem] border border-white bg-white p-6 shadow-sm">
                     <h3 className="font-display text-lg font-extrabold text-[#102d54]">
-                      Áreas Vocacionales
+                      6 Áreas Oficiales (2027)
                     </h3>
                     <p className="mb-3 text-xs font-semibold text-[#526064]">
-                      Distribución porcentual por área del conocimiento
+                      Distribución por área oficial del conocimiento
                     </p>
                     <div className="h-[220px]">
                       <ResponsiveContainer width="100%" height="100%">
@@ -558,10 +558,7 @@ export default function AdminDashboard() {
                             {areaData.map((item: any) => (
                               <Cell
                                 key={item.label}
-                                fill={
-                                  AREA_META[item.label as keyof typeof AREA_META]?.color ??
-                                  "#406bff"
-                                }
+                                fill={getAreaMeta(item.label).color}
                               />
                             ))}
                           </Pie>
@@ -577,11 +574,9 @@ export default function AdminDashboard() {
                         >
                           <span className="flex items-center gap-2 text-[#526064]">
                             <i
-                              className="h-2.5 w-2.5 rounded-full"
+                              className="h-2.5 w-2.5 shrink-0 rounded-full"
                               style={{
-                                background:
-                                  AREA_META[item.label as keyof typeof AREA_META]?.color ??
-                                  "#406bff",
+                                background: getAreaMeta(item.label).color,
                               }}
                             />
                             {item.label}

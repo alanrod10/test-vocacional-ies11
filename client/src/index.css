@@ -148,4 +148,40 @@ button:disabled { cursor: not-allowed; }
   }
 }
 
-.question-step .grid.grid-cols-12[aria-hidden="true"] { grid-template-columns: repeat(14, minmax(0, 1fr)); }
+.progress-segments-grid {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .result-comparison,
+  .result-comparison > div,
+  .overflow-x-auto {
+    overflow: visible !important;
+  }
+  .result-comparison table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+  }
+  .result-comparison th,
+  .result-comparison td {
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    font-size: 11px !important;
+    padding: 6px !important;
+  }
+  .comparison-card,
+  .comparison-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

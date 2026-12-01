@@ -101,7 +101,7 @@ const assessmentInput = z.object({
   dataConsent: z.boolean().refine((value) => value, "Necesitamos tu consentimiento para guardar el resultado."),
   selections: z.union([
     strictSelectionsRecordSchema,
-    z.array(z.number().int().min(0).max(2)).length(QUESTIONS.length),
+    z.array(z.number().int().min(0).max(3)).length(QUESTIONS.length),
   ]),
 }).refine((data) => data.age !== undefined || data.ageGroup !== undefined, {
   message: "Debés indicar tu edad o grupo de edad.",
@@ -290,7 +290,7 @@ function calculateCatalogAnalytics(
   let tieCount = 0;
 
   rows.forEach((row) => {
-    const prog = PROGRAMS[row.resultProgram] ? row.resultProgram : (LEGACY_NAME_ALIASES[row.resultProgram] ?? row.resultProgram);
+    const prog = LEGACY_NAME_ALIASES[row.resultProgram] ?? row.resultProgram;
     if (programCounts[prog] !== undefined) {
       programCounts[prog] = (programCounts[prog] ?? 0) + 1;
     }
@@ -298,7 +298,7 @@ function calculateCatalogAnalytics(
     const storedTopThree = (row.scoreSnapshot || [])
       .map((item) => ({
         ...item,
-        program: PROGRAMS[item.program] ? item.program : (LEGACY_NAME_ALIASES[item.program] ?? item.program),
+        program: LEGACY_NAME_ALIASES[item.program] ?? item.program,
       }))
       .filter((item) => programNames.includes(item.program))
       .slice(0, 3);
@@ -382,7 +382,7 @@ export function calculateAnalytics(
 
   const officialView = {
     version: activeVersion,
-    label: "Catálogo Único Oficial (18 Tecnicaturas Superiores)",
+    label: "Oferta Educativa 2027 (13 Tecnicaturas Superiores)",
     programCount: PROGRAM_NAMES.length,
     ...officialAnalytics,
   };

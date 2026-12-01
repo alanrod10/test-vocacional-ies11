@@ -1,313 +1,193 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  ACTIVE_PROGRAMS,
   ACTIVE_PROGRAM_NAMES,
-  CANDIDATE_V2_PROGRAM_IDS,
-  CANDIDATE_V2_PROGRAM_NAMES,
-  CANDIDATE_V2_PROGRAMS,
+  CATALOG_VERSION,
+  COMPETENCY_KEYS,
+  ENGINE_VERSION,
   getAnchorScores,
   getInterestProfile,
   getInterestProfileLegacy,
   hasScorableSignal,
-  hasScorableSignalV2,
   hasScorableSignalLegacy,
+  hasScorableSignalV2,
+  INSTITUTIONAL_BROCHURE,
   INTEREST_KEYS,
-  PROGRAM_NAMES,
+  LEGACY_QUESTIONS,
+  OFFICIAL_AREA_KEYS,
+  PROGRAM_CATALOG,
+  QUESTIONNAIRE_VERSION,
   QUESTIONS,
   QUESTIONS_V2,
-  LEGACY_QUESTIONS,
+  RETIRED_PROGRAMS,
   scoreSelections,
-  scoreSelectionsV2,
   scoreSelectionsLegacy,
+  scoreSelectionsV2,
 } from "./vocational";
-import { runEngineSimulation } from "../scripts/simulateEngine";
+import { formatSimulationReport, runEngineSimulation } from "../scripts/simulateEngine";
 
-describe("Laboratorio del Motor: Pruebas Sintéticas y Simulaciones (Sección 12.3)", () => {
-  describe("1. Respuestas en Línea Recta", () => {
-    it("línea recta Opción 0 (siempre la primera alternativa no-neutral) favorece Acompañante Terapéutico seguido de Agente Sanitario y Gerontología", () => {
-      const lineA = LEGACY_QUESTIONS.map(() => 0);
-      const scores = scoreSelectionsLegacy(lineA);
+describe("Laboratorio Psicométrico — Oferta Educativa 2027 (Motor v3 · 26 Situaciones · 13 Carreras)", () => {
+  describe("1. Integridad del Catálogo Oficial 2027 y PDFs Estáticos", () => {
+    it("verifica las 13 tecnicaturas activas, 7 retiradas, 6 áreas oficiales y existencia de los 14 PDFs", () => {
+      expect(CATALOG_VERSION).toBe("2027.01-oferta-13");
+      expect(QUESTIONNAIRE_VERSION).toBe("2027.01-escenarios-26");
+      expect(ENGINE_VERSION).toBe("2027.01-v3-competencias");
 
-      expect(hasScorableSignalLegacy(lineA)).toBe(true);
-      expect(scores).toHaveLength(18);
-      // Con las 18 TS activas y todas las opciones 0, lidera Acompañante Terapéutico (86), seguido de Agente Sanitario y Gerontología empatados en 72
-      expect(scores[0].program).toBe("TS en Acompañante Terapéutico");
-      expect(scores[0].score).toBe(86);
-      expect(scores[1].program).toBe("TS en Agente Sanitario y Promotor de la Salud");
-      expect(scores[1].score).toBe(72);
-      expect(scores[2].program).toBe("TS en Gerontología");
-      expect(scores[2].score).toBe(72);
-      expect(scores[0].area).toBe("Salud y Bienestar");
-    });
+      expect(ACTIVE_PROGRAMS).toHaveLength(13);
+      expect(ACTIVE_PROGRAM_NAMES).toHaveLength(13);
+      expect(RETIRED_PROGRAMS).toHaveLength(7);
+      expect(PROGRAM_CATALOG).toHaveLength(20);
+      expect(OFFICIAL_AREA_KEYS).toHaveLength(6);
 
-    it("línea recta Opción 1 (siempre la segunda alternativa no-neutral) favorece Gestión de Energías Renovables", () => {
-      const nonNeutralQuestions = LEGACY_QUESTIONS.filter((q) => !q.institutional);
-      const lineB: Record<string, string> = {};
-      nonNeutralQuestions.forEach((q) => {
-        const nonNeutral = q.options.filter((opt) => !opt.neutral);
-        lineB[q.id] = (nonNeutral[1] ?? nonNeutral[0]).id;
-      });
-
-      const scores = scoreSelectionsLegacy(lineB);
-      expect(scores[0].program).toBe("TS en Gestión de Energía Renovable");
-      expect(scores[0].score).toBe(82);
-      expect(scores[0].area).toBe("Industria, Ambiente y Seguridad");
-    });
-
-    it("línea recta Opción 2 favorece Tecnología de los Alimentos", () => {
-      const nonNeutralQuestions = LEGACY_QUESTIONS.filter((q) => !q.institutional);
-      const lineC: Record<string, string> = {};
-      nonNeutralQuestions.forEach((q) => {
-        const nonNeutral = q.options.filter((opt) => !opt.neutral);
-        lineC[q.id] = (nonNeutral[2] ?? nonNeutral.at(-1)!).id;
-      });
-
-      const scores = scoreSelectionsLegacy(lineC);
-      expect(scores[0].program).toBe("TS en Tecnología de los Alimentos");
-      expect(scores[0].score).toBe(72);
-      expect(scores[0].area).toBe("Industria, Ambiente y Seguridad");
-    });
-
-    it("línea recta Opción 3 favorece Cocinas Regionales y Cultura Alimentaria", () => {
-      const nonNeutralQuestions = LEGACY_QUESTIONS.filter((q) => !q.institutional);
-      const lineD: Record<string, string> = {};
-      nonNeutralQuestions.forEach((q) => {
-        const nonNeutral = q.options.filter((opt) => !opt.neutral);
-        lineD[q.id] = (nonNeutral[3] ?? nonNeutral.at(-1)!).id;
-      });
-
-      const scores = scoreSelectionsLegacy(lineD);
-      expect(scores[0].program).toBe("TS en Cocinas Regionales y Cultura Alimentaria");
-      expect(scores[0].score).toBe(69);
-      expect(scores[0].area).toBe("Gastronomía, Turismo y Patrimonio");
-    });
-  });
-
-  describe("2. Caso Límite: Todo Neutral (Cero Señal)", () => {
-    it("13 respuestas neutrales es detectado como sin señal y produce vectores nulos", () => {
-      const allNeutral = LEGACY_QUESTIONS.map((q) => q.options.length - 1);
-
-      // Señal no puntuable
-      expect(hasScorableSignalLegacy(allNeutral)).toBe(false);
-
-      // Perfil RIASEC completamente en cero
-      const interestProfile = getInterestProfileLegacy(allNeutral);
-      expect(Object.values(interestProfile).every((val) => val === 0)).toBe(true);
-
-      // Anclajes en cero
-      const anchorScores = getAnchorScores(allNeutral);
-      expect(Object.values(anchorScores).every((val) => val === 0)).toBe(true);
-    });
-
-    it("respuesta todo neutral con IDs estables también es rechazada correctamente", () => {
-      const allNeutralMap: Record<string, string> = {};
-      LEGACY_QUESTIONS.forEach((q) => {
-        allNeutralMap[q.id] = "opt_neutral";
-      });
-
-      expect(hasScorableSignalLegacy(allNeutralMap)).toBe(false);
-      const anchors = getAnchorScores(allNeutralMap);
-      expect(Object.values(anchors).every((val) => val === 0)).toBe(true);
-    });
-  });
-
-  describe("3. Estabilidad y Sensibilidad ante Modificación Unitaria", () => {
-    it("modificar una sola respuesta (P10) altera localmente los puntajes de forma suave y predecible", () => {
-      const baseAnswers = LEGACY_QUESTIONS.map(() => 0);
-      const modifiedAnswers = [...baseAnswers];
-
-      // Cambiar P10 (índice 9): de opción 0 (protocolo/registro) a opción 1 (programación/código)
-      modifiedAnswers[9] = 1;
-
-      const baseScores = scoreSelectionsLegacy(baseAnswers);
-      const modifiedScores = scoreSelectionsLegacy(modifiedAnswers);
-
-      const softwareBase = baseScores.find((p) => p.id === "ts_desarrollo_software")!;
-      const softwareMod = modifiedScores.find((p) => p.id === "ts_desarrollo_software")!;
-
-      // Software debe subir su puntaje (+7 puntos por anclaje e interés investigativo)
-      expect(softwareMod.score).toBeGreaterThan(softwareBase.score);
-      expect(softwareMod.score - softwareBase.score).toBe(7);
-
-      // Gerontología baja su puntaje al perder el protocolo
-      const gerontoBase = baseScores.find((p) => p.id === "ts_gerontologia")!;
-      const gerontoMod = modifiedScores.find((p) => p.id === "ts_gerontologia")!;
-      expect(gerontoMod.score).toBeLessThan(gerontoBase.score);
-
-      // La carrera ganadora sigue perteneciendo al área de Salud y Bienestar (Acompañante Terapéutico en 1.º y Agente Sanitario en 2.º)
-      expect(modifiedScores[0].program).toBe("TS en Acompañante Terapéutico");
-      expect(modifiedScores[0].area).toBe("Salud y Bienestar");
-      expect(modifiedScores[1].program).toBe("TS en Agente Sanitario y Promotor de la Salud");
-    });
-  });
-
-  describe("4. Simulación de Monte Carlo y Modelo Nulo", () => {
-    it("simulación determinista de N = 1.000 confirma presencia de empates y sesgo estructural", () => {
-      const simulation = runEngineSimulation(1000, 12345);
-
-      expect(simulation.totalSimulations).toBe(1000);
-      expect(simulation.expectedPercentage).toBeCloseTo(5.56, 1);
-
-      // Se registran empates exactos en primer puesto
-      expect(simulation.exactTiesCount).toBeGreaterThan(40);
-      expect(simulation.exactTiesPercentage).toBeGreaterThan(4);
-      expect(simulation.exactTiesPercentage).toBeLessThan(10);
-
-      // Todas las 18 carreras activas son evaluadas
-      expect(simulation.programs).toHaveLength(18);
-
-      // Verificación de que Acompañante Terapéutico, Gestión de Energía Renovable y Asistencia Odontológica lideran la sobrerrepresentación en el motor legado
-      const topProgram = simulation.programs[0];
-      expect([
-        "TS en Acompañante Terapéutico",
-        "TS en Asistencia Odontológica",
-        "TS en Gestión de Energía Renovable",
-      ]).toContain(topProgram.name);
-      expect(topProgram.top1Ratio).toBeGreaterThan(1.8);
-
-      // Verificación de que Gerontología se encuentra en la base de la distribución (bloqueo estructural)
-      const lastProgram = simulation.programs.at(-1)!;
-      expect(lastProgram.name).toBe("TS en Gerontología");
-      expect(lastProgram.top1Ratio).toBeLessThan(0.3);
-    });
-  });
-
-  describe("5. Instrumento v2 y Pruebas de Paridad de Acompañamiento Terapéutico (36 Ítems, 18 Carreras)", () => {
-    it("valida la estructura balanceada de QUESTIONS_V2 (36 ítems, exactamente 6 por dimensión RIASEC)", () => {
-      expect(QUESTIONS_V2).toHaveLength(36);
-
-      INTEREST_KEYS.forEach((key) => {
-        const questionsInDim = QUESTIONS_V2.filter((q) => q.options[0].interests[key] === 1);
-        expect(questionsInDim).toHaveLength(6);
-      });
-
-      // Validar opciones estandarizadas: opt_like (+1), opt_neutral (0), opt_dislike (0)
-      QUESTIONS_V2.forEach((q) => {
-        expect(q.options).toHaveLength(3);
-        expect(q.options[0].id).toBe("opt_like");
-        expect(q.options[1].id).toBe("opt_neutral");
-        expect(q.options[1].neutral).toBe(true);
-        expect(q.options[2].id).toBe("opt_dislike");
-      });
-    });
-
-    it("valida el modelado fundamentado de TS en Acompañante Terapéutico y su integración oficial", () => {
-      const atCandidate = CANDIDATE_V2_PROGRAMS.find((p) => p.id === "ts_acompanamiento_terapeutico");
-      expect(atCandidate).toBeDefined();
-      expect(atCandidate?.name).toBe("TS en Acompañante Terapéutico");
-      expect(atCandidate?.status).toBe("activa");
-      expect(atCandidate?.area).toBe("Salud y Bienestar");
-      expect(atCandidate?.interests).toEqual({ R: 1, I: 3, A: 2, S: 5, E: 1, C: 2 });
-      expect(atCandidate?.subjects.length).toBeGreaterThanOrEqual(3);
-      expect(atCandidate?.tasks.length).toBeGreaterThanOrEqual(3);
-
-      // Integración: figura en las 18 carreras públicas activas de producción
-      expect(ACTIVE_PROGRAM_NAMES).toContain("TS en Acompañante Terapéutico");
-      expect(ACTIVE_PROGRAM_NAMES).toHaveLength(18);
-      expect(CANDIDATE_V2_PROGRAM_NAMES).toHaveLength(18);
-    });
-
-    it("evalúa casos de control y detección de señal en el Motor v2", () => {
-      // Todo neutral: sin señal puntuable
-      const allNeutral = QUESTIONS_V2.map(() => 1); // opt_neutral está en índice 1
-      expect(hasScorableSignalV2(allNeutral)).toBe(false);
-
-      // Respuesta enfocada en Social (q_s1 a q_s6 como like, resto neutral)
-      const socialMap: Record<string, string> = {};
-      QUESTIONS_V2.forEach((q) => {
-        socialMap[q.id] = q.id.startsWith("q_s") ? "opt_like" : "opt_neutral";
-      });
-
-      expect(hasScorableSignalV2(socialMap)).toBe(true);
-      const socialRanking = scoreSelectionsV2(socialMap);
-      expect(socialRanking).toHaveLength(18);
-
-      // Las carreras del área Salud y Bienestar / altas en Social deben liderar
-      const top3 = socialRanking.slice(0, 3).map((r) => r.id);
-      expect(top3.some((id) => ["ts_enfermeria", "ts_gerontologia", "ts_acompanamiento_terapeutico", "ts_agente_sanitario"].includes(id))).toBe(true);
-    });
-
-    it("simulación de Monte Carlo (N = 10.000) demuestra paridad del Top 1 y erradicación del colapso estructural", () => {
-      let seed = 12345;
-      function random() {
-        seed = (seed * 9301 + 49297) % 233280;
-        return seed / 233280;
-      }
-
-      const N = 10000;
-      const totalPrograms = CANDIDATE_V2_PROGRAM_NAMES.length; // 18
-      const expectedPercentage = 100 / totalPrograms; // 5.555...%
-
-      const top1Counts: Record<string, number> = Object.fromEntries(CANDIDATE_V2_PROGRAM_NAMES.map((name) => [name, 0]));
-      const top3Counts: Record<string, number> = Object.fromEntries(CANDIDATE_V2_PROGRAM_NAMES.map((name) => [name, 0]));
-      let exactTies = 0;
-
-      for (let i = 0; i < N; i++) {
-        const selections: Record<string, string> = {};
-        QUESTIONS_V2.forEach((q) => {
-          const optIdx = Math.floor(random() * q.options.length);
-          selections[q.id] = q.options[optIdx].id;
-        });
-
-        const ranking = scoreSelectionsV2(selections);
-        if (ranking.length >= 2 && ranking[0].score === ranking[1].score) {
-          exactTies++;
-        }
-
-        top1Counts[ranking[0].program]++;
-        ranking.slice(0, 3).forEach((item) => {
-          top3Counts[item.program]++;
-        });
-      }
-
-      // Imprimir tabla de paridad en consola
-      console.log("\n=========================================================================================");
-      console.log("TABLA DE PARIDAD VOCACIONAL - MOTOR V2 (36 ÍTEMS, 18 CARRERAS INCLUYENDO A.T.)");
-      console.log(`Simulación Monte Carlo N = ${N.toLocaleString()} iteraciones sintéticas aleatorias uniformes`);
-      console.log(`Porcentaje esperado uniforme (1/18): ${expectedPercentage.toFixed(2)}%`);
-      console.log("-----------------------------------------------------------------------------------------");
-      console.log(
-        "Programa".padEnd(46) +
-        "Top 1".padStart(7) +
-        "Top 1 %".padStart(9) +
-        "Top 3 %".padStart(9) +
-        "Ratio".padStart(7)
+      const brochureFile = path.resolve(
+        process.cwd(),
+        "client/public",
+        INSTITUTIONAL_BROCHURE.pdfUrl.replace(/^\//, "")
       );
-      console.log("-----------------------------------------------------------------------------------------");
+      expect(fs.existsSync(brochureFile)).toBe(true);
+      expect(fs.statSync(brochureFile).size).toBeGreaterThan(1_000_000);
 
-      const rows = CANDIDATE_V2_PROGRAM_NAMES.map((name) => {
-        const c1 = top1Counts[name];
-        const p1 = (c1 / N) * 100;
-        const p3 = (top3Counts[name] / N) * 100;
-        const ratio = p1 / expectedPercentage;
-        return { name, c1, p1, p3, ratio };
-      }).sort((a, b) => b.c1 - a.c1);
+      for (const program of ACTIVE_PROGRAMS) {
+        expect(OFFICIAL_AREA_KEYS).toContain(program.area);
+        expect(program.competencyKey).toBeDefined();
+        expect(program.curriculum.year1.length).toBeGreaterThan(0);
+        expect(program.curriculum.year2.length).toBeGreaterThan(0);
+        expect(program.curriculum.year3.length).toBeGreaterThan(0);
+        expect(program.pdfUrl.startsWith("/oferta-2027/")).toBe(true);
 
-      rows.forEach((row) => {
-        console.log(
-          row.name.padEnd(46) +
-          String(row.c1).padStart(7) +
-          (row.p1.toFixed(2) + "%").padStart(9) +
-          (row.p3.toFixed(2) + "%").padStart(9) +
-          row.ratio.toFixed(2).padStart(7)
-        );
+        const pdfPath = path.resolve(process.cwd(), "client/public", program.pdfUrl.replace(/^\//, ""));
+        expect(fs.existsSync(pdfPath)).toBe(true);
+        expect(fs.statSync(pdfPath).size).toBeGreaterThan(500_000);
+      }
+    });
+  });
+
+  describe("2. Estructura del Instrumento v3 (26 Micro-Escenarios Situacionales) y Control de Señal", () => {
+    it("verifica 26 situaciones intercaladas en dos rondas de 13 con 4 opciones graduadas (opt_0..opt_3)", () => {
+      expect(QUESTIONS).toHaveLength(26);
+
+      // Ronda 1 (1..13) = task; Ronda 2 (14..26) = context; cada ronda cubre las 13 competencias sin repetir
+      const round1 = QUESTIONS.slice(0, 13);
+      const round2 = QUESTIONS.slice(13, 26);
+
+      expect(new Set(round1.map((q) => q.competencyKey)).size).toBe(13);
+      expect(new Set(round2.map((q) => q.competencyKey)).size).toBe(13);
+      expect(round1.every((q) => q.itemRole === "task")).toBe(true);
+      expect(round2.every((q) => q.itemRole === "context")).toBe(true);
+
+      // Distancia mínima >= 11 ítems entre los dos escenarios de una misma carrera
+      COMPETENCY_KEYS.forEach((key) => {
+        const indices = QUESTIONS.map((q, idx) => (q.competencyKey === key ? idx : -1)).filter((idx) => idx >= 0);
+        expect(indices).toHaveLength(2);
+        expect(indices[1] - indices[0]).toBeGreaterThanOrEqual(11);
       });
-      console.log("-----------------------------------------------------------------------------------------");
-      console.log(`Empates exactos en 1.er puesto: ${exactTies} (${((exactTies / N) * 100).toFixed(2)}%)`);
-      console.log("=========================================================================================\n");
 
-      // Verificaciones clave:
-      // 1. Las 18 carreras reciben asignaciones en Top 1 (cero carreras con 0% de representación)
-      CANDIDATE_V2_PROGRAM_NAMES.forEach((name) => {
-        expect(top1Counts[name]).toBeGreaterThan(0);
+      QUESTIONS.forEach((q, idx) => {
+        expect(q.numericId).toBe(idx + 1);
+        expect(q.options).toHaveLength(4);
+        expect(q.options.map((o) => o.id)).toEqual(["opt_0", "opt_1", "opt_2", "opt_3"]);
+        expect(q.options[0].neutral).toBe(true);
       });
+    });
 
-      // 2. Erradicación del monopolio: ninguna carrera supera el 25% (en AG-21 Alimentos acaparaba 44.5%)
-      const maxTop1Pct = (rows[0].c1 / N) * 100;
-      expect(maxTop1Pct).toBeLessThan(25);
+    it("detecta cero señal cuando se responde opt_0 ('No es para mí') en las 26 situaciones y atenúa respuestas planas opt_1", () => {
+      const allZero = QUESTIONS.map(() => 0);
+      expect(hasScorableSignal(allZero)).toBe(false);
+      expect(Object.values(getInterestProfile(allZero)).every((val) => val === 0)).toBe(true);
+      expect(scoreSelections(allZero).every((r) => r.score === 0)).toBe(true);
 
-      // 3. A.T. (TS en Acompañante Terapéutico) tiene un desempeño saludable y competitivo
-      const atTop1 = top1Counts["TS en Acompañante Terapéutico"];
-      expect(atTop1).toBeGreaterThan(500);
+      const allLow: Record<string, string> = {};
+      QUESTIONS.forEach((q) => {
+        allLow[q.id] = "opt_1";
+      });
+      expect(hasScorableSignal(allLow)).toBe(true);
+      const lowRanking = scoreSelections(allLow);
+      // Respuestas planas en "Me interesa poco" no deben inflarse falsamente como Afinidad Alta (>= 70)
+      expect(lowRanking[0].score).toBeLessThan(70);
+    });
+  });
+
+  describe("3. Recuperación Exacta 13/13 de Arquetipos Ideales y Sensibilidad Local", () => {
+    it("recupera 13/13 tecnicaturas activas en el 1.er puesto cuando el perfil ideal marca sus 2 situaciones en opt_3", () => {
+      for (const program of ACTIVE_PROGRAMS) {
+        const cleanArchetype: Record<string, string> = {};
+        const noisyArchetype: Record<string, string> = {};
+
+        QUESTIONS.forEach((q) => {
+          const isTarget = q.competencyKey === program.competencyKey;
+          cleanArchetype[q.id] = isTarget ? "opt_3" : "opt_0";
+          noisyArchetype[q.id] = isTarget ? "opt_3" : "opt_1";
+        });
+
+        const cleanRanking = scoreSelections(cleanArchetype);
+        expect(cleanRanking[0].id).toBe(program.id);
+        expect(cleanRanking[0].program).toBe(program.name);
+        expect(cleanRanking[0].score).toBeGreaterThanOrEqual(90);
+        expect(cleanRanking[0].score).toBeGreaterThan(cleanRanking[1].score);
+
+        const noisyRanking = scoreSelections(noisyArchetype);
+        expect(noisyRanking[0].id).toBe(program.id);
+        expect(noisyRanking[0].program).toBe(program.name);
+        expect(noisyRanking[0].score).toBeGreaterThan(noisyRanking[1].score);
+      }
+    });
+
+    it("modificar una sola respuesta eleva de forma suave y monótona la carrera asociada sin saltos erráticos", () => {
+      const base: Record<string, string> = {};
+      QUESTIONS.forEach((q) => {
+        base[q.id] = q.competencyKey === "enfermeria" ? "opt_3" : "opt_1";
+      });
+      const modified = { ...base, q_sof_1: "opt_3" };
+
+      const baseScores = scoreSelections(base);
+      const modScores = scoreSelections(modified);
+
+      const sofBase = baseScores.find((s) => s.id === "ts_desarrollo_software")!;
+      const sofMod = modScores.find((s) => s.id === "ts_desarrollo_software")!;
+
+      expect(sofMod.score).toBeGreaterThan(sofBase.score);
+      expect(modScores[0].id).toBe("ts_enfermeria");
+    });
+  });
+
+  describe("4. Simulación de Monte Carlo (N = 10.000) — Paridad Estricta y Control de Empates", () => {
+    it("verifica que TODAS las 13 carreras obtengan entre 5,0% y 10,5% de Top-1 y empates exactos < 5%", () => {
+      const simulation = runEngineSimulation(10000, 12345);
+
+      console.log("\n" + formatSimulationReport(simulation) + "\n");
+
+      expect(simulation.totalSimulations).toBe(10000);
+      expect(simulation.programs).toHaveLength(13);
+      expect(simulation.expectedPercentage).toBeCloseTo(7.69, 2);
+
+      // Tasa de empates exactos en 1.er puesto estrictamente menor al 5%
+      expect(simulation.exactTiesPercentage).toBeLessThan(5.0);
+
+      // Ninguna carrera bloqueada ni sobrerrepresentada: las 13 dentro de [5.0%, 10.5%]
+      for (const prog of simulation.programs) {
+        expect(prog.top1Percentage).toBeGreaterThanOrEqual(5.0);
+        expect(prog.top1Percentage).toBeLessThanOrEqual(10.5);
+        expect(prog.top3Percentage).toBeGreaterThan(15.0);
+      }
     }, 30000);
+  });
+
+  describe("5. Retrocompatibilidad con Cuestionarios Históricos (v2 de 36 ítems y v1 de 14 ítems)", () => {
+    it("mantiene operativos QUESTIONS_V2 (36 ítems) y LEGACY_QUESTIONS (14 ítems) para auditoría y exportación histórica", () => {
+      expect(QUESTIONS_V2).toHaveLength(36);
+      INTEREST_KEYS.forEach((key) => {
+        expect(QUESTIONS_V2.filter((q) => q.options[0].interests[key] === 1)).toHaveLength(6);
+      });
+      expect(hasScorableSignalV2(QUESTIONS_V2.map(() => 1))).toBe(false);
+      expect(scoreSelectionsV2(QUESTIONS_V2.map(() => 0))).toHaveLength(13);
+
+      const allLegacyNeutral = LEGACY_QUESTIONS.map((q) => q.options.length - 1);
+      expect(hasScorableSignalLegacy(allLegacyNeutral)).toBe(false);
+      expect(Object.values(getInterestProfileLegacy(allLegacyNeutral)).every((v) => v === 0)).toBe(true);
+      expect(Object.values(getAnchorScores(allLegacyNeutral)).every((v) => v === 0)).toBe(true);
+      expect(scoreSelectionsLegacy(LEGACY_QUESTIONS.map(() => 0))).toHaveLength(13);
+    });
   });
 });

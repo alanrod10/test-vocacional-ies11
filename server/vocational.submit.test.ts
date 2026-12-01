@@ -51,7 +51,7 @@ function parseQuotedCsvRow(row: string, delimiter = ";") {
   return cells;
 }
 
-// Payload minimizado: NO contiene firstName ni lastName (S6/S7)
+// Payload minimizado: NO contiene firstName ni lastName (S6/S7); índice 2 corresponde a opt_2 ("Me interesa bastante")
 const validInput = {
   age: 18,
   sex: "Femenino" as const,
@@ -59,7 +59,7 @@ const validInput = {
   locality: "San Salvador de Jujuy",
   educationStatus: "Secundario: último año",
   dataConsent: true,
-  selections: Array(QUESTIONS.length).fill(0),
+  selections: Array(QUESTIONS.length).fill(2),
 };
 
 function adminContext(): TrpcContext {
@@ -90,7 +90,7 @@ beforeEach(() => {
   mocks.recordAdminAction.mockResolvedValue(undefined);
 });
 
-describe("registro vocacional con privacidad de datos (S6/S7)", () => {
+describe("registro vocacional con privacidad de datos (S6/S7) — Motor v3 (26 ítems)", () => {
   it("bloquea nuevas evaluaciones para preservar el cierre histórico", async () => {
     process.env.INSTANCE_MODE = "historical";
     const caller = appRouter.createCaller(publicContext());
@@ -109,8 +109,22 @@ describe("registro vocacional con privacidad de datos (S6/S7)", () => {
         lastName: null,
         age: 18,
         ageGroup: "16-18",
+        catalogVersion: CATALOG_VERSION,
+        questionnaireVersion: QUESTIONNAIRE_VERSION,
       })
     );
+  });
+
+  it("rechaza envíos con cero señal (todas las respuestas en opt_0 'No es para mí')", async () => {
+    process.env.INSTANCE_MODE = "permanent";
+    const caller = appRouter.createCaller(publicContext());
+    await expect(
+      caller.vocational.submit({
+        ...validInput,
+        selections: Array(QUESTIONS.length).fill(0),
+      })
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocks.create).not.toHaveBeenCalled();
   });
 
   it("acepta ageGroup directamente o deriva el rango desde la edad", async () => {
@@ -151,7 +165,7 @@ describe("registro vocacional con privacidad de datos (S6/S7)", () => {
 
   it("solo permite exportación dimensional a usuarios admin, anonimiza en origen y previene inyección de fórmulas (S7)", async () => {
     process.env.INSTANCE_MODE = "permanent";
-    const csvSelections = Array(QUESTIONS.length).fill(0);
+    const csvSelections = Array(QUESTIONS.length).fill(2);
     const csvScores = scoreSelections(csvSelections);
     mocks.list.mockResolvedValue([
       {
@@ -223,7 +237,7 @@ describe("registro vocacional con privacidad de datos (S6/S7)", () => {
     // Prevención de inyección de fórmulas CSV (prefijo con apóstrofe)
     expect(evalCells[evalHeaders.indexOf("Localidad")]).toBe("'=SUM(A1:A10)");
 
-    // 2. FactAfinidades (desglose dimensional de puntajes)
+    // 2. FactAfinidades (desglose dimensional de puntajes para las 13 carreras activas)
     const affExport = await appRouter.createCaller(adminContext()).vocational.exportCsv({ table: "affinities" });
     expect(affExport.filename).toMatch(/^FactAfinidades-\d{4}-\d{2}-\d{2}\.csv$/);
     expect(affExport.content.startsWith("\uFEFF")).toBe(true);
@@ -242,6 +256,7 @@ describe("registro vocacional con privacidad de datos (S6/S7)", () => {
     ]);
 
     const affRows = affExport.content.replace(/^\uFEFF/, "").split("\n").slice(1);
+    expect(affRows.length).toBe(13);
     expect(affRows.length).toBe(csvScores.length);
     const topAffCells = parseQuotedCsvRow(affRows[0]);
     expect(topAffCells[0]).toBe("7"); // ID_Evaluacion
@@ -250,7 +265,7 @@ describe("registro vocacional con privacidad de datos (S6/S7)", () => {
     expect(topAffCells[3]).toBe(csvScores[0].program); // Carrera
     expect(topAffCells[6]).toBe("Sí"); // Es_Afinidad_Ganadora
 
-    // 3. FactRespuestas (desglose dimensional de ítems y respuestas)
+    // 3. FactRespuestas (desglose dimensional de los 26 escenarios situacionales)
     const respExport = await appRouter.createCaller(adminContext()).vocational.exportCsv({ table: "responses" });
     expect(respExport.filename).toMatch(/^FactRespuestas-\d{4}-\d{2}-\d{2}\.csv$/);
     expect(respExport.content.startsWith("\uFEFF")).toBe(true);
@@ -268,11 +283,11 @@ describe("registro vocacional con privacidad de datos (S6/S7)", () => {
     ]);
 
     const respRows = respExport.content.replace(/^\uFEFF/, "").split("\n").slice(1);
-    expect(respRows.length).toBe(QUESTIONS.length); // 36 preguntas del cuestionario RIASEC
+    expect(respRows.length).toBe(QUESTIONS.length); // 26 situaciones reales
     const firstRespCells = parseQuotedCsvRow(respRows[0]);
     expect(firstRespCells[0]).toBe("7"); // ID_Evaluacion
     expect(firstRespCells[1]).toBe("1"); // Numero_Pregunta
-    expect(firstRespCells[2]).toBe("q_r1"); // Question_ID estable
-    expect(firstRespCells[5]).toBeTruthy(); // Option_ID estable
+    expect(firstRespCells[2]).toBe("q_enf_1"); // Question_ID estable
+    expect(firstRespCells[5]).toBe("opt_2"); // Option_ID estable
   });
 });

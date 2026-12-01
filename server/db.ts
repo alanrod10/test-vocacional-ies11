@@ -26,6 +26,7 @@ import {
   LEGACY_QUESTIONS,
   RETIRED_PROGRAM,
   selectionsToIndices,
+  v2SelectionsToIndices,
 } from "../shared/vocational.js";
 import { applyPrivacySuppression, DistributionItem } from "./privacySuppression.js";
 import { ENV } from "./_core/env.js";
@@ -312,13 +313,25 @@ function unwrapExecuteRows<T extends Record<string, unknown>>(result: unknown): 
  * No carga registros individuales ni datos PII en memoria RAM.
  * Aplica supresión estricta de grupos menores a 3 con supresión complementaria (S6) únicamente a desgloses demográficos.
  */
+const LEGACY_AREA_ALIASES: Record<string, string> = {
+  "Salud y Bienestar": "Salud y Atención a las Personas",
+  "Tecnología e Innovación": "Informática y Tecnología",
+  "Industria, Ambiente y Seguridad": "Energía, Ambiente y Seguridad",
+  "Diseño y Arte Aplicado": "Diseño e Indumentaria",
+  "Gastronomía, Turismo y Patrimonio": "Turismo y Servicios",
+};
+
+function normalizeAnalyticsArea(area: string): string {
+  return LEGACY_AREA_ALIASES[area] ?? area;
+}
+
 export async function getAggregatedAnalytics(
   catalogVersionFilter?: string,
   options?: { throwOnError?: boolean }
 ): Promise<AggregatedAnalyticsResult> {
   const activeVersion = catalogVersionFilter || CATALOG_VERSION;
   const emptyViews: AggregatedCatalogView[] = [
-    buildEmptyCatalogView(activeVersion, "Catálogo Único Oficial (18 Tecnicaturas Superiores)", PROGRAM_NAMES, PROGRAMS),
+    buildEmptyCatalogView(activeVersion, "Oferta Educativa 2027 (13 Tecnicaturas Superiores)", PROGRAM_NAMES, PROGRAMS),
   ];
 
   const db = await getDb();
@@ -528,7 +541,7 @@ export async function getAggregatedAnalytics(
 
       const progCounts: Record<string, number> = {};
       programRows.forEach((r) => {
-        const prog = PROGRAMS[r.program] ? r.program : (LEGACY_NAME_ALIASES[r.program] ?? r.program);
+        const prog = LEGACY_NAME_ALIASES[r.program] ?? r.program;
         progCounts[prog] = (progCounts[prog] || 0) + toSafeNumber(r.cnt);
       });
 
@@ -542,17 +555,17 @@ export async function getAggregatedAnalytics(
 
       const firstCounts: Record<string, number> = {};
       firstRows.forEach((r) => {
-        const prog = PROGRAMS[r.program] ? r.program : (LEGACY_NAME_ALIASES[r.program] ?? r.program);
+        const prog = LEGACY_NAME_ALIASES[r.program] ?? r.program;
         firstCounts[prog] = (firstCounts[prog] || 0) + toSafeNumber(r.cnt);
       });
       const secondCounts: Record<string, number> = {};
       secondRows.forEach((r) => {
-        const prog = PROGRAMS[r.program] ? r.program : (LEGACY_NAME_ALIASES[r.program] ?? r.program);
+        const prog = LEGACY_NAME_ALIASES[r.program] ?? r.program;
         secondCounts[prog] = (secondCounts[prog] || 0) + toSafeNumber(r.cnt);
       });
       const thirdCounts: Record<string, number> = {};
       thirdRows.forEach((r) => {
-        const prog = PROGRAMS[r.program] ? r.program : (LEGACY_NAME_ALIASES[r.program] ?? r.program);
+        const prog = LEGACY_NAME_ALIASES[r.program] ?? r.program;
         thirdCounts[prog] = (thirdCounts[prog] || 0) + toSafeNumber(r.cnt);
       });
 
@@ -574,7 +587,8 @@ export async function getAggregatedAnalytics(
 
       const areaCounts: Record<string, number> = {};
       areaRows.forEach((r) => {
-        areaCounts[r.area] = (areaCounts[r.area] || 0) + toSafeNumber(r.cnt);
+        const canonicalArea = normalizeAnalyticsArea(r.area);
+        areaCounts[canonicalArea] = (areaCounts[canonicalArea] || 0) + toSafeNumber(r.cnt);
       });
       const areaDistribution = Object.entries(areaCounts)
         .map(([labelKey, value]) => ({ label: labelKey, value }))
@@ -643,7 +657,7 @@ export async function getAggregatedAnalytics(
     };
 
     const catalogViews: AggregatedCatalogView[] = [
-      buildCatalogView(activeVersion, "Catálogo Único Oficial (18 Tecnicaturas Superiores)", PROGRAM_NAMES, PROGRAMS),
+      buildCatalogView(activeVersion, "Oferta Educativa 2027 (13 Tecnicaturas Superiores)", PROGRAM_NAMES, PROGRAMS),
     ];
 
     const active = catalogViews[0];
@@ -827,28 +841,42 @@ export function buildFactAfinidadesCsv(rows: VocationalAssessment[]): string {
 export function formatFactRespuestasRows(rows: VocationalAssessment[]): string {
   const lines: string[] = [];
   for (const row of rows) {
-    const isV2 =
-      row.catalogVersion?.includes("36") ||
-      row.questionnaireVersion?.includes("36") ||
-      row.engineVersion?.includes("v2") ||
-      (Array.isArray(row.selections) && row.selections.length === 36) ||
-      (typeof row.selections === "object" &&
-        row.selections !== null &&
-        !Array.isArray(row.selections) &&
-        Object.keys(row.selections).some((k) => k.startsWith("q_r") || k.startsWith("q_i")));
+    const isRecord =
+      typeof row.selections === "object" && row.selections !== null && !Array.isArray(row.selections);
+    const recordKeys = isRecord ? Object.keys(row.selections as Record<string, string>) : [];
 
-    const questionsList = isV2 ? QUESTIONS : LEGACY_QUESTIONS;
-    const normalized = isV2 ? normalizeSelections(row.selections) : normalizeLegacySelections(row.selections);
-    const indices = isV2
-      ? (Array.isArray(row.selections)
-          ? row.selections
-          : QUESTIONS.map((q) => {
-              const optId = (row.selections as Record<string, string>)[q.id];
-              return q.options.findIndex((opt) => opt.id === optId);
-            }))
-      : (Array.isArray(row.selections)
-          ? row.selections
-          : legacySelectionsToIndices(row.selections));
+    const hasV2Shape =
+      (Array.isArray(row.selections) && row.selections.length === QUESTIONS_V2.length) ||
+      recordKeys.some((k) => /^q_[riasec][1-6]$/.test(k));
+
+    const hasV3Shape =
+      (Array.isArray(row.selections) && row.selections.length === QUESTIONS.length) ||
+      recordKeys.some((k) => k.startsWith("q_enf_") || k.startsWith("q_sof_") || k.startsWith("q_at_"));
+
+    const isV2 =
+      hasV2Shape ||
+      row.questionnaireVersion?.includes("36") ||
+      (!hasV3Shape &&
+        !row.questionnaireVersion?.includes("26") &&
+        (row.catalogVersion?.includes("36") || row.engineVersion?.includes("v2")));
+
+    const isV3 =
+      !isV2 &&
+      (hasV3Shape ||
+        row.questionnaireVersion?.includes("26") ||
+        row.engineVersion?.includes("v3"));
+
+    const questionsList = isV3 ? QUESTIONS : isV2 ? QUESTIONS_V2 : LEGACY_QUESTIONS;
+    const normalized = isV3
+      ? normalizeSelections(row.selections)
+      : isV2
+      ? normalizeSelectionsV2(row.selections)
+      : normalizeLegacySelections(row.selections);
+    const indices = isV3
+      ? selectionsToIndices(row.selections)
+      : isV2
+      ? v2SelectionsToIndices(row.selections)
+      : legacySelectionsToIndices(row.selections);
 
     questionsList.forEach((question, qIndex) => {
       const selectedOptionId = normalized[question.id];
@@ -857,9 +885,9 @@ export function formatFactRespuestasRows(rows: VocationalAssessment[]): string {
 
       const optId = isValidSelection ? (question.options[optionIndex]?.id ?? selectedOptionId ?? "") : "";
       const optLabel = isValidSelection
-        ? (isV2
-            ? question.options[optionIndex]?.label ?? ""
-            : getOptionLabelForQuestionnaireVersion(row.questionnaireVersion, qIndex, optionIndex))
+        ? isV3 || isV2
+          ? (question.options[optionIndex]?.label ?? "")
+          : getOptionLabelForQuestionnaireVersion(row.questionnaireVersion, qIndex, optionIndex)
         : "";
 
       lines.push(

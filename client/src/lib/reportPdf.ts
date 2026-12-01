@@ -1,4 +1,4 @@
-import { INSTITUTION_INFO, type ProgramProfile } from "@shared/vocational";
+import { INSTITUTION_INFO, PROGRAMS, type ProgramProfile } from "@shared/vocational";
 import { detectTies, getAffinityBand } from "./affinityBands";
 
 type RankingItem = { program: string; score: number; area: string };
@@ -7,7 +7,14 @@ export type VocationalReport = {
   participant: { name: string; age: number };
   winner: RankingItem;
   topThree: RankingItem[];
-  profile: ProgramProfile;
+  profile: Partial<ProgramProfile> & {
+    area: string;
+    profile: string;
+    graduateRole: string;
+    tasks: string[];
+    subjects: string[];
+    field: string;
+  };
 };
 
 async function fetchAsDataUrl(url: string) {
@@ -26,7 +33,12 @@ async function fetchAsDataUrl(url: string) {
 }
 
 function safeFileName(value: string) {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase();
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .toLowerCase();
 }
 
 export async function downloadVocationalReport(report: VocationalReport) {
@@ -35,7 +47,15 @@ export async function downloadVocationalReport(report: VocationalReport) {
   const navy = "#102D54";
   const blue = "#1976B7";
   const soft = "#EAF6FF";
+  const pageBottomLimit = 274; // Reserva margen seguro para el pie de autoría en y=285..292
   let y = 18;
+
+  const ensureSpace = (neededMm: number) => {
+    if (y + neededMm > pageBottomLimit) {
+      doc.addPage();
+      y = 18;
+    }
+  };
 
   const logo = await fetchAsDataUrl("/logo-ies11-jujuy.jpg");
   if (logo) doc.addImage(logo, "JPEG", 15, 12, 20, 20);
@@ -43,35 +63,36 @@ export async function downloadVocationalReport(report: VocationalReport) {
   doc.roundedRect(40, 12, 155, 20, 4, 4, "F");
   doc.setTextColor("#FFFFFF");
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(14);
-  doc.text("Informe de orientación vocacional", 47, 21);
+  doc.setFontSize(13.5);
+  doc.text("Informe de orientación vocacional · Oferta 2027", 46, 20.5);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
-  doc.text("IES N.° 11 · Jujuy", 47, 27);
-  y = 43;
+  doc.text("IES N.° 11 · Jujuy · «De Jujuy al Mundo» · 13 Tecnicaturas Superiores", 46, 27);
+  y = 42;
 
   const addTitle = (title: string) => {
-    if (y > 270) { doc.addPage(); y = 18; }
+    ensureSpace(16);
     doc.setFillColor(soft);
     doc.roundedRect(15, y - 5, 180, 9, 2, 2, "F");
     doc.setTextColor(blue);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10);
     doc.text(title, 19, y + 1);
-    y += 11;
+    y += 10.5;
   };
 
-  const addText = (text: string, emphasis = false) => {
+  const addText = (text: string, emphasis = false, fontSize = 9.5) => {
     doc.setTextColor(navy);
     doc.setFont("helvetica", emphasis ? "bold" : "normal");
-    doc.setFontSize(10);
-    const lines = doc.splitTextToSize(text, 172);
-    if (y + lines.length * 5 > 278) { doc.addPage(); y = 18; }
+    doc.setFontSize(fontSize);
+    const lines: string[] = doc.splitTextToSize(text, 172);
+    const lineHeight = fontSize <= 8.5 ? 4.3 : 4.8;
+    ensureSpace(lines.length * lineHeight + 3);
     doc.text(lines, 19, y);
-    y += lines.length * 5 + 4;
+    y += lines.length * lineHeight + 3.2;
   };
 
-  addTitle("Datos de la persona");
+  addTitle("Datos de la consulta");
   addText(`Nombre: ${report.participant.name}`);
   addText(`Edad: ${report.participant.age} años`);
   addText(`Fecha de emisión: ${new Date().toLocaleDateString("es-AR", { dateStyle: "long" })}`);
@@ -80,43 +101,85 @@ export async function downloadVocationalReport(report: VocationalReport) {
   const winnerTie = ties[0] && report.topThree[0]?.score === report.topThree[1]?.score;
   const winnerTieNote = winnerTie ? " · [Empate en 1.er lugar]" : "";
 
-  addTitle("Resultado de afinidad");
-  addText(report.winner.program.replace("TS en ", ""), true);
-  addText(`Área vocacional: ${report.winner.area} · Nivel: ${getAffinityBand(report.winner.score)}${winnerTieNote}.`);
-  addText(report.profile.profile);
+  const metadataParts = [
+    `Área oficial: ${report.winner.area}`,
+    `Nivel: ${getAffinityBand(report.winner.score)}${winnerTieNote}`,
+    `Duración: ${report.profile.duration ?? "3 años · Título oficial"}`,
+    ...(report.profile.curriculum?.totalHoursLabel
+      ? [`Carga horaria: ${report.profile.curriculum.totalHoursLabel}`]
+      : []),
+    ...(report.profile.resolution ? [report.profile.resolution] : []),
+  ];
 
-  addTitle("Perfil profesional ampliado");
+  addTitle("Afinidad vocacional principal");
+  addText(report.winner.program.replace("TS en ", ""), true, 11);
+  addText(`${metadataParts.join(" · ")}.`);
+
+  addTitle("Perfil profesional oficial (Oferta Educativa 2027)");
   addText(report.profile.professionalProfile ?? report.profile.profile);
 
-  addTitle("¿Qué podrías hacer al finalizar?");
+  addTitle("¿Qué podrás desarrollar al graduarte?");
   addText(report.profile.graduateRole);
-  addTitle("Tareas y aportes posibles");
+
+  addTitle("Tareas y competencias destacadas");
   addText(report.profile.tasks.map((task) => `• ${task}`).join("\n"));
 
-  addTitle("Materias y espacios formativos principales");
+  addTitle("Espacios curriculares clave");
   addText(report.profile.subjects.map((subject) => `• ${subject}`).join("\n"));
-  addTitle("Campo laboral en Jujuy y el NOA");
-  addText(report.profile.field);
 
-  addTitle("Top 3 afinidades");
-  report.topThree.forEach((item, index) => {
-    const tieTag = ties[index] ? " · [Empate]" : "";
-    addText(`${index + 1}. ${item.program.replace("TS en ", "")} · ${getAffinityBand(item.score)}${tieTag} · ${item.area}`);
-  });
-  if (ties.some(Boolean)) {
-    addText("Nota sobre empates: Las tecnicaturas señaladas con [Empate] obtuvieron el mismo nivel de afinidad según tus respuestas; el orden de presentación es alfabético.");
+  if (report.profile.curriculum?.year1?.length) {
+    addTitle("Estructura curricular oficial (resumen por año)");
+    addText(`1.er Año: ${report.profile.curriculum.year1.join(" · ")}`, false, 8.5);
+    if (report.profile.curriculum.year2?.length) {
+      addText(`2.do Año: ${report.profile.curriculum.year2.join(" · ")}`, false, 8.5);
+    }
+    if (report.profile.curriculum.year3?.length) {
+      addText(`3.er Año: ${report.profile.curriculum.year3.join(" · ")}`, false, 8.5);
+    }
   }
 
-  addTitle("Información institucional");
-  addText(`${INSTITUTION_INFO.name}. ${INSTITUTION_INFO.offer}`);
-  addText(`${INSTITUTION_INFO.address}. ${INSTITUTION_INFO.enrolment}`);
-  addText(`Sitio institucional: ${INSTITUTION_INFO.website}`);
-  addText("Este informe orienta la exploración de carreras a partir de intereses expresados. No reemplaza la conversación con docentes, estudiantes y equipos de orientación.");
+  addTitle("Campo ocupacional en Jujuy y la región");
+  addText(report.profile.field);
 
+  // Tabla comparativa Top 3 con anchos fijos acotados a 180 mm (sin desborde horizontal)
+  addTitle("Comparativa de tus 3 afinidades destacadas");
+  report.topThree.forEach((item, index) => {
+    const tieTag = ties[index] ? " · [Empate]" : "";
+    const linkedProfile = PROGRAMS[item.program];
+    const headerLine = `${index + 1}. ${item.program.replace("TS en ", "")} — ${getAffinityBand(item.score)}${tieTag}`;
+    const detailLine = linkedProfile
+      ? `Área: ${item.area} | Materias troncales: ${linkedProfile.subjects.slice(0, 2).join(", ")} | Salida laboral: ${linkedProfile.field}`
+      : `Área: ${item.area}`;
+
+    addText(headerLine, true, 9.5);
+    addText(detailLine, false, 8.5);
+  });
+
+  if (ties.some(Boolean)) {
+    addText(
+      "Nota sobre empates: Las tecnicaturas señaladas con [Empate] obtuvieron el mismo nivel de afinidad según tus respuestas; te sugerimos explorar los planes de estudio de ambas opciones.",
+      false,
+      8.5
+    );
+  }
+
+  addTitle("Información institucional y contacto · Oferta Educativa 2027");
+  addText(`${INSTITUTION_INFO.name} («${INSTITUTION_INFO.motto ?? "De Jujuy al Mundo"}»). ${INSTITUTION_INFO.offer}`);
+  addText(`Dirección y contacto oficial: ${INSTITUTION_INFO.address} · Consultas por WhatsApp/Tel.: ${INSTITUTION_INFO.phone ?? "3886014588"}.`);
+  addText(`${INSTITUTION_INFO.enrolment}`);
+  addText(
+    "Este informe orienta la exploración vocacional a partir de tus intereses en situaciones reales. Podés descargar los planes de estudio completos (PDF) de las 13 carreras desde la plataforma web.",
+    false,
+    8.5
+  );
+
+  // Pie institucional unificado en la página final (respetando margen A4 estricto)
   doc.setDrawColor(blue);
-  doc.line(15, 287, 195, 287);
+  doc.line(15, 285, 195, 285);
   doc.setTextColor("#5D7487");
+  doc.setFont("helvetica", "normal");
   doc.setFontSize(7.5);
-  doc.text("Desarrollado por Alan Bustamante · TS en Ciencia de Datos e IA — IES N.° 11", 15, 292);
-  doc.save(`informe-ies11-${safeFileName(report.participant.name)}.pdf`);
+  doc.text("Desarrollado por Alan Bustamante · TS en Ciencia de Datos e IA — IES N.° 11", 15, 290.5);
+
+  doc.save(`informe-ies11-${safeFileName(report.participant.name || "ingresante")}.pdf`);
 }

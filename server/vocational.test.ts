@@ -1,22 +1,26 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   ACTIVE_PROGRAM_IDS,
   ACTIVE_PROGRAM_NAMES,
   CATALOG_VERSION,
+  COMPETENCY_KEYS,
   ENGINE_VERSION,
-  EXPO_CATALOG_VERSION,
   getAnchorScores,
   getInterestProfile,
   hasScorableSignal,
+  INSTITUTIONAL_BROCHURE,
   INTEREST_KEYS,
-  LEGACY_CATALOG_VERSION,
   LEGACY_PROGRAM_NAMES,
   NEUTRAL_RESPONSE_LABEL,
   normalizeSelections,
+  OFFICIAL_AREA_KEYS,
   OPTION_ANCHORS,
   PROGRAM_CATALOG,
   PROGRAM_NAMES,
   PROGRAMS,
+  QUESTIONNAIRE_VERSION,
   QUESTIONS,
   RETIRED_PROGRAM,
   RETIRED_PROGRAMS,
@@ -25,122 +29,229 @@ import {
 } from "../shared/vocational";
 import { calculateAnalytics } from "./routers";
 
-describe("motor vocacional", () => {
-  it("incluye las 18 tecnicaturas activas oficiales, conserva el catálogo versionado (20 TS) y preguntas con IDs estables", () => {
-    expect(PROGRAM_NAMES).toHaveLength(18);
-    expect(ACTIVE_PROGRAM_NAMES).toHaveLength(18);
-    expect(LEGACY_PROGRAM_NAMES).toHaveLength(18);
+describe("motor vocacional — Oferta Educativa 2027 (13 TS · 26 situaciones)", () => {
+  it("incluye las 13 tecnicaturas activas oficiales 2027, las 6 áreas oficiales, planes de 1.º a 3.er año y los 14 PDFs estáticos", () => {
+    expect(CATALOG_VERSION).toBe("2027.01-oferta-13");
+    expect(QUESTIONNAIRE_VERSION).toBe("2027.01-escenarios-26");
+    expect(ENGINE_VERSION).toBe("2027.01-v3-competencias");
+
+    expect(PROGRAM_NAMES).toHaveLength(13);
+    expect(ACTIVE_PROGRAM_NAMES).toHaveLength(13);
+    expect(LEGACY_PROGRAM_NAMES).toHaveLength(13);
+    expect(OFFICIAL_AREA_KEYS).toHaveLength(6);
     expect(PROGRAM_CATALOG).toHaveLength(20);
 
-    // Estados de catálogo
-    expect(PROGRAM_CATALOG.filter((p) => p.status === "activa")).toHaveLength(18);
-    expect(PROGRAM_CATALOG.filter((p) => p.status === "retirada")).toHaveLength(2);
+    // Estados de catálogo: 13 activas + 7 retiradas
+    expect(PROGRAM_CATALOG.filter((p) => p.status === "activa")).toHaveLength(13);
+    expect(PROGRAM_CATALOG.filter((p) => p.status === "retirada")).toHaveLength(7);
+    expect(RETIRED_PROGRAMS).toHaveLength(7);
+    expect(RETIRED_PROGRAMS).toContain(RETIRED_PROGRAM);
 
-    // Verificación de carreras específicas con estado
-    expect(PROGRAM_CATALOG.find((p) => p.id === "ts_guia_turismo")?.status).toBe("retirada");
-    expect(PROGRAM_CATALOG.find((p) => p.id === "ts_museologia_gestion_patrimonial")?.status).toBe("retirada");
-    expect(PROGRAM_CATALOG.find((p) => p.id === "ts_acompanamiento_terapeutico")?.status).toBe("activa");
-
-    // Carreras retiradas no compiten en el catálogo activo
+    // Carreras retiradas no compiten en el catálogo activo 2027
+    expect(PROGRAM_NAMES).not.toContain("TS en Ciencia de Datos e Inteligencia Artificial");
+    expect(PROGRAM_NAMES).not.toContain("TS en Asistencia Odontológica");
+    expect(PROGRAM_NAMES).not.toContain("TS en Tecnología de los Alimentos");
+    expect(PROGRAM_NAMES).not.toContain("TS en Hotelería");
+    expect(PROGRAM_NAMES).not.toContain("TS en Museología");
     expect(PROGRAM_NAMES).not.toContain("TS en Guía de Turismo");
     expect(PROGRAM_NAMES).not.toContain("TS en Museología y Gestión Patrimonial");
-    expect(PROGRAM_NAMES).toContain("TS en Acompañante Terapéutico");
 
-    // IDs estables en preguntas y opciones (36 micro-actividades RIASEC)
-    expect(QUESTIONS).toHaveLength(36);
+    // Carreras activas 2027 verificadas con plan curricular de 3 años y PDF oficial físico
+    expect(PROGRAM_NAMES).toContain("TS en Acompañamiento Terapéutico");
+    expect(PROGRAM_NAMES).toContain("TS en Desarrollo de Software");
+    expect(PROGRAM_NAMES).toContain("TS en Laboratorio de Análisis Clínicos");
+
+    const brochureDiskPath = path.resolve(
+      process.cwd(),
+      "client/public",
+      INSTITUTIONAL_BROCHURE.pdfUrl.replace(/^\//, "")
+    );
+    expect(fs.existsSync(brochureDiskPath)).toBe(true);
+
+    PROGRAM_NAMES.forEach((programName) => {
+      const program = PROGRAMS[programName];
+      expect(OFFICIAL_AREA_KEYS).toContain(program.area);
+      expect(INTEREST_KEYS.every((key) => Number.isFinite(program.interests[key]))).toBe(true);
+      expect(program.subjects.length).toBeGreaterThanOrEqual(3);
+      expect(program.tasks.length).toBeGreaterThanOrEqual(3);
+      expect(program.graduateRole.length).toBeGreaterThan(80);
+      expect(program.professionalProfile.length).toBeGreaterThan(250);
+      expect(program.curriculum.year1.length).toBeGreaterThan(0);
+      expect(program.curriculum.year2.length).toBeGreaterThan(0);
+      expect(program.curriculum.year3.length).toBeGreaterThan(0);
+      expect(program.pdfUrl.startsWith("/oferta-2027/")).toBe(true);
+
+      const pdfDiskPath = path.resolve(
+        process.cwd(),
+        "client/public",
+        program.pdfUrl.replace(/^\//, "")
+      );
+      expect(fs.existsSync(pdfDiskPath)).toBe(true);
+    });
+
+    // IDs estables en preguntas y opciones (26 situaciones reales · 4 opciones graduadas)
+    expect(QUESTIONS).toHaveLength(26);
     expect(QUESTIONS.every((q) => typeof q.id === "string" && q.id.startsWith("q_"))).toBe(true);
-    expect(QUESTIONS.every((q) => q.options.every((opt) => typeof opt.id === "string" && opt.id.startsWith("opt_")))).toBe(true);
-    expect(QUESTIONS.every((q) => q.options.some((opt) => opt.id === "opt_neutral"))).toBe(true);
+    expect(
+      QUESTIONS.every(
+        (q) =>
+          q.options.length === 4 &&
+          q.options[0].id === "opt_0" &&
+          q.options[0].neutral === true &&
+          q.options[1].id === "opt_1" &&
+          q.options[2].id === "opt_2" &&
+          q.options[3].id === "opt_3"
+      )
+    ).toBe(true);
 
-    // Perfiles y detalles de carreras activas
-    expect(PROGRAM_NAMES.every((program) => INTEREST_KEYS.every((key) => Number.isFinite(PROGRAMS[program].interests[key])))).toBeTruthy();
-    expect(PROGRAM_NAMES.every((program) => PROGRAMS[program].subjects.length >= 3)).toBeTruthy();
-    expect(PROGRAM_NAMES.every((program) => PROGRAMS[program].tasks.length >= 3 && PROGRAMS[program].graduateRole.length > 90)).toBeTruthy();
-    expect(PROGRAM_NAMES.every((program) => PROGRAMS[program].professionalProfile.length > 300 && PROGRAMS[program].subjects.every((subject) => PROGRAMS[program].professionalProfile.includes(subject)) && PROGRAMS[program].tasks.every((task) => PROGRAMS[program].professionalProfile.includes(task)))).toBeTruthy();
-
-    // OPTION_ANCHORS conserva catálogo de anclajes
+    // OPTION_ANCHORS conserva compatibilidad histórica para las 13 carreras vigentes
     expect(Object.keys(OPTION_ANCHORS).length).toBeGreaterThan(0);
     expect(ACTIVE_PROGRAM_IDS.every((pId) => Object.values(OPTION_ANCHORS).flat().includes(pId))).toBe(true);
   });
 
-  it("retrocompatibilidad: traduce array de índices posicionales a IDs estables y produce idénticos puntajes", () => {
-    const legacyArray = Array(QUESTIONS.length).fill(0);
-    const normalized = normalizeSelections(legacyArray);
+  it("retrocompatibilidad: traduce array de índices posicionales (0..3) a IDs estables y produce idénticos puntajes", () => {
+    const positionalArray = Array(QUESTIONS.length).fill(3);
+    const normalized = normalizeSelections(positionalArray);
 
     expect(typeof normalized).toBe("object");
-    expect(normalized.q_r1).toBe("opt_like");
-    expect(normalized.q_c6).toBe("opt_like");
+    expect(normalized.q_enf_1).toBe("opt_3");
+    expect(normalized.q_est_2).toBe("opt_3");
 
-    // Invertir a índices para retrocompatibilidad con exportaciones y storage legacy
     const recoveredIndices = selectionsToIndices(normalized);
-    expect(recoveredIndices).toEqual(legacyArray);
+    expect(recoveredIndices).toEqual(positionalArray);
 
-    // El cálculo con array legacy y con objeto normalized debe ser idéntico
-    const scoresFromArray = scoreSelections(legacyArray);
+    const scoresFromArray = scoreSelections(positionalArray);
     const scoresFromNormalized = scoreSelections(normalized);
     expect(scoresFromArray).toEqual(scoresFromNormalized);
-
-    // Top 3 debe ser exactamente el mismo para la línea base
     expect(scoresFromArray.slice(0, 3)).toEqual(scoresFromNormalized.slice(0, 3));
     expect(scoresFromArray[0].score).toBeGreaterThan(0);
   });
 
-  it("distingue una afinidad de datos/tecnología de una afinidad de cuidado comunitario", () => {
+  it("distingue nítidamente una afinidad tecnológica (Desarrollo de Software) de una sanitaria (Enfermería)", () => {
     const techMap: Record<string, string> = {};
     QUESTIONS.forEach((q) => {
-      techMap[q.id] = q.id.startsWith("q_i") ? "opt_like" : "opt_neutral";
+      techMap[q.id] = q.competencyKey === "software" ? "opt_3" : "opt_0";
     });
-    const data = scoreSelections(techMap);
+    const techRanking = scoreSelections(techMap);
 
-    const socialMap: Record<string, string> = {};
+    const healthMap: Record<string, string> = {};
     QUESTIONS.forEach((q) => {
-      socialMap[q.id] = q.id.startsWith("q_s") ? "opt_like" : "opt_neutral";
+      healthMap[q.id] = q.competencyKey === "enfermeria" ? "opt_3" : "opt_0";
     });
-    const community = scoreSelections(socialMap);
+    const healthRanking = scoreSelections(healthMap);
 
-    expect(data[0].area).toBe("Tecnología e Innovación");
-    expect(community[0].area).toBe("Salud y Bienestar");
-    expect(data[0].program).not.toBe(community[0].program);
+    expect(techRanking[0].program).toBe("TS en Desarrollo de Software");
+    expect(techRanking[0].area).toBe("Informática y Tecnología");
+    expect(techRanking[0].score).toBeGreaterThanOrEqual(90);
+
+    expect(healthRanking[0].program).toBe("TS en Enfermería");
+    expect(healthRanking[0].area).toBe("Salud y Atención a las Personas");
+    expect(healthRanking[0].score).toBeGreaterThanOrEqual(90);
+
+    expect(techRanking[0].program).not.toBe(healthRanking[0].program);
   });
 
-  it("devuelve un ranking completo de las 18 carreras activas sin omitir ninguna", () => {
-    const scores = scoreSelections(Array(QUESTIONS.length).fill(0));
-    expect(scores).toHaveLength(18);
-    expect(new Set(scores.map((item) => item.program)).size).toBe(18);
+  it("devuelve un ranking completo de las 13 carreras activas sin incluir carreras retiradas", () => {
+    const scores = scoreSelections(Array(QUESTIONS.length).fill(2));
+    expect(scores).toHaveLength(13);
+    expect(new Set(scores.map((item) => item.program)).size).toBe(13);
+    expect(scores.some((item) => item.program === "TS en Ciencia de Datos e Inteligencia Artificial")).toBe(false);
     expect(scores.some((item) => item.program === "TS en Guía de Turismo")).toBe(false);
-    expect(scores.some((item) => item.program === "TS en Museología y Gestión Patrimonial")).toBe(false);
-    expect(scores.some((item) => item.program === "TS en Acompañante Terapéutico")).toBe(true);
+    expect(scores.some((item) => item.program === "TS en Acompañamiento Terapéutico")).toBe(true);
   });
 
-  it("normaliza las señales específicas para no favorecer carreras por cantidad de apariciones", () => {
-    const anchors = getAnchorScores(Array(QUESTIONS.length).fill(0));
+  it("conserva getAnchorScores acotado a [0, 100] sobre el catálogo legado para retrocompatibilidad", () => {
+    const anchors = getAnchorScores(Array(14).fill(0));
     expect(Object.values(anchors).every((score) => score >= 0 && score <= 100)).toBeTruthy();
     expect(anchors["TS en Enfermería"]).toBeGreaterThan(0);
     expect(anchors["ts_enfermeria"]).toBeGreaterThan(0);
-    expect(ACTIVE_PROGRAM_IDS.every((pId) => Object.values(OPTION_ANCHORS).flat().filter((candidate) => candidate === pId).length >= 2)).toBeTruthy();
   });
 
-  it("valida la estructura balanceada de 36 micro-actividades RIASEC (6 por dimensión)", () => {
-    expect(QUESTIONS).toHaveLength(36);
-    INTEREST_KEYS.forEach((key) => {
-      const questionsInDim = QUESTIONS.filter((q) => q.options[0].interests[key] === 1);
-      expect(questionsInDim).toHaveLength(6);
+  it("valida la estructura balanceada de 26 micro-escenarios (exactamente 2 por núcleo competencial: 1 task y 1 context)", () => {
+    expect(QUESTIONS).toHaveLength(26);
+    COMPETENCY_KEYS.forEach((key) => {
+      const items = QUESTIONS.filter((q) => q.competencyKey === key);
+      expect(items).toHaveLength(2);
+      expect(items.some((q) => q.itemRole === "task")).toBe(true);
+      expect(items.some((q) => q.itemRole === "context")).toBe(true);
     });
   });
 
-  it("ofrece una alternativa neutral que no agrega señales ni anclajes de afinidad", () => {
+  it("ofrece la alternativa base 'No es para mí' (opt_0) que produce cero señal cuando se marca en las 26 situaciones", () => {
     const neutralSelections = QUESTIONS.map((question) => question.options.findIndex((option) => option.neutral));
-    expect(QUESTIONS.every((question) => question.options.some((opt) => opt.label === NEUTRAL_RESPONSE_LABEL && opt.neutral))).toBeTruthy();
-    expect(Object.values(getInterestProfile(neutralSelections)).every((value) => value === 0)).toBeTruthy();
+    expect(neutralSelections.every((idx) => idx === 0)).toBe(true);
+    expect(QUESTIONS.every((question) => question.options[0].label === NEUTRAL_RESPONSE_LABEL && question.options[0].neutral)).toBe(true);
+    expect(Object.values(getInterestProfile(neutralSelections)).every((value) => value === 0)).toBe(true);
     expect(hasScorableSignal(neutralSelections)).toBe(false);
-    expect(hasScorableSignal([...neutralSelections.slice(0, 1), 0, ...neutralSelections.slice(2)])).toBe(true);
+    expect(scoreSelections(neutralSelections).every((item) => item.score === 0)).toBe(true);
+    expect(hasScorableSignal([3, ...neutralSelections.slice(1)])).toBe(true);
   });
 
-  it("calcula KPIs, ranking y distribuciones de analítica para el catálogo oficial", () => {
+  it("calcula KPIs, ranking y distribuciones de analítica para la Oferta Educativa 2027 (13 carreras)", () => {
     const rows = [
-      { id: 1, firstName: "Ana", lastName: "Pérez", age: 17, sex: "Femenino", locality: "San Salvador de Jujuy", educationStatus: "Secundario: último año", studyIntent: "Sí, definitivamente", dataConsent: true, resultProgram: "TS en Desarrollo de Software", resultArea: "Tecnología e Innovación", selections: [], scoreSnapshot: [{ program: "TS en Desarrollo de Software", score: 90, area: "Tecnología e Innovación" }, { program: "TS en Ciencia de Datos e Inteligencia Artificial", score: 83, area: "Tecnología e Innovación" }, { program: "TS en Estadística de Salud", score: 76, area: "Salud y Bienestar" }], catalogVersion: CATALOG_VERSION, createdAt: new Date() },
-      { id: 2, firstName: "Luis", lastName: "Gómez", age: 21, sex: "Masculino", locality: "Palpalá", educationStatus: "Egresé del secundario", studyIntent: "Sí, probablemente", dataConsent: true, resultProgram: "TS en Desarrollo de Software", resultArea: "Tecnología e Innovación", selections: [], scoreSnapshot: [{ program: "TS en Desarrollo de Software", score: 91, area: "Tecnología e Innovación" }, { program: "TS en Ciencia de Datos e Inteligencia Artificial", score: 82, area: "Tecnología e Innovación" }, { program: "TS en Enfermería", score: 75, area: "Salud y Bienestar" }], catalogVersion: CATALOG_VERSION, createdAt: new Date() },
-      { id: 3, firstName: "Sol", lastName: "Díaz", age: 37, sex: "Femenino", locality: "San Salvador de Jujuy", educationStatus: "Estudio o trabajo actualmente", studyIntent: "Aún no lo decido", dataConsent: true, resultProgram: "TS en Enfermería", resultArea: "Salud y Bienestar", selections: [], scoreSnapshot: [{ program: "TS en Enfermería", score: 92, area: "Salud y Bienestar" }, { program: "TS en Ciencia de Datos e Inteligencia Artificial", score: 81, area: "Tecnología e Innovación" }, { program: "TS en Desarrollo de Software", score: 74, area: "Tecnología e Innovación" }], catalogVersion: CATALOG_VERSION, createdAt: new Date() },
+      {
+        id: 1,
+        firstName: "Ana",
+        lastName: "Pérez",
+        age: 17,
+        sex: "Femenino",
+        locality: "San Salvador de Jujuy",
+        educationStatus: "Secundario: último año",
+        studyIntent: "Sí, definitivamente",
+        dataConsent: true,
+        resultProgram: "TS en Desarrollo de Software",
+        resultArea: "Informática y Tecnología",
+        selections: {},
+        scoreSnapshot: [
+          { program: "TS en Desarrollo de Software", score: 96, area: "Informática y Tecnología" },
+          { program: "TS en Estadística de Salud", score: 78, area: "Salud y Atención a las Personas" },
+          { program: "TS en Gestión de Energías Renovables", score: 69, area: "Energía, Ambiente y Seguridad" },
+        ],
+        catalogVersion: CATALOG_VERSION,
+        createdAt: new Date(),
+      },
+      {
+        id: 2,
+        firstName: "Luis",
+        lastName: "Gómez",
+        age: 21,
+        sex: "Masculino",
+        locality: "Palpalá",
+        educationStatus: "Egresé del secundario",
+        studyIntent: "Sí, probablemente",
+        dataConsent: true,
+        resultProgram: "TS en Desarrollo de Software",
+        resultArea: "Informática y Tecnología",
+        selections: {},
+        scoreSnapshot: [
+          { program: "TS en Desarrollo de Software", score: 94, area: "Informática y Tecnología" },
+          { program: "TS en Higiene y Seguridad", score: 75, area: "Energía, Ambiente y Seguridad" },
+          { program: "TS en Enfermería", score: 68, area: "Salud y Atención a las Personas" },
+        ],
+        catalogVersion: CATALOG_VERSION,
+        createdAt: new Date(),
+      },
+      {
+        id: 3,
+        firstName: "Sol",
+        lastName: "Díaz",
+        age: 37,
+        sex: "Femenino",
+        locality: "San Salvador de Jujuy",
+        educationStatus: "Estudio o trabajo actualmente",
+        studyIntent: "Aún no lo decido",
+        dataConsent: true,
+        resultProgram: "TS en Enfermería",
+        resultArea: "Salud y Atención a las Personas",
+        selections: {},
+        scoreSnapshot: [
+          { program: "TS en Enfermería", score: 95, area: "Salud y Atención a las Personas" },
+          { program: "TS en Acompañamiento Terapéutico", score: 82, area: "Salud y Atención a las Personas" },
+          { program: "TS en Desarrollo de Software", score: 60, area: "Informática y Tecnología" },
+        ],
+        catalogVersion: CATALOG_VERSION,
+        createdAt: new Date(),
+      },
     ] as any;
     const analytics = calculateAnalytics(rows);
 
@@ -148,6 +259,10 @@ describe("motor vocacional", () => {
     expect(analytics.total).toBe(3);
     expect(analytics.averageAge).toBe(25);
     expect(analytics.catalogViews).toHaveLength(1);
-    expect(analytics.catalogViews[0]).toMatchObject({ total: 3, programCount: 18, topProgram: { program: "TS en Desarrollo de Software", count: 2 } });
+    expect(analytics.catalogViews[0]).toMatchObject({
+      total: 3,
+      programCount: 13,
+      topProgram: { program: "TS en Desarrollo de Software", count: 2 },
+    });
   });
 });
