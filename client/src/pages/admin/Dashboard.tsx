@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -52,6 +52,7 @@ function saveCsvFile(data: { content: string; filename: string }) {
 
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
+  const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
 
   const meQuery = trpc.adminAuth.me.useQuery();
   const logoutMutation = trpc.adminAuth.logout.useMutation({
@@ -88,11 +89,12 @@ export default function AdminDashboard() {
     },
   });
 
-  // Redirigir al login si no está autenticado
-  if (!meQuery.isLoading && !meQuery.data) {
-    setLocation("/admin/login");
-    return null;
-  }
+  // Redirigir al login mediante efecto (nunca mutando estado de navegación durante el render)
+  useEffect(() => {
+    if (!meQuery.isLoading && !meQuery.data) {
+      setLocation("/admin/login");
+    }
+  }, [meQuery.isLoading, meQuery.data, setLocation]);
 
   if (meQuery.isLoading) {
     return (
@@ -105,10 +107,12 @@ export default function AdminDashboard() {
     );
   }
 
-  const currentUser = meQuery.data!;
-  const isAdmin = currentUser.role === "admin";
+  if (!meQuery.data) {
+    return null;
+  }
 
-  const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
+  const currentUser = meQuery.data;
+  const isAdmin = currentUser.role === "admin";
 
   const handleExport = async (table: "evaluations" | "affinities" | "responses" = "evaluations") => {
     if (!isAdmin) {

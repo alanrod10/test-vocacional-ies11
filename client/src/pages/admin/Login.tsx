@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -9,12 +9,13 @@ export default function AdminLogin() {
   const [, setLocation] = useLocation();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const utils = trpc.useUtils();
 
   const meQuery = trpc.adminAuth.me.useQuery();
   const loginMutation = trpc.adminAuth.login.useMutation({
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       toast.success(`Bienvenido, ${data.user.username} (${data.user.role})`);
-      meQuery.refetch();
+      await utils.adminAuth.me.invalidate();
       setLocation("/admin");
     },
     onError: (err) => {
@@ -22,9 +23,14 @@ export default function AdminLogin() {
     },
   });
 
-  // Si ya tiene sesión activa, redirigir directo al dashboard
+  // Si ya tiene sesión activa, redirigir directo al dashboard fuera de la fase de render
+  useEffect(() => {
+    if (meQuery.data) {
+      setLocation("/admin");
+    }
+  }, [meQuery.data, setLocation]);
+
   if (meQuery.data) {
-    setLocation("/admin");
     return null;
   }
 
