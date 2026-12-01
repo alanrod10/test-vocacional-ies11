@@ -3,7 +3,7 @@ CREATE TABLE `vocational_admin_actions` (
 	`action` varchar(40) NOT NULL,
 	`outcome` varchar(24) NOT NULL,
 	`metadata` json NOT NULL,
-	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	`createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	CONSTRAINT `vocational_admin_actions_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint

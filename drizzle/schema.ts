@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { int, json, mysqlEnum, mysqlTable, text, timestamp, tinyint, varchar } from "drizzle-orm/mysql-core";
 
 /**
@@ -17,9 +18,9 @@ export const users = mysqlTable("users", {
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
-  lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").default(sql`CURRENT_TIMESTAMP`).notNull(),
+  updatedAt: timestamp("updatedAt").default(sql`CURRENT_TIMESTAMP`).onUpdateNow().notNull(),
+  lastSignedIn: timestamp("lastSignedIn").default(sql`CURRENT_TIMESTAMP`).notNull(),
 });
 
 export type User = typeof users.$inferSelect;
@@ -43,7 +44,7 @@ export const vocationalAssessments = mysqlTable("vocational_assessments", {
   questionnaireVersion: varchar("questionnaireVersion", { length: 50 }).default("2026.08-original").notNull(),
   catalogVersion: varchar("catalogVersion", { length: 50 }).default("2026.08-legado-19").notNull(),
   engineVersion: varchar("engineVersion", { length: 50 }).default("2026.10-ids-estables").notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").default(sql`CURRENT_TIMESTAMP`).notNull(),
 });
 
 export const vocationalAdminActions = mysqlTable("vocational_admin_actions", {
@@ -53,7 +54,7 @@ export const vocationalAdminActions = mysqlTable("vocational_admin_actions", {
   actor: varchar("actor", { length: 64 }).default("admin").notNull(),
   ipAddress: varchar("ipAddress", { length: 45 }),
   metadata: json("metadata").$type<Record<string, unknown>>().notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").default(sql`CURRENT_TIMESTAMP`).notNull(),
 });
 
 export type VocationalAdminAction = typeof vocationalAdminActions.$inferSelect;
@@ -67,7 +68,7 @@ export const adminUsers = mysqlTable("admin_users", {
   username: varchar("username", { length: 64 }).notNull().unique(),
   passwordHash: varchar("passwordHash", { length: 255 }).notNull(),
   role: mysqlEnum("role", ["viewer", "admin"]).default("viewer").notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").default(sql`CURRENT_TIMESTAMP`).notNull(),
 });
 
 export type AdminUser = typeof adminUsers.$inferSelect;

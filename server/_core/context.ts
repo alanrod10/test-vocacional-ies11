@@ -1,8 +1,8 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
-import type { User } from "../../drizzle/schema";
-import { sdk } from "./sdk";
+import type { User } from "../../drizzle/schema.js";
+import { sdk } from "./sdk.js";
 import { parse as parseCookie } from "cookie";
-import { ADMIN_COOKIE_NAME, AdminSessionUser, verifyAdminToken } from "./adminAuth";
+import { ADMIN_COOKIE_NAME, AdminSessionUser, verifyAdminToken } from "./adminAuth.js";
 
 export type { AdminSessionUser };
 

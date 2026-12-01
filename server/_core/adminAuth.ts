@@ -1,7 +1,23 @@
+import type { ServerResponse } from "node:http";
 import type { Response } from "express";
+import { serialize as serializeCookie } from "cookie";
 import { SignJWT, jwtVerify } from "jose";
 
 export const ADMIN_COOKIE_NAME = "admin_session";
+
+type CookieCapableResponse = Partial<Response> & Partial<ServerResponse>;
+
+function appendSetCookieHeader(res: Partial<ServerResponse>, cookieValue: string) {
+  if (typeof res.setHeader !== "function") return;
+  const existing = typeof res.getHeader === "function" ? res.getHeader("Set-Cookie") : undefined;
+  if (!existing) {
+    res.setHeader("Set-Cookie", cookieValue);
+  } else if (Array.isArray(existing)) {
+    res.setHeader("Set-Cookie", [...existing.map(String), cookieValue]);
+  } else {
+    res.setHeader("Set-Cookie", [String(existing), cookieValue]);
+  }
+}
 
 export type AdminSessionUser = {
   id: number;
@@ -57,7 +73,7 @@ export async function verifyAdminToken(token: string): Promise<AdminSessionUser 
 }
 
 export function setAdminCookie(
-  res: Response,
+  res: CookieCapableResponse,
   token: string,
   isProduction = process.env.NODE_ENV === "production"
 ) {
@@ -67,13 +83,25 @@ export function setAdminCookie(
       secure: isProduction,
       sameSite: "lax",
       path: "/",
-      maxAge: 24 * 60 * 60 * 1000, // 24 horas
+      maxAge: 24 * 60 * 60 * 1000, // 24 horas (ms en Express)
     });
+    return;
+  }
+
+  if (typeof res?.setHeader === "function") {
+    const serialized = serializeCookie(ADMIN_COOKIE_NAME, token, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 24 * 60 * 60, // 24 horas (segundos en RFC 6265 / Serverless)
+    });
+    appendSetCookieHeader(res, serialized);
   }
 }
 
 export function clearAdminCookie(
-  res: Response,
+  res: CookieCapableResponse,
   isProduction = process.env.NODE_ENV === "production"
 ) {
   if (typeof res?.clearCookie === "function") {
@@ -83,5 +111,18 @@ export function clearAdminCookie(
       sameSite: "lax",
       path: "/",
     });
+    return;
+  }
+
+  if (typeof res?.setHeader === "function") {
+    const serialized = serializeCookie(ADMIN_COOKIE_NAME, "", {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+      expires: new Date(0),
+    });
+    appendSetCookieHeader(res, serialized);
   }
 }

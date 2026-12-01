@@ -8,6 +8,6 @@ CREATE TABLE `vocational_assessments` (
 	`resultArea` varchar(100) NOT NULL,
 	`selections` json NOT NULL,
 	`scoreSnapshot` json NOT NULL,
-	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	`createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	CONSTRAINT `vocational_assessments_id` PRIMARY KEY(`id`)
 );

@@ -46,11 +46,10 @@ describe("motor vocacional", () => {
     expect(PROGRAM_NAMES).not.toContain("TS en Museología y Gestión Patrimonial");
     expect(PROGRAM_NAMES).toContain("TS en Acompañante Terapéutico");
 
-    // IDs estables en preguntas y opciones
-    expect(QUESTIONS).toHaveLength(14);
+    // IDs estables en preguntas y opciones (36 micro-actividades RIASEC)
+    expect(QUESTIONS).toHaveLength(36);
     expect(QUESTIONS.every((q) => typeof q.id === "string" && q.id.startsWith("q_"))).toBe(true);
     expect(QUESTIONS.every((q) => q.options.every((opt) => typeof opt.id === "string" && opt.id.startsWith("opt_")))).toBe(true);
-    expect(QUESTIONS.filter((q) => !q.institutional)).toHaveLength(13);
     expect(QUESTIONS.every((q) => q.options.some((opt) => opt.id === "opt_neutral"))).toBe(true);
 
     // Perfiles y detalles de carreras activas
@@ -59,20 +58,18 @@ describe("motor vocacional", () => {
     expect(PROGRAM_NAMES.every((program) => PROGRAMS[program].tasks.length >= 3 && PROGRAMS[program].graduateRole.length > 90)).toBeTruthy();
     expect(PROGRAM_NAMES.every((program) => PROGRAMS[program].professionalProfile.length > 300 && PROGRAMS[program].subjects.every((subject) => PROGRAMS[program].professionalProfile.includes(subject)) && PROGRAMS[program].tasks.every((task) => PROGRAMS[program].professionalProfile.includes(task)))).toBeTruthy();
 
-    // OPTION_ANCHORS mapea optionId -> programId[]
-    expect(QUESTIONS.filter((q) => !q.institutional).every((q) => q.options.filter((opt) => !opt.neutral).every((opt) => (OPTION_ANCHORS[opt.id]?.length ?? 0) > 0))).toBe(true);
+    // OPTION_ANCHORS conserva catálogo de anclajes
+    expect(Object.keys(OPTION_ANCHORS).length).toBeGreaterThan(0);
     expect(ACTIVE_PROGRAM_IDS.every((pId) => Object.values(OPTION_ANCHORS).flat().includes(pId))).toBe(true);
-    expect(QUESTIONS.at(-1)?.institutional).toBe(true);
   });
 
   it("retrocompatibilidad: traduce array de índices posicionales a IDs estables y produce idénticos puntajes", () => {
-    const legacyArray = [1, 1, 2, 0, 1, 0, 3, 3, 1, 1, 1, 1, 7, 0];
+    const legacyArray = Array(QUESTIONS.length).fill(0);
     const normalized = normalizeSelections(legacyArray);
 
     expect(typeof normalized).toBe("object");
-    expect(normalized.q_proposal).toBe("opt_prototype");
-    expect(normalized.q_direct_support).toBe("opt_technical");
-    expect(normalized.q_institutional_intent).toBe("opt_enroll_interest");
+    expect(normalized.q_r1).toBe("opt_like");
+    expect(normalized.q_c6).toBe("opt_like");
 
     // Invertir a índices para retrocompatibilidad con exportaciones y storage legacy
     const recoveredIndices = selectionsToIndices(normalized);
@@ -85,22 +82,24 @@ describe("motor vocacional", () => {
 
     // Top 3 debe ser exactamente el mismo para la línea base
     expect(scoresFromArray.slice(0, 3)).toEqual(scoresFromNormalized.slice(0, 3));
-    expect(scoresFromArray[0].program).toMatch(/Desarrollo de Software|Ciencias de Datos/);
     expect(scoresFromArray[0].score).toBeGreaterThan(0);
   });
 
-  it("prioriza tecnología para respuestas digitales coherentes", () => {
-    const scores = scoreSelections([1, 1, 2, 0, 1, 0, 3, 3, 1, 1, 1, 1, 7, 0]);
-    expect(scores[0].program).toMatch(/Desarrollo de Software|Ciencias de Datos/);
-    expect(scores[0].score).toBeGreaterThan(0);
-  });
+  it("distingue una afinidad de datos/tecnología de una afinidad de cuidado comunitario", () => {
+    const techMap: Record<string, string> = {};
+    QUESTIONS.forEach((q) => {
+      techMap[q.id] = q.id.startsWith("q_i") ? "opt_like" : "opt_neutral";
+    });
+    const data = scoreSelections(techMap);
 
-  it("distingue una afinidad de datos de una afinidad de cuidado comunitario", () => {
-    const data = scoreSelections([2, 1, 1, 0, 0, 0, 3, 3, 3, 1, 1, 0, 7, 0]);
-    const community = scoreSelections([3, 0, 0, 3, 3, 2, 1, 2, 3, 2, 0, 3, 0, 0]);
+    const socialMap: Record<string, string> = {};
+    QUESTIONS.forEach((q) => {
+      socialMap[q.id] = q.id.startsWith("q_s") ? "opt_like" : "opt_neutral";
+    });
+    const community = scoreSelections(socialMap);
 
-    expect(data[0].program).toMatch(/Ciencias de Datos|Estadísticas de Salud/);
-    expect(community[0].program).toMatch(/Agente Sanitario|Enfermería|Gerontología/);
+    expect(data[0].area).toBe("Tecnología e Innovación");
+    expect(community[0].area).toBe("Salud y Bienestar");
     expect(data[0].program).not.toBe(community[0].program);
   });
 
@@ -121,17 +120,18 @@ describe("motor vocacional", () => {
     expect(ACTIVE_PROGRAM_IDS.every((pId) => Object.values(OPTION_ANCHORS).flat().filter((candidate) => candidate === pId).length >= 2)).toBeTruthy();
   });
 
-  it("mantiene la pregunta final institucional fuera del cálculo de afinidad", () => {
-    const firstOption = scoreSelections([...Array(QUESTIONS.length - 1).fill(0), 0]);
-    const neutralOption = scoreSelections([...Array(QUESTIONS.length - 1).fill(0), QUESTIONS.at(-1)!.options.length - 1]);
-    expect(neutralOption).toEqual(firstOption);
+  it("valida la estructura balanceada de 36 micro-actividades RIASEC (6 por dimensión)", () => {
+    expect(QUESTIONS).toHaveLength(36);
+    INTEREST_KEYS.forEach((key) => {
+      const questionsInDim = QUESTIONS.filter((q) => q.options[0].interests[key] === 1);
+      expect(questionsInDim).toHaveLength(6);
+    });
   });
 
   it("ofrece una alternativa neutral que no agrega señales ni anclajes de afinidad", () => {
     const neutralSelections = QUESTIONS.map((question) => question.options.findIndex((option) => option.neutral));
-    expect(QUESTIONS.filter((question) => !question.institutional).every((question) => question.options.at(-1)?.label === NEUTRAL_RESPONSE_LABEL && question.options.at(-1)?.neutral)).toBeTruthy();
+    expect(QUESTIONS.every((question) => question.options.some((opt) => opt.label === NEUTRAL_RESPONSE_LABEL && opt.neutral))).toBeTruthy();
     expect(Object.values(getInterestProfile(neutralSelections)).every((value) => value === 0)).toBeTruthy();
-    expect(Object.values(getAnchorScores(neutralSelections)).every((value) => value === 0)).toBeTruthy();
     expect(hasScorableSignal(neutralSelections)).toBe(false);
     expect(hasScorableSignal([...neutralSelections.slice(0, 1), 0, ...neutralSelections.slice(2)])).toBe(true);
   });

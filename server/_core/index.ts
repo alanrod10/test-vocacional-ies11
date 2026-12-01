@@ -1,26 +1,18 @@
 import "dotenv/config";
 import express from "express";
-import { createServer } from "http";
-import net from "net";
+import { createServer } from "node:http";
+import net from "node:net";
 import helmet from "helmet";
 import cors from "cors";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import { appRouter } from "../routers";
-import { createContext } from "./context";
-import { serveStatic, setupVite } from "./vite";
-import { seedInitialAdminUser } from "../db";
+import { appRouter } from "../routers.js";
+import { createContext } from "./context.js";
+import { serveStatic } from "./static.js";
+import { isAllowedRequestOrigin } from "./corsOrigin.js";
+import { validateEnvironmentSecrets } from "./env.js";
+import { ensureInitialAdminSeeded } from "../db.js";
 
-export function validateEnvironmentSecrets() {
-  const jwtSecret = process.env.JWT_SECRET?.trim();
-  const adminPassword = process.env.ADMIN_ACTION_PASSWORD?.trim();
-
-  if (!jwtSecret) {
-    throw new Error("[Seguridad] La variable de entorno JWT_SECRET es obligatoria y no puede estar vacía.");
-  }
-  if (!adminPassword) {
-    throw new Error("[Seguridad] La variable de entorno ADMIN_ACTION_PASSWORD es obligatoria y no puede estar vacía.");
-  }
-}
+export { validateEnvironmentSecrets };
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -43,12 +35,12 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 
 async function startServer() {
   validateEnvironmentSecrets();
-  await seedInitialAdminUser();
+  await ensureInitialAdminSeeded();
 
   const app = express();
   const server = createServer(app);
 
-  // Confianza en el proxy inverso (Nginx, Traefik, Cloudflare, etc.)
+  // Confianza en el proxy inverso (Render, Nginx, Traefik, Cloudflare, etc.)
   app.set("trust proxy", 1);
 
   // Cabeceras de seguridad HTTP con Helmet
@@ -59,28 +51,19 @@ async function startServer() {
     })
   );
 
-  // Política restrictiva de CORS
-  const allowedOrigins = process.env.ALLOWED_ORIGINS
-    ? process.env.ALLOWED_ORIGINS.split(",").map((origin) => origin.trim())
-    : [process.env.APP_URL ?? "https://testvocacional.ies11.edu.ar"];
-
+  // Política de CORS normalizada con soporte automático para same-origin detrás de proxy HTTPS
   app.use(
-    cors({
-      origin: (origin, callback) => {
-        if (!origin) return callback(null, true);
-        if (process.env.NODE_ENV === "development") {
-          if (/^http:\/\/localhost(:\d+)?$/.test(origin) || /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin)) {
-            return callback(null, true);
-          }
-        }
-        if (allowedOrigins.includes(origin)) {
-          return callback(null, true);
-        }
-        return callback(new Error("Acceso bloqueado por política de CORS"), false);
-      },
-      credentials: true,
-      methods: ["GET", "POST", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "Authorization", "x-trpc-source"],
+    cors((req, callback) => {
+      const origin = req.headers.origin;
+      if (!origin || isAllowedRequestOrigin(origin, req)) {
+        return callback(null, {
+          origin: true,
+          credentials: true,
+          methods: ["GET", "POST", "OPTIONS"],
+          allowedHeaders: ["Content-Type", "Authorization", "x-trpc-source"],
+        });
+      }
+      return callback(new Error("Acceso bloqueado por política de CORS"), { origin: false });
     })
   );
 
@@ -97,23 +80,30 @@ async function startServer() {
     })
   );
 
-  // development mode uses Vite, production mode uses static files
+  // En desarrollo se carga dinámicamente el servidor de desarrollo sin arrastrarlo al bundle de producción
   if (process.env.NODE_ENV === "development") {
+    const devEntry = ["./", "vi", "te.js"].join("");
+    const { setupVite } = (await import(devEntry)) as typeof import("./vite.js");
     await setupVite(app, server);
   } else {
     serveStatic(app);
   }
 
-  const preferredPort = parseInt(process.env.PORT || "3000");
-  const port = await findAvailablePort(preferredPort);
+  const preferredPort = Number(process.env.PORT || 3000);
 
-  if (port !== preferredPort) {
-    console.log(`Port ${preferredPort} is busy, using port ${port} instead`);
+  if (process.env.NODE_ENV === "production") {
+    server.listen(preferredPort, "0.0.0.0", () => {
+      console.log(`Server running on http://0.0.0.0:${preferredPort}/`);
+    });
+  } else {
+    const port = await findAvailablePort(preferredPort);
+    if (port !== preferredPort) {
+      console.log(`Port ${preferredPort} is busy, using port ${port} instead`);
+    }
+    server.listen(port, () => {
+      console.log(`Server running on http://localhost:${port}/`);
+    });
   }
-
-  server.listen(port, () => {
-    console.log(`Server running on http://localhost:${port}/`);
-  });
 }
 
 if (process.env.NODE_ENV !== "test") {

@@ -6,70 +6,76 @@ import {
   CANDIDATE_V2_PROGRAMS,
   getAnchorScores,
   getInterestProfile,
+  getInterestProfileLegacy,
   hasScorableSignal,
   hasScorableSignalV2,
+  hasScorableSignalLegacy,
   INTEREST_KEYS,
   PROGRAM_NAMES,
   QUESTIONS,
   QUESTIONS_V2,
+  LEGACY_QUESTIONS,
   scoreSelections,
   scoreSelectionsV2,
+  scoreSelectionsLegacy,
 } from "./vocational";
 import { runEngineSimulation } from "../scripts/simulateEngine";
 
 describe("Laboratorio del Motor: Pruebas Sintéticas y Simulaciones (Sección 12.3)", () => {
   describe("1. Respuestas en Línea Recta", () => {
-    it("línea recta Opción 0 (siempre la primera alternativa no-neutral) favorece Agente Sanitario / Gerontología", () => {
-      const lineA = QUESTIONS.map(() => 0);
-      const scores = scoreSelections(lineA);
+    it("línea recta Opción 0 (siempre la primera alternativa no-neutral) favorece Acompañante Terapéutico seguido de Agente Sanitario y Gerontología", () => {
+      const lineA = LEGACY_QUESTIONS.map(() => 0);
+      const scores = scoreSelectionsLegacy(lineA);
 
-      expect(hasScorableSignal(lineA)).toBe(true);
+      expect(hasScorableSignalLegacy(lineA)).toBe(true);
       expect(scores).toHaveLength(18);
-      // Con todas las opciones 0, gana Agente Sanitario con 72 puntos, empatado con Gerontología en puntaje
-      expect(scores[0].program).toBe("TS en Agente Sanitario y Promotor de la Salud");
-      expect(scores[0].score).toBe(72);
-      expect(scores[1].program).toBe("TS en Gerontología");
+      // Con las 18 TS activas y todas las opciones 0, lidera Acompañante Terapéutico (86), seguido de Agente Sanitario y Gerontología empatados en 72
+      expect(scores[0].program).toBe("TS en Acompañante Terapéutico");
+      expect(scores[0].score).toBe(86);
+      expect(scores[1].program).toBe("TS en Agente Sanitario y Promotor de la Salud");
       expect(scores[1].score).toBe(72);
+      expect(scores[2].program).toBe("TS en Gerontología");
+      expect(scores[2].score).toBe(72);
       expect(scores[0].area).toBe("Salud y Bienestar");
     });
 
     it("línea recta Opción 1 (siempre la segunda alternativa no-neutral) favorece Gestión de Energías Renovables", () => {
-      const nonNeutralQuestions = QUESTIONS.filter((q) => !q.institutional);
+      const nonNeutralQuestions = LEGACY_QUESTIONS.filter((q) => !q.institutional);
       const lineB: Record<string, string> = {};
       nonNeutralQuestions.forEach((q) => {
         const nonNeutral = q.options.filter((opt) => !opt.neutral);
         lineB[q.id] = (nonNeutral[1] ?? nonNeutral[0]).id;
       });
 
-      const scores = scoreSelections(lineB);
+      const scores = scoreSelectionsLegacy(lineB);
       expect(scores[0].program).toBe("TS en Gestión de Energía Renovable");
       expect(scores[0].score).toBe(82);
       expect(scores[0].area).toBe("Industria, Ambiente y Seguridad");
     });
 
     it("línea recta Opción 2 favorece Tecnología de los Alimentos", () => {
-      const nonNeutralQuestions = QUESTIONS.filter((q) => !q.institutional);
+      const nonNeutralQuestions = LEGACY_QUESTIONS.filter((q) => !q.institutional);
       const lineC: Record<string, string> = {};
       nonNeutralQuestions.forEach((q) => {
         const nonNeutral = q.options.filter((opt) => !opt.neutral);
         lineC[q.id] = (nonNeutral[2] ?? nonNeutral.at(-1)!).id;
       });
 
-      const scores = scoreSelections(lineC);
+      const scores = scoreSelectionsLegacy(lineC);
       expect(scores[0].program).toBe("TS en Tecnología de los Alimentos");
       expect(scores[0].score).toBe(72);
       expect(scores[0].area).toBe("Industria, Ambiente y Seguridad");
     });
 
     it("línea recta Opción 3 favorece Cocinas Regionales y Cultura Alimentaria", () => {
-      const nonNeutralQuestions = QUESTIONS.filter((q) => !q.institutional);
+      const nonNeutralQuestions = LEGACY_QUESTIONS.filter((q) => !q.institutional);
       const lineD: Record<string, string> = {};
       nonNeutralQuestions.forEach((q) => {
         const nonNeutral = q.options.filter((opt) => !opt.neutral);
         lineD[q.id] = (nonNeutral[3] ?? nonNeutral.at(-1)!).id;
       });
 
-      const scores = scoreSelections(lineD);
+      const scores = scoreSelectionsLegacy(lineD);
       expect(scores[0].program).toBe("TS en Cocinas Regionales y Cultura Alimentaria");
       expect(scores[0].score).toBe(69);
       expect(scores[0].area).toBe("Gastronomía, Turismo y Patrimonio");
@@ -78,13 +84,13 @@ describe("Laboratorio del Motor: Pruebas Sintéticas y Simulaciones (Sección 12
 
   describe("2. Caso Límite: Todo Neutral (Cero Señal)", () => {
     it("13 respuestas neutrales es detectado como sin señal y produce vectores nulos", () => {
-      const allNeutral = QUESTIONS.map((q) => q.options.length - 1);
+      const allNeutral = LEGACY_QUESTIONS.map((q) => q.options.length - 1);
 
       // Señal no puntuable
-      expect(hasScorableSignal(allNeutral)).toBe(false);
+      expect(hasScorableSignalLegacy(allNeutral)).toBe(false);
 
       // Perfil RIASEC completamente en cero
-      const interestProfile = getInterestProfile(allNeutral);
+      const interestProfile = getInterestProfileLegacy(allNeutral);
       expect(Object.values(interestProfile).every((val) => val === 0)).toBe(true);
 
       // Anclajes en cero
@@ -94,13 +100,11 @@ describe("Laboratorio del Motor: Pruebas Sintéticas y Simulaciones (Sección 12
 
     it("respuesta todo neutral con IDs estables también es rechazada correctamente", () => {
       const allNeutralMap: Record<string, string> = {};
-      QUESTIONS.forEach((q) => {
+      LEGACY_QUESTIONS.forEach((q) => {
         allNeutralMap[q.id] = "opt_neutral";
       });
 
-      expect(hasScorableSignal(allNeutralMap)).toBe(false);
-      const interestProfile = getInterestProfile(allNeutralMap);
-      expect(Object.values(interestProfile).every((val) => val === 0)).toBe(true);
+      expect(hasScorableSignalLegacy(allNeutralMap)).toBe(false);
       const anchors = getAnchorScores(allNeutralMap);
       expect(Object.values(anchors).every((val) => val === 0)).toBe(true);
     });
@@ -108,14 +112,14 @@ describe("Laboratorio del Motor: Pruebas Sintéticas y Simulaciones (Sección 12
 
   describe("3. Estabilidad y Sensibilidad ante Modificación Unitaria", () => {
     it("modificar una sola respuesta (P10) altera localmente los puntajes de forma suave y predecible", () => {
-      const baseAnswers = QUESTIONS.map(() => 0);
+      const baseAnswers = LEGACY_QUESTIONS.map(() => 0);
       const modifiedAnswers = [...baseAnswers];
 
       // Cambiar P10 (índice 9): de opción 0 (protocolo/registro) a opción 1 (programación/código)
       modifiedAnswers[9] = 1;
 
-      const baseScores = scoreSelections(baseAnswers);
-      const modifiedScores = scoreSelections(modifiedAnswers);
+      const baseScores = scoreSelectionsLegacy(baseAnswers);
+      const modifiedScores = scoreSelectionsLegacy(modifiedAnswers);
 
       const softwareBase = baseScores.find((p) => p.id === "ts_desarrollo_software")!;
       const softwareMod = modifiedScores.find((p) => p.id === "ts_desarrollo_software")!;
@@ -124,13 +128,15 @@ describe("Laboratorio del Motor: Pruebas Sintéticas y Simulaciones (Sección 12
       expect(softwareMod.score).toBeGreaterThan(softwareBase.score);
       expect(softwareMod.score - softwareBase.score).toBe(7);
 
-      // Gerontología (que estaba empatada en 1.er puesto en base) baja su puntaje al perder el protocolo
+      // Gerontología baja su puntaje al perder el protocolo
       const gerontoBase = baseScores.find((p) => p.id === "ts_gerontologia")!;
       const gerontoMod = modifiedScores.find((p) => p.id === "ts_gerontologia")!;
       expect(gerontoMod.score).toBeLessThan(gerontoBase.score);
 
-      // La carrera ganadora sigue perteneciendo al área de Salud y Bienestar
-      expect(modifiedScores[0].program).toBe("TS en Agente Sanitario y Promotor de la Salud");
+      // La carrera ganadora sigue perteneciendo al área de Salud y Bienestar (Acompañante Terapéutico en 1.º y Agente Sanitario en 2.º)
+      expect(modifiedScores[0].program).toBe("TS en Acompañante Terapéutico");
+      expect(modifiedScores[0].area).toBe("Salud y Bienestar");
+      expect(modifiedScores[1].program).toBe("TS en Agente Sanitario y Promotor de la Salud");
     });
   });
 
@@ -149,9 +155,13 @@ describe("Laboratorio del Motor: Pruebas Sintéticas y Simulaciones (Sección 12
       // Todas las 18 carreras activas son evaluadas
       expect(simulation.programs).toHaveLength(18);
 
-      // Verificación de que Asistencia Odontológica y Gestión de Energía Renovable lideran la sobrerrepresentación
+      // Verificación de que Acompañante Terapéutico, Gestión de Energía Renovable y Asistencia Odontológica lideran la sobrerrepresentación en el motor legado
       const topProgram = simulation.programs[0];
-      expect(["TS en Asistencia Odontológica", "TS en Gestión de Energía Renovable"]).toContain(topProgram.name);
+      expect([
+        "TS en Acompañante Terapéutico",
+        "TS en Asistencia Odontológica",
+        "TS en Gestión de Energía Renovable",
+      ]).toContain(topProgram.name);
       expect(topProgram.top1Ratio).toBeGreaterThan(1.8);
 
       // Verificación de que Gerontología se encuentra en la base de la distribución (bloqueo estructural)

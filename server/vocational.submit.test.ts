@@ -59,7 +59,7 @@ const validInput = {
   locality: "San Salvador de Jujuy",
   educationStatus: "Secundario: último año",
   dataConsent: true,
-  selections: [1, 1, 2, 0, 1, 0, 3, 3, 1, 1, 1, 1, 7, 0],
+  selections: Array(QUESTIONS.length).fill(0),
 };
 
 function adminContext(): TrpcContext {
@@ -151,7 +151,7 @@ describe("registro vocacional con privacidad de datos (S6/S7)", () => {
 
   it("solo permite exportación dimensional a usuarios admin, anonimiza en origen y previene inyección de fórmulas (S7)", async () => {
     process.env.INSTANCE_MODE = "permanent";
-    const csvSelections = [1, 0, 2, 3, 1, 2, 0, 3, 1, 1, 0, 1, 7, 0];
+    const csvSelections = Array(QUESTIONS.length).fill(0);
     const csvScores = scoreSelections(csvSelections);
     mocks.list.mockResolvedValue([
       {
@@ -268,11 +268,11 @@ describe("registro vocacional con privacidad de datos (S6/S7)", () => {
     ]);
 
     const respRows = respExport.content.replace(/^\uFEFF/, "").split("\n").slice(1);
-    expect(respRows.length).toBe(14); // 14 preguntas del cuestionario
+    expect(respRows.length).toBe(QUESTIONS.length); // 36 preguntas del cuestionario RIASEC
     const firstRespCells = parseQuotedCsvRow(respRows[0]);
     expect(firstRespCells[0]).toBe("7"); // ID_Evaluacion
     expect(firstRespCells[1]).toBe("1"); // Numero_Pregunta
-    expect(firstRespCells[2]).toBe("q_proposal"); // Question_ID estable
+    expect(firstRespCells[2]).toBe("q_r1"); // Question_ID estable
     expect(firstRespCells[5]).toBeTruthy(); // Option_ID estable
   });
 });

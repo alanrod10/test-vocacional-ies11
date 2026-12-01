@@ -1,9 +1,10 @@
-import { COOKIE_NAME } from "@shared/const";
-import { getSessionCookieOptions } from "./_core/cookies";
-import { systemRouter } from "./_core/systemRouter";
-import { adminProcedure, publicProcedure, router, viewerProcedure } from "./_core/trpc";
+import { COOKIE_NAME } from "../shared/const.js";
+import { getSessionCookieOptions } from "./_core/cookies.js";
+import { systemRouter } from "./_core/systemRouter.js";
+import { adminProcedure, publicProcedure, router, viewerProcedure } from "./_core/trpc.js";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
+import { serialize as serializeCookie } from "cookie";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { TRPCError } from "@trpc/server";
 import {
@@ -11,17 +12,38 @@ import {
   createVocationalAssessment,
   deleteAllVocationalAssessments,
   deleteVocationalAssessment,
+  ensureInitialAdminSeeded,
   exportDimensionalCsv,
   getAdminUserByUsername,
   getAggregatedAnalytics,
   getDb,
   listVocationalAssessments,
   recordVocationalAdminAction,
-} from "./db";
-import { safeDistributionRecord } from "./privacySuppression";
-import { clearAdminCookie, setAdminCookie, signAdminToken } from "./_core/adminAuth";
-import { CANDIDATE_V2_PROGRAM_NAMES, CATALOG_VERSION, ENGINE_VERSION, EXPO_CATALOG_VERSION, LEGACY_CATALOG_VERSION, LEGACY_NAME_ALIASES, LEGACY_PROGRAM_NAMES, LEGACY_PROGRAMS, PROGRAM_CATALOG, PROGRAM_NAMES, PROGRAMS, QUESTIONNAIRE_VERSION, QUESTIONS, RETIRED_PROGRAM, getInterestProfile, hasScorableSignal, normalizeSelections, scoreSelections } from "../shared/vocational";
-import { HISTORICAL_ARCHIVE, HISTORICAL_ARCHIVE_MESSAGE } from "../shared/archive";
+} from "./db.js";
+import { safeDistributionRecord } from "./privacySuppression.js";
+import { clearAdminCookie, setAdminCookie, signAdminToken } from "./_core/adminAuth.js";
+import {
+  CANDIDATE_V2_PROGRAM_NAMES,
+  CATALOG_VERSION,
+  ENGINE_VERSION,
+  EXPO_CATALOG_VERSION,
+  LEGACY_CATALOG_VERSION,
+  LEGACY_NAME_ALIASES,
+  LEGACY_PROGRAM_NAMES,
+  LEGACY_PROGRAMS,
+  PROGRAM_CATALOG,
+  PROGRAM_NAMES,
+  PROGRAMS,
+  QUESTIONNAIRE_VERSION,
+  QUESTIONS,
+  RETIRED_PROGRAM,
+  VALID_OPTION_IDS,
+  getInterestProfile,
+  hasScorableSignal,
+  normalizeSelections,
+  scoreSelections,
+} from "../shared/vocational.js";
+import { HISTORICAL_ARCHIVE, HISTORICAL_ARCHIVE_MESSAGE } from "../shared/archive.js";
 
 export function categorizeAge(age?: number | null, ageGroup?: string | null): string {
   if (ageGroup && ["13-15", "16-18", "19-25", "26+"].includes(ageGroup)) {
@@ -36,19 +58,50 @@ export function categorizeAge(age?: number | null, ageGroup?: string | null): st
   return "16-18";
 }
 
+const validOptionSchema = z.enum(VALID_OPTION_IDS);
+
+const strictSelectionsRecordSchema = z
+  .record(z.string().max(64), z.string().max(64))
+  .refine((raw) => Object.keys(raw).length <= 100, {
+    message: "El formato de respuestas excede la cantidad máxima de campos permitidos.",
+  })
+  .transform((raw, ctx) => {
+    const cleaned: Record<string, string> = {};
+    for (const question of QUESTIONS) {
+      const candidate = raw[question.id];
+      if (candidate === undefined) {
+        ctx.addIssue({
+          code: "custom",
+          message: `Falta la respuesta para la actividad ${question.id}.`,
+        });
+        return z.NEVER;
+      }
+      const parsedOption = validOptionSchema.safeParse(candidate);
+      if (!parsedOption.success) {
+        ctx.addIssue({
+          code: "custom",
+          message: `Valor de opción inválido para la actividad ${question.id}.`,
+        });
+        return z.NEVER;
+      }
+      cleaned[question.id] = parsedOption.data;
+    }
+    return cleaned;
+  });
+
 const assessmentInput = z.object({
   firstName: z.string().optional(),
   lastName: z.string().optional(),
   age: z.number().int().min(13).max(99).optional(),
   ageGroup: z.enum(["13-15", "16-18", "19-25", "26+"]).optional(),
   sex: z.enum(["Femenino", "Masculino", "Otro / Prefiero no decir"]),
-  studyIntent: z.string().trim().min(2).max(100),
+  studyIntent: z.string().trim().min(2).max(100).default("Explorar la oferta académica del IES N.° 11"),
   locality: z.string().trim().min(2).max(120),
   educationStatus: z.string().trim().min(2).max(100),
   dataConsent: z.boolean().refine((value) => value, "Necesitamos tu consentimiento para guardar el resultado."),
   selections: z.union([
-    z.record(z.string(), z.string()),
-    z.array(z.number().int().min(0)).length(QUESTIONS.length),
+    strictSelectionsRecordSchema,
+    z.array(z.number().int().min(0).max(2)).length(QUESTIONS.length),
   ]),
 }).refine((data) => data.age !== undefined || data.ageGroup !== undefined, {
   message: "Debés indicar tu edad o grupo de edad.",
@@ -58,13 +111,39 @@ const RESET_CHALLENGE_TTL_MS = 2 * 60 * 1000;
 const ADMIN_ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 const ADMIN_ATTEMPT_LIMIT = 5;
 const BACKUP_RECEIPT_TTL_MS = 10 * 60 * 1000;
-const adminAttempts = new Map<string, number[]>();
-const backupReceipts = new Map<string, { expiresAt: number; recordCount: number }>();
+const SUBMIT_WINDOW_MS = 60 * 1000;
+const SUBMIT_LIMIT_PER_IP = 60; // Compatible con NAT escolar (ej. un curso completo rindiendo en Wi-Fi institucional)
 
-function clientKey(request: { headers: Record<string, string | string[] | undefined>; socket?: { remoteAddress?: string } }) {
-  const forwarded = request.headers["x-forwarded-for"];
+const adminAttempts = new Map<string, number[]>();
+const submitAttempts = new Map<string, number[]>();
+
+function clientKey(request: { headers?: Record<string, string | string[] | undefined>; socket?: { remoteAddress?: string }; ip?: string }) {
+  const forwarded = request.headers?.["x-forwarded-for"];
   const forwardedValue = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-  return forwardedValue?.split(",")[0]?.trim() || request.socket?.remoteAddress || "unknown";
+  return forwardedValue?.split(",")[0]?.trim() || request.ip || request.socket?.remoteAddress || "unknown";
+}
+
+function enforceSubmitRateLimit(request: Parameters<typeof clientKey>[0], fallbackIp?: string) {
+  const resolved = clientKey(request);
+  const ip = resolved !== "unknown" ? resolved : (fallbackIp || "unknown");
+  const now = Date.now();
+  const recent = (submitAttempts.get(ip) ?? []).filter((timestamp) => now - timestamp < SUBMIT_WINDOW_MS);
+  if (recent.length >= SUBMIT_LIMIT_PER_IP) {
+    throw new TRPCError({
+      code: "TOO_MANY_REQUESTS",
+      message: "Se alcanzó el límite temporal de envíos desde esta red. Esperá unos segundos e intentá nuevamente.",
+    });
+  }
+  recent.push(now);
+  submitAttempts.set(ip, recent);
+
+  if (submitAttempts.size > 2000) {
+    submitAttempts.forEach((timestamps: number[], k: string) => {
+      const active = timestamps.filter((timestamp) => now - timestamp < SUBMIT_WINDOW_MS);
+      if (active.length === 0) submitAttempts.delete(k);
+      else submitAttempts.set(k, active);
+    });
+  }
 }
 
 function enforceAdminRateLimit(request: Parameters<typeof clientKey>[0], action: string) {
@@ -140,6 +219,57 @@ function isValidResetChallenge(challenge: string) {
   const receivedBuffer = Buffer.from(signature);
   const expectedBuffer = Buffer.from(expected);
   return receivedBuffer.length === expectedBuffer.length && timingSafeEqual(receivedBuffer, expectedBuffer);
+}
+
+function createBackupReceipt(recordCount: number, table: string = "evaluations"): string {
+  const payload = JSON.stringify({
+    iat: Date.now(),
+    cnt: recordCount,
+    tbl: table,
+    jti: randomUUID(),
+  });
+  const encodedPayload = Buffer.from(payload, "utf8").toString("base64url");
+  const signature = createHmac("sha256", requireJwtSecret())
+    .update(`backup:${encodedPayload}`)
+    .digest("base64url");
+  return `${encodedPayload}.${signature}`;
+}
+
+function verifyBackupReceipt(receipt: string): { recordCount: number; table: string } | null {
+  const [encodedPayload, signature, extra] = receipt.split(".");
+  if (!encodedPayload || !signature || extra) return null;
+  const expected = createHmac("sha256", requireJwtSecret())
+    .update(`backup:${encodedPayload}`)
+    .digest("base64url");
+  const receivedBuffer = Buffer.from(signature);
+  const expectedBuffer = Buffer.from(expected);
+  if (receivedBuffer.length !== expectedBuffer.length || !timingSafeEqual(receivedBuffer, expectedBuffer)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(encodedPayload, "base64url").toString("utf8")) as {
+      iat?: unknown;
+      cnt?: unknown;
+      tbl?: unknown;
+    };
+    const issuedAt = Number(parsed.iat);
+    const recordCount = Number(parsed.cnt);
+    if (
+      !Number.isFinite(issuedAt) ||
+      !Number.isFinite(recordCount) ||
+      recordCount < 0 ||
+      Date.now() - issuedAt > BACKUP_RECEIPT_TTL_MS ||
+      issuedAt > Date.now() + 10_000
+    ) {
+      return null;
+    }
+    return {
+      recordCount,
+      table: typeof parsed.tbl === "string" ? parsed.tbl : "evaluations",
+    };
+  } catch {
+    return null;
+  }
 }
 
 function calculateCatalogAnalytics(
@@ -242,12 +372,16 @@ function calculateCatalogAnalytics(
 
 export function calculateAnalytics(
   rows: Awaited<ReturnType<typeof listVocationalAssessments>>,
-  _catalogVersionFilter?: string
+  catalogVersionFilter?: string
 ) {
-  const officialAnalytics = calculateCatalogAnalytics(rows, PROGRAM_NAMES, PROGRAMS);
+  const activeVersion = catalogVersionFilter || CATALOG_VERSION;
+  const filteredRows = catalogVersionFilter
+    ? rows.filter((row) => row.catalogVersion === catalogVersionFilter)
+    : rows;
+  const officialAnalytics = calculateCatalogAnalytics(filteredRows, PROGRAM_NAMES, PROGRAMS);
 
   const officialView = {
-    version: CATALOG_VERSION,
+    version: activeVersion,
     label: "Catálogo Único Oficial (18 Tecnicaturas Superiores)",
     programCount: PROGRAM_NAMES.length,
     ...officialAnalytics,
@@ -256,6 +390,9 @@ export function calculateAnalytics(
   const catalogViews = [officialView];
 
   return {
+    version: activeVersion,
+    label: officialView.label,
+    programCount: PROGRAM_NAMES.length,
     ...officialAnalytics,
     totalAll: rows.length,
     catalogViews,
@@ -265,13 +402,27 @@ export function calculateAnalytics(
 }
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
+  // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
+      if (typeof ctx.res?.clearCookie === "function") {
+        ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
+      } else if (typeof (ctx.res as any)?.setHeader === "function") {
+        (ctx.res as any).setHeader(
+          "Set-Cookie",
+          serializeCookie(COOKIE_NAME, "", {
+            httpOnly: Boolean(cookieOptions.httpOnly),
+            secure: Boolean(cookieOptions.secure),
+            sameSite: cookieOptions.sameSite as "lax" | "strict" | "none" | undefined,
+            path: cookieOptions.path ?? "/",
+            maxAge: 0,
+            expires: new Date(0),
+          })
+        );
+      }
       return {
         success: true,
       } as const;
@@ -283,6 +434,7 @@ export const appRouter = router({
       .input(z.object({ username: z.string().trim().min(1, "El usuario es obligatorio"), password: z.string().min(1, "La contraseña es obligatoria") }))
       .mutation(async ({ input, ctx }) => {
         enforceAdminRateLimit(ctx.req, "admin_login");
+        await ensureInitialAdminSeeded();
         const user = await getAdminUserByUsername(input.username);
         if (!user) {
           await recordVocationalAdminAction("login", "denied", { username: input.username }, ctx.clientIp, input.username);
@@ -299,7 +451,7 @@ export const appRouter = router({
           username: user.username,
           role: user.role,
         });
-        setAdminCookie(ctx.res as any, token);
+        setAdminCookie(ctx.res, token);
         await recordVocationalAdminAction("login", "success", { username: user.username, role: user.role }, ctx.clientIp, user.username);
         return {
           success: true,
@@ -310,7 +462,7 @@ export const appRouter = router({
       if (ctx.adminUser) {
         await recordVocationalAdminAction("logout", "success", {}, ctx.clientIp, ctx.adminUser.username);
       }
-      clearAdminCookie(ctx.res as any);
+      clearAdminCookie(ctx.res);
       return { success: true };
     }),
     me: publicProcedure.query(({ ctx }) => {
@@ -319,8 +471,9 @@ export const appRouter = router({
   }),
 
   vocational: router({
-    submit: publicProcedure.input(assessmentInput).mutation(async ({ input }) => {
+    submit: publicProcedure.input(assessmentInput).mutation(async ({ input, ctx }) => {
       requireOpenHistoricalArchive("assessment");
+      enforceSubmitRateLimit(ctx.req, ctx.clientIp);
       const normalizedSelections = normalizeSelections(input.selections);
       if (Array.isArray(input.selections)) {
         input.selections.forEach((selection, index) => {
@@ -398,10 +551,11 @@ export const appRouter = router({
         const actor = ctx.adminUser.username;
         clearAdminRateLimit(ctx.req, "export");
         const table = input?.table ?? "evaluations";
-        const rows = await listVocationalAssessments();
-        const { content, filename, recordCount } = await exportDimensionalCsv(table, rows);
-        const backupReceipt = randomUUID();
-        backupReceipts.set(backupReceipt, { expiresAt: Date.now() + BACKUP_RECEIPT_TTL_MS, recordCount });
+        const db = await getDb();
+        const { content, filename, recordCount } = db
+          ? await exportDimensionalCsv(table)
+          : await exportDimensionalCsv(table, await listVocationalAssessments());
+        const backupReceipt = createBackupReceipt(recordCount, table);
         await recordVocationalAdminAction("export_csv", "success", { table, recordCount }, ctx.clientIp, actor);
         return {
           content,
@@ -414,21 +568,24 @@ export const appRouter = router({
       requireOpenHistoricalArchive("reset");
       return { challenge: createResetChallenge() };
     }),
-    reset: adminProcedure.input(z.object({ challenge: z.string().min(20).max(500), backupReceipt: z.string().uuid() })).mutation(async ({ input, ctx }) => {
-      requireOpenHistoricalArchive("reset");
-      enforceAdminRateLimit(ctx.req, "reset");
-      const actor = ctx.adminUser.username;
-      clearAdminRateLimit(ctx.req, "reset");
-      if (!isValidResetChallenge(input.challenge)) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "La confirmación de reinicio venció o no es válida." });
-      }
-      const backup = backupReceipts.get(input.backupReceipt);
-      if (!backup || backup.expiresAt < Date.now()) throw new TRPCError({ code: "BAD_REQUEST", message: "Antes de reiniciar necesitás descargar una copia reciente del CSV." });
-      backupReceipts.delete(input.backupReceipt);
-      const deleted = await deleteAllVocationalAssessments();
-      await recordVocationalAdminAction("reset", "success", { deleted, backupRecordCount: backup.recordCount }, ctx.clientIp, actor);
-      return { deleted };
-    }),
+    reset: adminProcedure
+      .input(z.object({ challenge: z.string().min(20).max(500), backupReceipt: z.string().min(20).max(500) }))
+      .mutation(async ({ input, ctx }) => {
+        requireOpenHistoricalArchive("reset");
+        enforceAdminRateLimit(ctx.req, "reset");
+        const actor = ctx.adminUser.username;
+        clearAdminRateLimit(ctx.req, "reset");
+        if (!isValidResetChallenge(input.challenge)) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "La confirmación de reinicio venció o no es válida." });
+        }
+        const backup = verifyBackupReceipt(input.backupReceipt);
+        if (!backup) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Antes de reiniciar necesitás descargar una copia reciente del CSV." });
+        }
+        const deleted = await deleteAllVocationalAssessments();
+        await recordVocationalAdminAction("reset", "success", { deleted, backupRecordCount: backup.recordCount }, ctx.clientIp, actor);
+        return { deleted };
+      }),
   }),
 });
 

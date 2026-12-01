@@ -4,9 +4,8 @@ import {
   PROGRAM_BY_ID,
   PROGRAM_BY_NAME,
   PROGRAM_NAMES,
-  PROGRAMS,
-  QUESTIONS,
-  scoreSelections,
+  LEGACY_QUESTIONS as QUESTIONS,
+  scoreSelectionsLegacy as scoreSelections,
 } from "../shared/vocational";
 
 export interface SimulationResult {

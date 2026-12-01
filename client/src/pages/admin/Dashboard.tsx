@@ -31,14 +31,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { HISTORICAL_ARCHIVE } from "@shared/archive";
+import { AREA_META } from "@shared/vocational";
 import { InstitutionalFooter } from "@/components/InstitutionalFooter";
-
-const AREA_META: Record<string, { label: string; color: string }> = {
-  "Tecnología e Innovación": { label: "Tecnología e Innovación", color: "#1976b7" },
-  "Salud y Bienestar": { label: "Salud y Bienestar", color: "#10a979" },
-  "Gestión, Sociedad y Humanidades": { label: "Gestión, Sociedad y Humanidades", color: "#f3a737" },
-  "Producción, Diseño y Creatividad": { label: "Producción, Diseño y Creatividad", color: "#c55337" },
-};
 
 const chartColors = ["#1976b7", "#10a979", "#f3a737", "#c55337", "#75cff7", "#248277"];
 
@@ -582,7 +576,8 @@ export default function AdminDashboard() {
                               className="h-2.5 w-2.5 rounded-full"
                               style={{
                                 background:
-                                  AREA_META[item.label as keyof typeof AREA_META]?.color,
+                                  AREA_META[item.label as keyof typeof AREA_META]?.color ??
+                                  "#406bff",
                               }}
                             />
                             {item.label}

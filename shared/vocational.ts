@@ -410,15 +410,15 @@ export const ALL_PROGRAM_NAMES = PROGRAM_CATALOG.map((p) => p.name);
 export const LEGACY_PROGRAMS: Record<string, ProgramProfile> = PROGRAMS;
 export const LEGACY_PROGRAM_NAMES = PROGRAM_NAMES;
 
-export const ENGINE_VERSION = "2026.10-ids-estables";
+export const ENGINE_VERSION = "2026.10-v2-similitud-pura";
 export const CATALOG_VERSION = "2026.10-oficial-18";
 export const EXPO_CATALOG_VERSION = "2026.10-oficial-18";
 export const LEGACY_CATALOG_VERSION = "2026.10-oficial-18";
 export const RETIRED_PROGRAM = "TS en Museología y Gestión Patrimonial";
 export const RETIRED_PROGRAMS = ["TS en Museología y Gestión Patrimonial", "TS en Guía de Turismo"];
 
-export const NEUTRAL_RESPONSE_LABEL = "Ninguna de estas opciones me representa";
-export const QUESTIONNAIRE_VERSION = "2026.08-redaccion-clara";
+export const NEUTRAL_RESPONSE_LABEL = "Me es indiferente";
+export const QUESTIONNAIRE_VERSION = "2026.10-riasec-36";
 export const ORIGINAL_QUESTIONNAIRE_VERSION = "2026.08-original";
 
 const ORIGINAL_OPTION_LABELS: readonly (readonly string[])[] = [
@@ -438,7 +438,7 @@ const ORIGINAL_OPTION_LABELS: readonly (readonly string[])[] = [
   ["Sí, quiero conocer la propuesta y los pasos para inscribirme", "Me interesa; quiero conversar con docentes o estudiantes", "Estoy explorando opciones y quiero seguir investigando", "Por ahora busco orientación, aunque agradezco conocer el IES N.° 11"],
 ];
 
-const BASE_QUESTIONS: TestQuestion[] = [
+export const LEGACY_BASE_QUESTIONS: TestQuestion[] = [
   {
     id: "q_proposal",
     numericId: 1,
@@ -624,18 +624,116 @@ const BASE_QUESTIONS: TestQuestion[] = [
   },
 ];
 
-export const QUESTIONS: TestQuestion[] = BASE_QUESTIONS.map((question) => ({
+export const LEGACY_QUESTIONS: TestQuestion[] = LEGACY_BASE_QUESTIONS.map((question) => ({
   ...question,
   options: [
     ...question.options,
     {
       id: "opt_neutral",
-      label: question.institutional ? "Prefiero no responder esta pregunta" : NEUTRAL_RESPONSE_LABEL,
+      label: question.institutional ? "Prefiero no responder esta pregunta" : "Ninguna de estas opciones me representa",
       interests: V({}),
       neutral: true,
     },
   ],
 }));
+export const QUESTIONS_V1 = LEGACY_QUESTIONS;
+
+// ============================================================================
+// BANCO PRINCIPAL Y ACTIVO: 36 MICRO-ACTIVIDADES RIASEC (MOTOR V2)
+// ============================================================================
+
+const makeQuestion = (
+  id: string,
+  numericId: number,
+  dim: InterestKey,
+  icon: string,
+  prompt: string,
+): TestQuestion => ({
+  id,
+  numericId,
+  icon,
+  prompt,
+  mode: "choice",
+  options: [
+    {
+      id: "opt_like",
+      label: "Me interesa mucho",
+      interests: V({ [dim]: 1 }),
+    },
+    {
+      id: "opt_neutral",
+      label: "Me es indiferente",
+      interests: V({}),
+      neutral: true,
+    },
+    {
+      id: "opt_dislike",
+      label: "No me interesa",
+      interests: V({}),
+    },
+  ],
+});
+
+export const makeV2Question = makeQuestion;
+
+export const QUESTIONS: TestQuestion[] = [
+  // --- Dimensión R: Realista (q_r1 a q_r6) ---
+  makeQuestion("q_r1", 1, "R", "⚙️", "Montar y calibrar paneles solares o equipos electromecánicos de energía sustentable."),
+  makeQuestion("q_r2", 2, "R", "🔧", "Reparar herramientas mecánicas, instalaciones eléctricas o dispositivos físicos de trabajo."),
+  makeQuestion("q_r3", 3, "R", "🏭", "Operar maquinarias industriales y supervisar líneas técnicas de producción y elaboración."),
+  makeQuestion("q_r4", 4, "R", "🔬", "Manipular instrumental técnico y muestras físicas en un taller o laboratorio de control."),
+  makeQuestion("q_r5", 5, "R", "📐", "Realizar mediciones técnicas, planos de obra e inspecciones de seguridad en terreno."),
+  makeQuestion("q_r6", 6, "R", "🛠️", "Construir prototipos manuales o ensamblar piezas técnicas con precisión física y motriz."),
+
+  // --- Dimensión I: Investigativo (q_i1 a q_i6) ---
+  makeQuestion("q_i1", 7, "I", "📊", "Analizar patrones en grandes volúmenes de datos para predecir tendencias o comportamientos."),
+  makeQuestion("q_i2", 8, "I", "🧬", "Investigar causas biológicas, químicas o ambientales de un fenómeno ecológico o sanitario."),
+  makeQuestion("q_i3", 9, "I", "💻", "Programar algoritmos y modelos lógicos para automatizar la resolución de problemas técnicos."),
+  makeQuestion("q_i4", 10, "I", "🔍", "Estudiar publicaciones científicas y recopilar evidencia para resolver una hipótesis técnica."),
+  makeQuestion("q_i5", 11, "I", "🧪", "Diseñar experimentos o análisis de laboratorio para evaluar la composición de un producto o alimento."),
+  makeQuestion("q_i6", 12, "I", "📈", "Interpretar métricas complejas, indicadores demográficos y estadísticas epidemiológicas."),
+
+  // --- Dimensión A: Artístico (q_a1 a q_a6) ---
+  makeQuestion("q_a1", 13, "A", "🎨", "Diseñar prendas, estampados o colecciones textiles combinando técnicas andinas y diseño contemporáneo."),
+  makeQuestion("q_a2", 14, "A", "🏛️", "Idear la ambientación, guion museográfico y recorrido visual de una exhibición cultural."),
+  makeQuestion("q_a3", 15, "A", "🍲", "Crear recetas gastronómicas innovadoras integrando texturas, sabores e identidad regional."),
+  makeQuestion("q_a4", 16, "A", "✨", "Diseñar la identidad visual, paleta cromática y piezas gráficas para comunicar una experiencia o marca."),
+  makeQuestion("q_a5", 17, "A", "🎭", "Desarrollar propuestas lúdicas, expresivas o talleres creativos como medio de expresión subjetiva."),
+  makeQuestion("q_a6", 18, "A", "📜", "Elaborar relatos visuales y narrativas culturales para poner en valor el patrimonio histórico."),
+
+  // --- Dimensión S: Social (q_s1 a q_s6) ---
+  makeQuestion("q_s1", 19, "S", "🤝", "Acompañar y brindar contención emocional cotidiana a personas en situaciones de vulnerabilidad o crisis."),
+  makeQuestion("q_s2", 20, "S", "🩺", "Enseñar pautas de cuidado integral y hábitos saludables en talleres comunitarios o barriales."),
+  makeQuestion("q_s3", 21, "S", "❤️", "Brindar asistencia directa y cotidiana a personas mayores o pacientes en su proceso de rehabilitación."),
+  makeQuestion("q_s4", 22, "S", "💬", "Escuchar activamente a una persona para entender sus necesidades y ayudarla a fortalecer sus vínculos."),
+  makeQuestion("q_s5", 23, "S", "👥", "Mediar en conflictos grupales y promover la integración social en dispositivos comunitarios."),
+  makeQuestion("q_s6", 24, "S", "🏡", "Orientar y acompañar a familias que atraviesan dificultades de salud mental o problemáticas sociales."),
+
+  // --- Dimensión E: Emprendedor (q_e1 a q_e6) ---
+  makeQuestion("q_e1", 25, "E", "🚀", "Impulsar un nuevo emprendimiento o proyecto productivo, coordinando equipo y recursos."),
+  makeQuestion("q_e2", 26, "E", "🗺️", "Promover circuitos turísticos regionales negociando acuerdos con operadores y prestadores locales."),
+  makeQuestion("q_e3", 27, "E", "🤝", "Negociar alianzas comerciales y defender propuestas estratégicas ante decisores institucionales."),
+  makeQuestion("q_e4", 28, "E", "💼", "Coordinar y motivar equipos de trabajo para alcanzar metas operativas y comerciales en una organización."),
+  makeQuestion("q_e5", 29, "E", "📢", "Organizar eventos masivos, ferias o encuentros promocionales para captar nuevos públicos o clientes."),
+  makeQuestion("q_e6", 30, "E", "🎯", "Liderar iniciativas de modernización y optimización de procesos y servicios dentro de una entidad."),
+
+  // --- Dimensión C: Convencional (q_c1 a q_c6) ---
+  makeQuestion("q_c1", 31, "C", "📁", "Clasificar, archivar y mantener al día registros clínicos o expedientes administrativos con confidencialidad."),
+  makeQuestion("q_c2", 32, "C", "📋", "Verificar que las condiciones laborales y operativas cumplan estrictamente las normas legales y de higiene."),
+  makeQuestion("q_c3", 33, "C", "📅", "Elaborar cronogramas detallados de trabajo, presupuestos y control de inventarios de insumos y recursos."),
+  makeQuestion("q_c4", 34, "C", "📑", "Documentar procedimientos técnicos paso a paso y auditar protocolos de control de calidad."),
+  makeQuestion("q_c5", 35, "C", "📊", "Estructurar bases de datos y auditar la consistencia de registros digitales y planillas de cálculo."),
+  makeQuestion("q_c6", 36, "C", "🏢", "Gestionar la logística y administración de turnos, agendas y suministros en un centro de atención o salud."),
+];
+
+export const QUESTIONS_V2: TestQuestion[] = QUESTIONS;
+
+export const VALID_OPTION_IDS = ["opt_like", "opt_neutral", "opt_dislike"] as const;
+export type ValidOptionId = (typeof VALID_OPTION_IDS)[number];
+export const VALID_OPTION_ID_SET = new Set<string>(VALID_OPTION_IDS);
+
+export const VALID_QUESTION_IDS = QUESTIONS.map((question) => question.id);
+export const VALID_QUESTION_ID_SET = new Set<string>(VALID_QUESTION_IDS);
 
 export function normalizeSelections(selections: Record<string, string> | number[]): Record<string, string> {
   if (Array.isArray(selections)) {
@@ -648,12 +746,43 @@ export function normalizeSelections(selections: Record<string, string> | number[
     });
     return record;
   }
-  return { ...selections };
+  const sanitized: Record<string, string> = {};
+  for (const question of QUESTIONS) {
+    const rawValue = selections[question.id];
+    if (typeof rawValue === "string" && VALID_OPTION_ID_SET.has(rawValue)) {
+      sanitized[question.id] = rawValue;
+    }
+  }
+  return sanitized;
 }
+export const normalizeSelectionsV2 = normalizeSelections;
 
 export function selectionsToIndices(selections: Record<string, string> | number[]): number[] {
   if (Array.isArray(selections)) return [...selections];
   return QUESTIONS.map((question) => {
+    const optionId = selections[question.id];
+    if (!optionId) return -1;
+    return question.options.findIndex((opt) => opt.id === optionId);
+  });
+}
+
+export function normalizeLegacySelections(selections: Record<string, string> | number[]): Record<string, string> {
+  if (Array.isArray(selections)) {
+    const record: Record<string, string> = {};
+    LEGACY_QUESTIONS.forEach((question, index) => {
+      const optionIndex = selections[index];
+      if (typeof optionIndex === "number" && question.options[optionIndex]) {
+        record[question.id] = question.options[optionIndex].id;
+      }
+    });
+    return record;
+  }
+  return { ...selections };
+}
+
+export function legacySelectionsToIndices(selections: Record<string, string> | number[]): number[] {
+  if (Array.isArray(selections)) return [...selections];
+  return LEGACY_QUESTIONS.map((question) => {
     const optionId = selections[question.id];
     if (!optionId) return -1;
     return question.options.findIndex((opt) => opt.id === optionId);
@@ -665,16 +794,19 @@ export function getOptionLabelForQuestionnaireVersion(
   questionRef: number | string,
   optionRef: number | string,
 ) {
+  const isLegacy = questionnaireVersion === ORIGINAL_QUESTIONNAIRE_VERSION || questionnaireVersion === "2026.08-redaccion-clara";
+  const list = isLegacy ? LEGACY_QUESTIONS : QUESTIONS;
+
   let questionIndex: number;
   let optionIndex: number;
 
   if (typeof questionRef === "number") {
     questionIndex = questionRef;
   } else {
-    questionIndex = QUESTIONS.findIndex((q) => q.id === questionRef);
+    questionIndex = list.findIndex((q) => q.id === questionRef);
   }
 
-  const question = QUESTIONS[questionIndex];
+  const question = list[questionIndex];
   if (!question) return NEUTRAL_RESPONSE_LABEL;
 
   if (typeof optionRef === "number") {
@@ -784,11 +916,39 @@ export function getInterestProfile(selections: Record<string, string> | number[]
   });
   return profile;
 }
+export const getInterestProfileV2 = getInterestProfile;
 
-/** Indica si la persona eligió al menos una actividad que aporte información vocacional. */
+export function getInterestProfileLegacy(selections: Record<string, string> | number[]): InterestVector {
+  const norm = normalizeLegacySelections(selections);
+  const profile = V({});
+  LEGACY_QUESTIONS.forEach((question) => {
+    const optionId = norm[question.id];
+    if (!optionId) return;
+    const option = question.options.find((opt) => opt.id === optionId);
+    if (option) {
+      INTEREST_KEYS.forEach((key) => {
+        profile[key] += option.interests[key];
+      });
+    }
+  });
+  return profile;
+}
+
+/** Indica si la persona eligió al menos una micro-actividad que aporte afinidad vocacional (opt_like). */
 export function hasScorableSignal(selections: Record<string, string> | number[]): boolean {
   const norm = normalizeSelections(selections);
   return QUESTIONS.some((question) => {
+    const optionId = norm[question.id];
+    if (!optionId) return false;
+    const option = question.options.find((opt) => opt.id === optionId);
+    return Boolean(option && !option.neutral && option.id === "opt_like");
+  });
+}
+export const hasScorableSignalV2 = hasScorableSignal;
+
+export function hasScorableSignalLegacy(selections: Record<string, string> | number[]): boolean {
+  const norm = normalizeLegacySelections(selections);
+  return LEGACY_QUESTIONS.some((question) => {
     if (question.institutional) return false;
     const optionId = norm[question.id];
     if (!optionId) return false;
@@ -798,7 +958,7 @@ export function hasScorableSignal(selections: Record<string, string> | number[])
 }
 
 export function getAnchorScores(selections: Record<string, string> | number[]): Record<string, number> {
-  const norm = normalizeSelections(selections);
+  const norm = normalizeLegacySelections(selections);
   const activeIds = ACTIVE_PROGRAM_IDS;
   const available: Record<string, number> = Object.fromEntries(activeIds.map((id) => [id, 0]));
   const matched: Record<string, number> = Object.fromEntries(activeIds.map((id) => [id, 0]));
@@ -837,161 +997,6 @@ function normalize(vector: InterestVector) {
   return V(Object.fromEntries(INTEREST_KEYS.map((key) => [key, vector[key] / total])) as Partial<InterestVector>);
 }
 
-function similarity(a: InterestVector, b: InterestVector) {
-  const left = normalize(a);
-  const right = normalize(b);
-  const distance = INTEREST_KEYS.reduce((sum, key) => sum + Math.abs(left[key] - right[key]), 0) / 2;
-  const dot = INTEREST_KEYS.reduce((sum, key) => sum + left[key] * right[key], 0);
-  const normA = Math.sqrt(INTEREST_KEYS.reduce((sum, key) => sum + left[key] ** 2, 0));
-  const normB = Math.sqrt(INTEREST_KEYS.reduce((sum, key) => sum + right[key] ** 2, 0));
-  const cosine = normA && normB ? dot / (normA * normB) : 0;
-  return Math.round(Math.max(0, Math.min(100, ((1 - distance) * 0.6 + cosine * 0.4) * 100)));
-}
-
-export function scoreSelections(selections: Record<string, string> | number[]) {
-  const norm = normalizeSelections(selections);
-  const interests = getInterestProfile(norm);
-  const anchors = getAnchorScores(norm);
-
-  return ACTIVE_PROGRAMS.map((program) => {
-    const sim = similarity(interests, program.interests);
-    const anchorScore = anchors[program.id] ?? 0;
-    const score = Math.round(sim * 0.55 + anchorScore * 0.45);
-    return {
-      id: program.id,
-      program: program.name,
-      score,
-      area: program.area,
-    };
-  }).sort((a, b) => b.score - a.score || a.program.localeCompare(b.program));
-}
-
-// ============================================================================
-// BORRADOR DEL INSTRUMENTO V2 (36 ÍTEMS RIASEC) Y MOTOR DE SIMILITUD PURA
-// ============================================================================
-
-const makeV2Question = (
-  id: string,
-  numericId: number,
-  dim: InterestKey,
-  icon: string,
-  prompt: string,
-): TestQuestion => ({
-  id,
-  numericId,
-  icon,
-  prompt,
-  mode: "choice",
-  options: [
-    {
-      id: "opt_like",
-      label: "Me interesa / Me gustaría",
-      interests: V({ [dim]: 1 }),
-    },
-    {
-      id: "opt_neutral",
-      label: "Neutral / Indiferente",
-      interests: V({}),
-      neutral: true,
-    },
-    {
-      id: "opt_dislike",
-      label: "No me interesa / Desagrada",
-      interests: V({}),
-    },
-  ],
-});
-
-export const QUESTIONS_V2: TestQuestion[] = [
-  // --- Dimensión R: Realista (q_r1 a q_r6) ---
-  makeV2Question("q_r1", 1, "R", "⚙️", "Montar y calibrar paneles solares o equipos electromecánicos de energía sustentable."),
-  makeV2Question("q_r2", 2, "R", "🔧", "Reparar herramientas mecánicas, instalaciones eléctricas o dispositivos físicos de trabajo."),
-  makeV2Question("q_r3", 3, "R", "🏭", "Operar maquinarias industriales y supervisar líneas técnicas de producción y elaboración."),
-  makeV2Question("q_r4", 4, "R", "🔬", "Manipular instrumental técnico y muestras físicas en un taller o laboratorio de control."),
-  makeV2Question("q_r5", 5, "R", "📐", "Realizar mediciones técnicas, planos de obra e inspecciones de seguridad en terreno."),
-  makeV2Question("q_r6", 6, "R", "🛠️", "Construir prototipos manuales o ensamblar piezas técnicas con precisión física y motriz."),
-
-  // --- Dimensión I: Investigativo (q_i1 a q_i6) ---
-  makeV2Question("q_i1", 7, "I", "📊", "Analizar patrones en grandes volúmenes de datos para predecir tendencias o comportamientos."),
-  makeV2Question("q_i2", 8, "I", "🧬", "Investigar causas biológicas, químicas o ambientales de un fenómeno ecológico o sanitario."),
-  makeV2Question("q_i3", 9, "I", "💻", "Programar algoritmos y modelos lógicos para automatizar la resolución de problemas técnicos."),
-  makeV2Question("q_i4", 10, "I", "🔍", "Estudiar publicaciones científicas y recopilar evidencia para resolver una hipótesis técnica."),
-  makeV2Question("q_i5", 11, "I", "🧪", "Diseñar experimentos o análisis de laboratorio para evaluar la composición de un producto o alimento."),
-  makeV2Question("q_i6", 12, "I", "📈", "Interpretar métricas complejas, indicadores demográficos y estadísticas epidemiológicas."),
-
-  // --- Dimensión A: Artístico (q_a1 a q_a6) ---
-  makeV2Question("q_a1", 13, "A", "🎨", "Diseñar prendas, estampados o colecciones textiles combinando técnicas andinas y diseño contemporáneo."),
-  makeV2Question("q_a2", 14, "A", "🏛️", "Idear la ambientación, guion museográfico y recorrido visual de una exhibición cultural."),
-  makeV2Question("q_a3", 15, "A", "🍲", "Crear recetas gastronómicas innovadoras integrando texturas, sabores e identidad regional."),
-  makeV2Question("q_a4", 16, "A", "✨", "Diseñar la identidad visual, paleta cromática y piezas gráficas para comunicar una experiencia o marca."),
-  makeV2Question("q_a5", 17, "A", "🎭", "Desarrollar propuestas lúdicas, expresivas o talleres creativos como medio de expresión subjetiva."),
-  makeV2Question("q_a6", 18, "A", "📜", "Elaborar relatos visuales y narrativas culturales para poner en valor el patrimonio histórico."),
-
-  // --- Dimensión S: Social (q_s1 a q_s6) ---
-  makeV2Question("q_s1", 19, "S", "🤝", "Acompañar y brindar contención emocional cotidiana a personas en situaciones de vulnerabilidad o crisis."),
-  makeV2Question("q_s2", 20, "S", "🩺", "Enseñar pautas de cuidado integral y hábitos saludables en talleres comunitarios o barriales."),
-  makeV2Question("q_s3", 21, "S", "❤️", "Brindar asistencia directa y cotidiana a personas mayores o pacientes en su proceso de rehabilitación."),
-  makeV2Question("q_s4", 22, "S", "💬", "Escuchar activamente a una persona para entender sus necesidades y ayudarla a fortalecer sus vínculos."),
-  makeV2Question("q_s5", 23, "S", "👥", "Mediar en conflictos grupales y promover la integración social en dispositivos comunitarios."),
-  makeV2Question("q_s6", 24, "S", "🏡", "Orientar y acompañar a familias que atraviesan dificultades de salud mental o problemáticas sociales."),
-
-  // --- Dimensión E: Emprendedor (q_e1 a q_e6) ---
-  makeV2Question("q_e1", 25, "E", "🚀", "Impulsar un nuevo emprendimiento o proyecto productivo, coordinando equipo y recursos."),
-  makeV2Question("q_e2", 26, "E", "🗺️", "Promover circuitos turísticos regionales negociando acuerdos con operadores y prestadores locales."),
-  makeV2Question("q_e3", 27, "E", "🤝", "Negociar alianzas comerciales y defender propuestas estratégicas ante decisores institucionales."),
-  makeV2Question("q_e4", 28, "E", "💼", "Coordinar y motivar equipos de trabajo para alcanzar metas operativas y comerciales en una organización."),
-  makeV2Question("q_e5", 29, "E", "📢", "Organizar eventos masivos, ferias o encuentros promocionales para captar nuevos públicos o clientes."),
-  makeV2Question("q_e6", 30, "E", "🎯", "Liderar iniciativas de modernización y optimización de procesos y servicios dentro de una entidad."),
-
-  // --- Dimensión C: Convencional (q_c1 a q_c6) ---
-  makeV2Question("q_c1", 31, "C", "📁", "Clasificar, archivar y mantener al día registros clínicos o expedientes administrativos con confidencialidad."),
-  makeV2Question("q_c2", 32, "C", "📋", "Verificar que las condiciones laborales y operativas cumplan estrictamente las normas legales y de higiene."),
-  makeV2Question("q_c3", 33, "C", "📅", "Elaborar cronogramas detallados de trabajo, presupuestos y control de inventarios de insumos y recursos."),
-  makeV2Question("q_c4", 34, "C", "📑", "Documentar procedimientos técnicos paso a paso y auditar protocolos de control de calidad."),
-  makeV2Question("q_c5", 35, "C", "📊", "Estructurar bases de datos y auditar la consistencia de registros digitales y planillas de cálculo."),
-  makeV2Question("q_c6", 36, "C", "🏢", "Gestionar la logística y administración de turnos, agendas y suministros en un centro de atención o salud."),
-];
-
-export function normalizeSelectionsV2(selections: Record<string, string> | number[]): Record<string, string> {
-  if (Array.isArray(selections)) {
-    const record: Record<string, string> = {};
-    QUESTIONS_V2.forEach((question, index) => {
-      const optionIndex = selections[index];
-      if (typeof optionIndex === "number" && question.options[optionIndex]) {
-        record[question.id] = question.options[optionIndex].id;
-      }
-    });
-    return record;
-  }
-  return { ...selections };
-}
-
-export function getInterestProfileV2(selections: Record<string, string> | number[]): InterestVector {
-  const norm = normalizeSelectionsV2(selections);
-  const profile = V({});
-  QUESTIONS_V2.forEach((question) => {
-    const optionId = norm[question.id];
-    if (!optionId) return;
-    const option = question.options.find((opt) => opt.id === optionId);
-    if (option) {
-      INTEREST_KEYS.forEach((key) => {
-        profile[key] += option.interests[key];
-      });
-    }
-  });
-  return profile;
-}
-
-export function hasScorableSignalV2(selections: Record<string, string> | number[]): boolean {
-  const norm = normalizeSelectionsV2(selections);
-  return QUESTIONS_V2.some((question) => {
-    const optionId = norm[question.id];
-    if (!optionId) return false;
-    const option = question.options.find((opt) => opt.id === optionId);
-    return Boolean(option && !option.neutral && option.id === "opt_like");
-  });
-}
-
 export function similarityCosine(a: InterestVector, b: InterestVector): number {
   const dot = INTEREST_KEYS.reduce((sum, key) => sum + a[key] * b[key], 0);
   const normA = Math.sqrt(INTEREST_KEYS.reduce((sum, key) => sum + a[key] ** 2, 0));
@@ -1011,17 +1016,56 @@ export function similarityHybrid(a: InterestVector, b: InterestVector): number {
   return Math.round(Math.max(0, Math.min(100, ((1 - distance) * 0.6 + cosine * 0.4) * 100)));
 }
 
-export function scoreSelectionsV2(
+function similarity(a: InterestVector, b: InterestVector): number {
+  return similarityHybrid(a, b);
+}
+
+/**
+ * Motor de Cálculo Simétrico v2:
+ * Procesa las 36 micro-actividades RIASEC con estricta equidad matemática sobre el catálogo oficial
+ * de las 18 Tecnicaturas Superiores activas del IES N.° 11, sin anclajes desbalanceados.
+ */
+export function scoreSelections(
   selections: Record<string, string> | number[],
   options?: { similarityMethod?: "cosine" | "hybrid" },
 ) {
-  const norm = normalizeSelectionsV2(selections);
-  const interests = getInterestProfileV2(norm);
+  const norm = normalizeSelections(selections);
+  const interests = getInterestProfile(norm);
   const method = options?.similarityMethod ?? "cosine";
   const simFn = method === "hybrid" ? similarityHybrid : similarityCosine;
 
-  return CANDIDATE_V2_PROGRAMS.map((program) => {
+  return ACTIVE_PROGRAMS.map((program) => {
     const score = simFn(interests, program.interests);
+    return {
+      id: program.id,
+      program: program.name,
+      score,
+      area: program.area,
+    };
+  }).sort((a, b) => b.score - a.score || a.program.localeCompare(b.program));
+}
+
+export const scoreSelectionsV2 = scoreSelections;
+
+export function scoreSelectionsLegacy(selections: Record<string, string> | number[]) {
+  const norm = normalizeLegacySelections(selections);
+  const profile = V({});
+  LEGACY_QUESTIONS.forEach((question) => {
+    const optionId = norm[question.id];
+    if (!optionId) return;
+    const option = question.options.find((opt) => opt.id === optionId);
+    if (option) {
+      INTEREST_KEYS.forEach((key) => {
+        profile[key] += option.interests[key];
+      });
+    }
+  });
+  const anchors = getAnchorScores(norm);
+
+  return ACTIVE_PROGRAMS.map((program) => {
+    const sim = similarity(profile, program.interests);
+    const anchorScore = anchors[program.id] ?? 0;
+    const score = Math.round(sim * 0.55 + anchorScore * 0.45);
     return {
       id: program.id,
       program: program.name,

@@ -15,7 +15,8 @@ describe("archivo histórico de la Expo Educativa 2026", () => {
     expect(HISTORICAL_ARCHIVE.allowReset).toBe(false);
     expect(HISTORICAL_ARCHIVE.allowPrivateExport).toBe(true);
     expect(HISTORICAL_ARCHIVE.statusLabel).toContain("cerrado");
-    expect(HISTORICAL_ARCHIVE_MESSAGE).toContain("cerrada");
+    expect(HISTORICAL_ARCHIVE_MESSAGE).toContain("preservación histórica");
+    expect(HISTORICAL_ARCHIVE_MESSAGE).toContain("no recibe nuevas respuestas");
   });
 
   it("opera por defecto o explícitamente en modo permanente permitiendo nuevas evaluaciones", () => {
@@ -26,7 +27,7 @@ describe("archivo histórico de la Expo Educativa 2026", () => {
     expect(HISTORICAL_ARCHIVE.enabled).toBe(false);
     expect(HISTORICAL_ARCHIVE.allowNewAssessments).toBe(true);
     expect(HISTORICAL_ARCHIVE.allowReset).toBe(true);
-    expect(HISTORICAL_ARCHIVE.statusLabel).toContain("permanente");
+    expect(HISTORICAL_ARCHIVE.statusLabel).toBe("Sistema institucional activo");
 
     process.env.INSTANCE_MODE = "permanent";
     expect(getInstanceMode()).toBe("permanent");

@@ -1,7 +1,8 @@
 import { desc, eq, sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/mysql2";
+import { drizzle, type MySql2Database } from "drizzle-orm/mysql2";
+import mysql, { type Pool, type PoolOptions } from "mysql2/promise";
 import bcrypt from "bcryptjs";
-import { AdminUser, adminUsers, InsertAdminUser, InsertUser, vocationalAdminActions, vocationalAssessments, VocationalAssessment, users } from "../drizzle/schema";
+import { AdminUser, adminUsers, InsertAdminUser, InsertUser, vocationalAdminActions, vocationalAssessments, VocationalAssessment, users } from "../drizzle/schema.js";
 import {
   CANDIDATE_V2_PROGRAM_NAMES,
   CATALOG_VERSION,
@@ -13,6 +14,8 @@ import {
   LEGACY_PROGRAMS,
   normalizeSelections,
   normalizeSelectionsV2,
+  normalizeLegacySelections,
+  legacySelectionsToIndices,
   PROGRAM_BY_ID,
   PROGRAM_BY_NAME,
   PROGRAM_CATALOG,
@@ -20,21 +23,83 @@ import {
   PROGRAMS,
   QUESTIONS,
   QUESTIONS_V2,
+  LEGACY_QUESTIONS,
   RETIRED_PROGRAM,
   selectionsToIndices,
-} from "../shared/vocational";
-import { applyPrivacySuppression, DistributionItem } from "./privacySuppression";
-import { ENV } from './_core/env';
+} from "../shared/vocational.js";
+import { applyPrivacySuppression, DistributionItem } from "./privacySuppression.js";
+import { ENV } from "./_core/env.js";
 
-let _db: ReturnType<typeof drizzle> | null = null;
+let _pool: Pool | null = null;
+let _db: MySql2Database<Record<string, never>> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
+function isLocalDatabaseHost(hostname: string): boolean {
+  const normalized = hostname.trim().toLowerCase();
+  return (
+    normalized === "localhost" ||
+    normalized === "127.0.0.1" ||
+    normalized === "::1" ||
+    normalized === "[::1]"
+  );
+}
+
+function buildMysqlPoolOptions(databaseUrl: string): PoolOptions {
+  const parsed = new URL(databaseUrl);
+  const hostname = parsed.hostname || "localhost";
+  const port = parsed.port ? Number(parsed.port) : 3306;
+  const user = parsed.username ? decodeURIComponent(parsed.username) : undefined;
+  const password = parsed.password ? decodeURIComponent(parsed.password) : undefined;
+  const database = parsed.pathname ? decodeURIComponent(parsed.pathname.replace(/^\/+/, "")) : undefined;
+
+  const baseOptions: PoolOptions = {
+    host: hostname,
+    port,
+    user,
+    password,
+    database,
+    waitForConnections: true,
+    connectionLimit: 5,
+    maxIdle: 2,
+    idleTimeout: 60_000,
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 10_000,
+  };
+
+  if (!isLocalDatabaseHost(hostname)) {
+    let rejectUnauthorized = true;
+    const sslParam = parsed.searchParams.get("ssl");
+    if (sslParam) {
+      try {
+        const parsedSsl = JSON.parse(sslParam) as { rejectUnauthorized?: boolean };
+        if (typeof parsedSsl?.rejectUnauthorized === "boolean") {
+          rejectUnauthorized = parsedSsl.rejectUnauthorized;
+        }
+      } catch {
+        // Si no es JSON (ej. ssl=true), mantenemos verificación estricta TLSv1.2+
+      }
+    }
+    baseOptions.ssl = {
+      minVersion: "TLSv1.2",
+      rejectUnauthorized,
+    };
+  }
+
+  return baseOptions;
+}
+
+// Lazily create the drizzle instance so local tooling and hermetic unit tests can run without a live DB.
 export async function getDb() {
+  if (process.env.NODE_ENV === "test" && !process.env.ALLOW_TEST_DB) {
+    return null;
+  }
   if (!_db && process.env.DATABASE_URL) {
     try {
-      _db = drizzle(process.env.DATABASE_URL);
+      const poolOptions = buildMysqlPoolOptions(process.env.DATABASE_URL);
+      _pool = mysql.createPool(poolOptions);
+      _db = drizzle(_pool);
     } catch (error) {
       console.warn("[Database] Failed to connect:", error);
+      _pool = null;
       _db = null;
     }
   }
@@ -233,12 +298,13 @@ export async function getAggregatedAnalytics(_catalogVersionFilter?: string): Pr
   }
 
   try {
-    // 1. Totales y KPIs agrupados por versión de catálogo
+    // 1. Totales y KPIs agrupados por versión de catálogo (conteo exacto de edades válidas para evitar sesgo por nulos)
     const summaryRows = await db
       .select({
         catalogVersion: vocationalAssessments.catalogVersion,
         total: sql<number>`count(*)`,
-        averageAge: sql<number>`coalesce(round(avg(case when ${vocationalAssessments.age} is not null and ${vocationalAssessments.age} > 0 then ${vocationalAssessments.age} else null end), 1), 0)`,
+        ageCount: sql<number>`count(case when ${vocationalAssessments.age} is not null and ${vocationalAssessments.age} > 0 then 1 else null end)`,
+        ageSum: sql<number>`coalesce(sum(case when ${vocationalAssessments.age} is not null and ${vocationalAssessments.age} > 0 then ${vocationalAssessments.age} else 0 end), 0)`,
         tieCount: sql<number>`coalesce(sum(case when json_extract(${vocationalAssessments.scoreSnapshot}, '$[0].score') = json_extract(${vocationalAssessments.scoreSnapshot}, '$[1].score') then 1 else 0 end), 0)`,
       })
       .from(vocationalAssessments)
@@ -372,11 +438,9 @@ export async function getAggregatedAnalytics(_catalogVersionFilter?: string): Pr
       const tieCount = summaryRows.reduce((acc, r) => acc + Number(r.tieCount || 0), 0);
       const tieRate = total > 0 ? Number(((tieCount / total) * 100).toFixed(1)) : 0;
 
-      let averageAge = 0;
-      if (total > 0) {
-        const sumAge = summaryRows.reduce((acc, r) => acc + Number(r.averageAge || 0) * Number(r.total || 0), 0);
-        averageAge = Number((sumAge / total).toFixed(1));
-      }
+      const totalWithAge = summaryRows.reduce((acc, r) => acc + Number(r.ageCount || 0), 0);
+      const sumAge = summaryRows.reduce((acc, r) => acc + Number(r.ageSum || 0), 0);
+      const averageAge = totalWithAge > 0 ? Number((sumAge / totalWithAge).toFixed(1)) : 0;
 
       const progCounts: Record<string, number> = {};
       programRows.forEach((r) => {
@@ -664,16 +728,18 @@ export function formatFactRespuestasRows(rows: VocationalAssessment[]): string {
         !Array.isArray(row.selections) &&
         Object.keys(row.selections).some((k) => k.startsWith("q_r") || k.startsWith("q_i")));
 
-    const questionsList = isV2 ? QUESTIONS_V2 : QUESTIONS;
-    const normalized = isV2 ? normalizeSelectionsV2(row.selections) : normalizeSelections(row.selections);
+    const questionsList = isV2 ? QUESTIONS : LEGACY_QUESTIONS;
+    const normalized = isV2 ? normalizeSelections(row.selections) : normalizeLegacySelections(row.selections);
     const indices = isV2
       ? (Array.isArray(row.selections)
           ? row.selections
-          : QUESTIONS_V2.map((q) => {
+          : QUESTIONS.map((q) => {
               const optId = (row.selections as Record<string, string>)[q.id];
               return q.options.findIndex((opt) => opt.id === optId);
             }))
-      : selectionsToIndices(row.selections);
+      : (Array.isArray(row.selections)
+          ? row.selections
+          : legacySelectionsToIndices(row.selections));
 
     questionsList.forEach((question, qIndex) => {
       const selectedOptionId = normalized[question.id];
@@ -875,29 +941,54 @@ export async function createAdminUser(user: { username: string; passwordHash: st
   return Number(result[0].insertId);
 }
 
-export async function seedInitialAdminUser(): Promise<void> {
-  const initialUsername = (process.env.ADMIN_INITIAL_USER || "admin").trim();
-  const initialPassword = (process.env.ADMIN_INITIAL_PASSWORD || process.env.ADMIN_ACTION_PASSWORD)?.trim();
+let _adminSeedCompleted = false;
+let _adminSeedInFlight: Promise<void> | null = null;
 
-  if (!initialPassword) {
+export async function ensureInitialAdminSeeded(): Promise<void> {
+  if (_adminSeedCompleted || (process.env.NODE_ENV === "test" && !process.env.ALLOW_TEST_DB)) {
     return;
   }
-
-  const db = await getDb();
-  if (!db) return;
-
-  try {
-    const existing = await countAdminUsers();
-    if (existing === 0) {
-      const passwordHash = await bcrypt.hash(initialPassword, 10);
-      await db.insert(adminUsers).values({
-        username: initialUsername,
-        passwordHash,
-        role: "admin",
-      });
-      console.log(`[Seguridad] Administrador inicial sembrado: ${initialUsername}`);
-    }
-  } catch (error) {
-    console.warn("[Seguridad] No se pudo verificar o sembrar el usuario administrador inicial:", error);
+  if (_adminSeedInFlight) {
+    return _adminSeedInFlight;
   }
+
+  _adminSeedInFlight = (async () => {
+    const initialUsername = (process.env.ADMIN_INITIAL_USER || "admin").trim();
+    const initialPassword = (process.env.ADMIN_INITIAL_PASSWORD || process.env.ADMIN_ACTION_PASSWORD)?.trim();
+
+    if (!initialPassword) {
+      return;
+    }
+
+    const db = await getDb();
+    if (!db) return;
+
+    try {
+      const existing = await countAdminUsers();
+      if (existing === 0) {
+        const passwordHash = await bcrypt.hash(initialPassword, 10);
+        await db
+          .insert(adminUsers)
+          .values({
+            username: initialUsername,
+            passwordHash,
+            role: "admin",
+          })
+          .onDuplicateKeyUpdate({
+            set: { username: initialUsername },
+          });
+        console.log(`[Seguridad] Administrador inicial sembrado: ${initialUsername}`);
+      }
+      _adminSeedCompleted = true;
+    } catch (error) {
+      // No se marca _adminSeedCompleted = true para permitir reintento limpio en la próxima petición
+      console.warn("[Seguridad] No se pudo verificar o sembrar el usuario administrador inicial:", error);
+    } finally {
+      _adminSeedInFlight = null;
+    }
+  })();
+
+  return _adminSeedInFlight;
 }
+
+export const seedInitialAdminUser = ensureInitialAdminSeeded;

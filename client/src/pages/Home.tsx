@@ -10,10 +10,10 @@ import { detectTies, getAffinityBand, hasWinnerTie } from "@/lib/affinityBands";
 import { ANSWER_CONFIRMATION_MS, QUESTION_EXIT_MS, type AnswerTransitionState } from "@/lib/answerTransition";
 import { resolveQuestionTransition } from "@/lib/questionFlow";
 import { InstitutionalFooter } from "@/components/InstitutionalFooter";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
 import {
-  ArrowLeft, ArrowRight, Award, BarChart3, Check, ChevronRight, GraduationCap,
-  Download, FileText, Lightbulb, MapPin, QrCode, RefreshCw, ShieldCheck, Sparkles,
+  AlertCircle, ArrowLeft, ArrowRight, Award, BarChart3, Check, ChevronRight, GraduationCap,
+  Download, FileText, Lightbulb, Loader2, MapPin, QrCode, RefreshCw, ShieldCheck, Sparkles,
 } from "lucide-react";
 import QRCode from "qrcode";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -76,6 +76,7 @@ export default function Home() {
   const [isAdvancing, setIsAdvancing] = useState(false);
   const [answerTransition, setAnswerTransition] = useState<AnswerTransitionState>("idle");
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [noSignalError, setNoSignalError] = useState(false);
 
   const submit = trpc.vocational.submit.useMutation({
     onSuccess: (data) => {
@@ -84,15 +85,18 @@ export default function Home() {
       setIsAdvancing(false);
       setAnswerTransition("idle");
       setSelectedAnswer(null);
+      setNoSignalError(false);
       toast.success("Resultado guardado con éxito.");
     },
     onError: (error) => {
       setIsAdvancing(false);
       setAnswerTransition("idle");
       setSelectedAnswer(null);
+      const isNoSignal = error.data?.code === "BAD_REQUEST";
+      setNoSignalError(isNoSignal);
       toast.error(
-        error.data?.code === "BAD_REQUEST"
-          ? "Elegí al menos una actividad que te represente para calcular tu afinidad."
+        isNoSignal
+          ? "Elegí al menos una actividad que te interese mucho para calcular tu afinidad."
           : error.data?.code === "FORBIDDEN"
           ? "El test no se encuentra disponible temporalmente."
           : "No se pudo guardar el resultado. Revisá la conexión e intentá de nuevo."
@@ -126,6 +130,7 @@ export default function Home() {
     if (isAdvancing || submit.isPending) return;
     const option = currentQuestion.options[optionIndex];
     if (!option) return;
+    setNoSignalError(false);
     setSelectedAnswer(optionIndex);
     setAnswerTransition("selected");
     setIsAdvancing(true);
@@ -140,7 +145,7 @@ export default function Home() {
           submit.mutate({
             age: Number(profile.age),
             sex: profile.sex as Sex,
-            studyIntent: option.label,
+            studyIntent: "Explorar la oferta académica del IES N.° 11",
             locality: profile.locality,
             educationStatus: profile.educationStatus,
             dataConsent: profile.dataConsent,
@@ -156,6 +161,15 @@ export default function Home() {
     }, ANSWER_CONFIRMATION_MS);
   };
 
+  const resetAnswersOnly = () => {
+    setSelections({});
+    setDisplayQuestionIndex(0);
+    setSelectedAnswer(null);
+    setAnswerTransition("idle");
+    setIsAdvancing(false);
+    setNoSignalError(false);
+  };
+
   const resetTest = () => {
     setStage("register");
     setProfile(emptyParticipantProfile);
@@ -165,6 +179,8 @@ export default function Home() {
     setResult(null);
     setAnswerTransition("idle");
     setSelectedAnswer(null);
+    setIsAdvancing(false);
+    setNoSignalError(false);
   };
 
   return (
@@ -193,9 +209,13 @@ export default function Home() {
                   question={currentQuestion}
                   transitionState={answerTransition}
                   selectedAnswer={selectedAnswer}
+                  isSubmitting={submit.isPending}
+                  noSignalError={noSignalError}
+                  onResetAnswers={resetAnswersOnly}
                   onChoose={chooseAnswer}
                   onBack={() => {
-                    if (answerTransition !== "idle") return;
+                    if (answerTransition !== "idle" || submit.isPending) return;
+                    setNoSignalError(false);
                     if (displayQuestionIndex === 0) setStage("register");
                     else {
                       const prevIndex = displayQuestionIndex - 1;
@@ -347,15 +367,15 @@ function Registration({
           empieza hoy.
         </h1>
         <p className="mt-5 max-w-md text-lg leading-relaxed text-[#405f73]">
-          Respondé situaciones prácticas y descubrí las <strong>18 Tecnicaturas Superiores</strong> del{" "}
-          <strong>Instituto de Educación Superior N.° 11</strong> con mayor afinidad a tus aptitudes y pasiones.
+          Explorá <strong>{QUESTIONS.length} micro-actividades vocacionales</strong> contextualizadas y descubrí cuál de las <strong>18 Tecnicaturas Superiores</strong> del{" "}
+          <strong>Instituto de Educación Superior N.° 11</strong> tiene mayor afinidad con tus intereses.
         </p>
 
         <div className="mt-7 flex items-center gap-4 text-sm font-semibold text-[#405f73]">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white font-black text-[#1976b7] shadow-xs">
             {QUESTIONS.length}
           </span>
-          <span>preguntas situacionales · alrededor de 5 a 7 minutos</span>
+          <span>micro-actividades RIASEC · alrededor de 4 a 6 minutos</span>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-[#405f73]">
@@ -586,6 +606,9 @@ function QuestionStep({
   question,
   transitionState,
   selectedAnswer,
+  isSubmitting,
+  noSignalError,
+  onResetAnswers,
   onChoose,
   onBack,
 }: {
@@ -593,6 +616,9 @@ function QuestionStep({
   question: (typeof QUESTIONS)[number];
   transitionState: AnswerTransitionState;
   selectedAnswer: number | null;
+  isSubmitting: boolean;
+  noSignalError: boolean;
+  onResetAnswers: () => void;
   onChoose: (index: number) => void;
   onBack: () => void;
 }) {
@@ -605,8 +631,8 @@ function QuestionStep({
       ? "Elegí la opción más cercana"
       : question.mode === "preference"
       ? "Tu preferencia"
-      : "Escenario situacional";
-  const isLocked = transitionState !== "idle";
+      : "Micro-actividad vocacional";
+  const isLocked = transitionState !== "idle" || isSubmitting;
 
   return (
     <div className="question-step">
@@ -648,7 +674,7 @@ function QuestionStep({
             transition={{ duration: 0.35, ease: "easeOut" }}
           />
         </div>
-        <div className="mt-3 grid grid-cols-12 gap-1.5" aria-hidden="true">
+        <div className="mt-3 grid grid-cols-12 sm:grid-cols-18 gap-1" aria-hidden="true">
           {QUESTIONS.map((item, index) => (
             <span
               key={item.id}
@@ -678,15 +704,62 @@ function QuestionStep({
               {question.icon}
             </div>
             <p className="mb-2 text-xs font-black uppercase tracking-[0.2em] text-[#bfe8ff]">
-              {question.institutional ? "Próximo paso institucional" : modeLabel}
+              Micro-actividad vocacional ({questionIndex + 1} de {QUESTIONS.length})
             </p>
-            <h1 className="font-display text-3xl font-black leading-tight tracking-[-0.035em] sm:text-4xl">
+            <h1 className="font-display text-2xl font-black leading-tight tracking-[-0.035em] sm:text-3xl md:text-4xl">
               {question.prompt}
             </h1>
             <p className="mt-4 text-sm font-semibold leading-relaxed text-[#d8efff]">
-              No hay respuestas correctas: elegí la alternativa que mejor resuene con vos.
+              Indicá tu afinidad o interés con esta actividad profesional.
             </p>
           </article>
+
+          {isSubmitting && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="mt-5 flex items-center gap-4 rounded-2xl border border-[#bfe8ff] bg-white p-5 shadow-sm"
+            >
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#edf7fd] text-[#1976b7]">
+                <Loader2 className="animate-spin" size={22} />
+              </span>
+              <div>
+                <p className="font-display text-base font-extrabold text-[#102d54]">
+                  Calculando y guardando tu resultado...
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-[#526064]">
+                  Estamos procesando tu perfil vocacional de forma anónima. Aguardá unos instantes.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {noSignalError && !isSubmitting && (
+            <div
+              role="alert"
+              className="mt-5 rounded-2xl border border-[#f3a737]/60 bg-[#fff9ef] p-5 shadow-sm"
+            >
+              <div className="flex items-start gap-3.5">
+                <AlertCircle className="mt-0.5 shrink-0 text-[#c57018]" size={22} />
+                <div className="flex-1">
+                  <p className="font-display text-base font-extrabold text-[#102d54]">
+                    Necesitamos al menos una actividad de tu interés
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#526064] sm:text-sm">
+                    Marcaste todas las actividades como indiferentes o sin interés. Para recomendar las tecnicaturas más afines, elegí «Me interesa mucho» en al menos una actividad.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onResetAnswers}
+                    className="mt-3.5 inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#1976b7] px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#155f98] sm:text-sm"
+                  >
+                    <RefreshCw size={15} />
+                    Reiniciar solo las respuestas (conservar mis datos)
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Opciones Interactivas con Micro-interacciones Fluidas */}
           {question.mode === "slider" ? (
@@ -843,7 +916,7 @@ function ResultStep({
     }
   };
 
-  const containerVariants = {
+  const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
@@ -853,12 +926,12 @@ function ResultStep({
     },
   };
 
-  const itemVariants = {
+  const itemVariants: Variants = {
     hidden: { opacity: 0, y: 16 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.45, ease: "easeOut" },
+      transition: { duration: 0.45, ease: "easeOut" as const },
     },
   };
 
