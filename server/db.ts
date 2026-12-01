@@ -275,14 +275,50 @@ function buildEmptyCatalogView(
   };
 }
 
+function toSafeNumber(value: unknown): number {
+  if (typeof value === "number") return Number.isFinite(value) ? value : 0;
+  if (typeof value === "bigint") return Number(value);
+  if (typeof value === "string") {
+    const parsed = Number(value.trim());
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  return 0;
+}
+
+function unwrapExecuteRows<T extends Record<string, unknown>>(result: unknown): T[] {
+  if (Array.isArray(result)) {
+    if (result.length > 0 && Array.isArray(result[0])) {
+      return result[0] as T[];
+    }
+    if (result.length === 0) {
+      return [];
+    }
+    return result as T[];
+  }
+  if (
+    result &&
+    typeof result === "object" &&
+    "rows" in result &&
+    Array.isArray((result as { rows: unknown }).rows)
+  ) {
+    return (result as { rows: T[] }).rows;
+  }
+  return [];
+}
+
 /**
- * Consulta y agrupa las estadísticas analíticas directamente en el motor de base de datos SQL (Drizzle).
+ * Consulta y agrupa las estadísticas analíticas directamente en el motor de base de datos SQL (MySQL / TiDB Cloud).
+ * Utiliza subconsultas derivadas explícitas compatibles con ONLY_FULL_GROUP_BY de TiDB Cloud.
  * No carga registros individuales ni datos PII en memoria RAM.
- * Aplica supresión estricta de grupos menores a 3 con supresión complementaria (S6).
+ * Aplica supresión estricta de grupos menores a 3 con supresión complementaria (S6) únicamente a desgloses demográficos.
  */
-export async function getAggregatedAnalytics(_catalogVersionFilter?: string): Promise<AggregatedAnalyticsResult> {
+export async function getAggregatedAnalytics(
+  catalogVersionFilter?: string,
+  options?: { throwOnError?: boolean }
+): Promise<AggregatedAnalyticsResult> {
+  const activeVersion = catalogVersionFilter || CATALOG_VERSION;
   const emptyViews: AggregatedCatalogView[] = [
-    buildEmptyCatalogView(CATALOG_VERSION, "Catálogo Único Oficial (18 Tecnicaturas Superiores)", PROGRAM_NAMES, PROGRAMS),
+    buildEmptyCatalogView(activeVersion, "Catálogo Único Oficial (18 Tecnicaturas Superiores)", PROGRAM_NAMES, PROGRAMS),
   ];
 
   const db = await getDb();
@@ -298,134 +334,182 @@ export async function getAggregatedAnalytics(_catalogVersionFilter?: string): Pr
   }
 
   try {
-    // 1. Totales y KPIs agrupados por versión de catálogo (conteo exacto de edades válidas para evitar sesgo por nulos)
-    const summaryRows = await db
-      .select({
-        catalogVersion: vocationalAssessments.catalogVersion,
-        total: sql<number>`count(*)`,
-        ageCount: sql<number>`count(case when ${vocationalAssessments.age} is not null and ${vocationalAssessments.age} > 0 then 1 else null end)`,
-        ageSum: sql<number>`coalesce(sum(case when ${vocationalAssessments.age} is not null and ${vocationalAssessments.age} > 0 then ${vocationalAssessments.age} else 0 end), 0)`,
-        tieCount: sql<number>`coalesce(sum(case when json_extract(${vocationalAssessments.scoreSnapshot}, '$[0].score') = json_extract(${vocationalAssessments.scoreSnapshot}, '$[1].score') then 1 else 0 end), 0)`,
-      })
-      .from(vocationalAssessments)
-      .groupBy(vocationalAssessments.catalogVersion);
+    type SummaryRow = {
+      catalog_version: string;
+      total: unknown;
+      age_count: unknown;
+      age_sum: unknown;
+      tie_count: unknown;
+    };
+    type ProgramRow = { catalog_version: string; program: string; area: string; cnt: unknown };
+    type PlacementRow = { catalog_version: string; program: string; cnt: unknown };
+    type AreaRow = { catalog_version: string; area: string; cnt: unknown };
+    type SexRow = { catalog_version: string; sex: string; cnt: unknown };
+    type AgeRow = { catalog_version: string; age_group: string; cnt: unknown };
+    type LocalityRow = { catalog_version: string; locality: string; cnt: unknown };
+    type EducationRow = { catalog_version: string; education_status: string; cnt: unknown };
+    type StudyIntentRow = { catalog_version: string; study_intent: string; cnt: unknown };
 
-    // 2. Ranking de programas (Top 1)
-    const programRows = await db
-      .select({
-        catalogVersion: vocationalAssessments.catalogVersion,
-        program: vocationalAssessments.resultProgram,
-        area: vocationalAssessments.resultArea,
-        count: sql<number>`count(*)`,
-      })
-      .from(vocationalAssessments)
-      .groupBy(vocationalAssessments.catalogVersion, vocationalAssessments.resultProgram, vocationalAssessments.resultArea);
+    // Ola 1 (5 consultas <= connectionLimit: 5): KPIs globales, ranking Top 1 y colocaciones Top 3 con subconsultas derivadas compatibles con TiDB ONLY_FULL_GROUP_BY
+    const [summaryRes, programRes, firstRes, secondRes, thirdRes] = await Promise.all([
+      db.execute(sql`
+        SELECT
+          \`catalogVersion\` AS catalog_version,
+          COUNT(*) AS total,
+          COALESCE(SUM(CASE WHEN \`age\` IS NOT NULL AND \`age\` > 0 THEN 1 ELSE 0 END), 0) AS age_count,
+          COALESCE(SUM(CASE WHEN \`age\` IS NOT NULL AND \`age\` > 0 THEN \`age\` ELSE 0 END), 0) AS age_sum,
+          COALESCE(SUM(
+            CASE
+              WHEN JSON_EXTRACT(\`scoreSnapshot\`, '$[0].score') IS NOT NULL
+               AND JSON_EXTRACT(\`scoreSnapshot\`, '$[1].score') IS NOT NULL
+               AND JSON_UNQUOTE(JSON_EXTRACT(\`scoreSnapshot\`, '$[0].score')) = JSON_UNQUOTE(JSON_EXTRACT(\`scoreSnapshot\`, '$[1].score'))
+              THEN 1
+              ELSE 0
+            END
+          ), 0) AS tie_count
+        FROM \`vocational_assessments\`
+        GROUP BY \`catalogVersion\`
+      `),
+      db.execute(sql`
+        SELECT
+          \`catalogVersion\` AS catalog_version,
+          \`resultProgram\` AS program,
+          \`resultArea\` AS area,
+          COUNT(*) AS cnt
+        FROM \`vocational_assessments\`
+        GROUP BY \`catalogVersion\`, \`resultProgram\`, \`resultArea\`
+      `),
+      db.execute(sql`
+        SELECT
+          sub.catalog_version AS catalog_version,
+          sub.program AS program,
+          COUNT(*) AS cnt
+        FROM (
+          SELECT
+            \`catalogVersion\` AS catalog_version,
+            COALESCE(JSON_UNQUOTE(JSON_EXTRACT(\`scoreSnapshot\`, '$[0].program')), \`resultProgram\`) AS program
+          FROM \`vocational_assessments\`
+        ) AS sub
+        WHERE sub.program IS NOT NULL AND sub.program <> '' AND sub.program <> 'null'
+        GROUP BY sub.catalog_version, sub.program
+      `),
+      db.execute(sql`
+        SELECT
+          sub.catalog_version AS catalog_version,
+          sub.program AS program,
+          COUNT(*) AS cnt
+        FROM (
+          SELECT
+            \`catalogVersion\` AS catalog_version,
+            JSON_UNQUOTE(JSON_EXTRACT(\`scoreSnapshot\`, '$[1].program')) AS program
+          FROM \`vocational_assessments\`
+          WHERE JSON_EXTRACT(\`scoreSnapshot\`, '$[1].program') IS NOT NULL
+        ) AS sub
+        WHERE sub.program IS NOT NULL AND sub.program <> '' AND sub.program <> 'null'
+        GROUP BY sub.catalog_version, sub.program
+      `),
+      db.execute(sql`
+        SELECT
+          sub.catalog_version AS catalog_version,
+          sub.program AS program,
+          COUNT(*) AS cnt
+        FROM (
+          SELECT
+            \`catalogVersion\` AS catalog_version,
+            JSON_UNQUOTE(JSON_EXTRACT(\`scoreSnapshot\`, '$[2].program')) AS program
+          FROM \`vocational_assessments\`
+          WHERE JSON_EXTRACT(\`scoreSnapshot\`, '$[2].program') IS NOT NULL
+        ) AS sub
+        WHERE sub.program IS NOT NULL AND sub.program <> '' AND sub.program <> 'null'
+        GROUP BY sub.catalog_version, sub.program
+      `),
+    ]);
 
-    // 3. Top 3 colocaciones
-    const firstRows = await db
-      .select({
-        catalogVersion: vocationalAssessments.catalogVersion,
-        program: sql<string>`coalesce(json_unquote(json_extract(${vocationalAssessments.scoreSnapshot}, '$[0].program')), ${vocationalAssessments.resultProgram})`,
-        count: sql<number>`count(*)`,
-      })
-      .from(vocationalAssessments)
-      .groupBy(vocationalAssessments.catalogVersion, sql`coalesce(json_unquote(json_extract(${vocationalAssessments.scoreSnapshot}, '$[0].program')), ${vocationalAssessments.resultProgram})`);
+    // Ola 2 (5 consultas <= connectionLimit: 5): áreas y desgloses demográficos (subconsulta plana para rangos de edad)
+    const [areaRes, sexRes, ageRes, localityRes, educationAndIntentRes] = await Promise.all([
+      db.execute(sql`
+        SELECT
+          \`catalogVersion\` AS catalog_version,
+          \`resultArea\` AS area,
+          COUNT(*) AS cnt
+        FROM \`vocational_assessments\`
+        GROUP BY \`catalogVersion\`, \`resultArea\`
+      `),
+      db.execute(sql`
+        SELECT
+          \`catalogVersion\` AS catalog_version,
+          \`sex\` AS sex,
+          COUNT(*) AS cnt
+        FROM \`vocational_assessments\`
+        GROUP BY \`catalogVersion\`, \`sex\`
+      `),
+      db.execute(sql`
+        SELECT
+          sub.catalog_version AS catalog_version,
+          sub.age_group AS age_group,
+          COUNT(*) AS cnt
+        FROM (
+          SELECT
+            \`catalogVersion\` AS catalog_version,
+            CASE
+              WHEN \`age\` IS NOT NULL AND \`age\` > 0 AND \`age\` < 18 THEN '<18'
+              WHEN \`age\` IS NOT NULL AND \`age\` >= 18 AND \`age\` <= 24 THEN '18–24'
+              WHEN \`age\` IS NOT NULL AND \`age\` >= 25 AND \`age\` <= 34 THEN '25–34'
+              WHEN \`age\` IS NOT NULL AND \`age\` >= 35 THEN '35+'
+              WHEN \`ageGroup\` IN ('13-15', '16-18') THEN '<18'
+              WHEN \`ageGroup\` = '19-25' THEN '18–24'
+              WHEN \`ageGroup\` = '26+' THEN '25–34'
+              ELSE 'No informado'
+            END AS age_group
+          FROM \`vocational_assessments\`
+        ) AS sub
+        GROUP BY sub.catalog_version, sub.age_group
+      `),
+      db.execute(sql`
+        SELECT
+          \`catalogVersion\` AS catalog_version,
+          \`locality\` AS locality,
+          COUNT(*) AS cnt
+        FROM \`vocational_assessments\`
+        GROUP BY \`catalogVersion\`, \`locality\`
+      `),
+      Promise.all([
+        db.execute(sql`
+          SELECT
+            \`catalogVersion\` AS catalog_version,
+            \`educationStatus\` AS education_status,
+            COUNT(*) AS cnt
+          FROM \`vocational_assessments\`
+          GROUP BY \`catalogVersion\`, \`educationStatus\`
+        `),
+        db.execute(sql`
+          SELECT
+            \`catalogVersion\` AS catalog_version,
+            \`studyIntent\` AS study_intent,
+            COUNT(*) AS cnt
+          FROM \`vocational_assessments\`
+          GROUP BY \`catalogVersion\`, \`studyIntent\`
+        `),
+      ]),
+    ]);
 
-    const secondRows = await db
-      .select({
-        catalogVersion: vocationalAssessments.catalogVersion,
-        program: sql<string>`json_unquote(json_extract(${vocationalAssessments.scoreSnapshot}, '$[1].program'))`,
-        count: sql<number>`count(*)`,
-      })
-      .from(vocationalAssessments)
-      .where(sql`json_extract(${vocationalAssessments.scoreSnapshot}, '$[1].program') is not null`)
-      .groupBy(vocationalAssessments.catalogVersion, sql`json_unquote(json_extract(${vocationalAssessments.scoreSnapshot}, '$[1].program'))`);
+    const allSummaryRows = unwrapExecuteRows<SummaryRow>(summaryRes);
+    const totalAll = allSummaryRows.reduce((acc, row) => acc + toSafeNumber(row.total), 0);
 
-    const thirdRows = await db
-      .select({
-        catalogVersion: vocationalAssessments.catalogVersion,
-        program: sql<string>`json_unquote(json_extract(${vocationalAssessments.scoreSnapshot}, '$[2].program'))`,
-        count: sql<number>`count(*)`,
-      })
-      .from(vocationalAssessments)
-      .where(sql`json_extract(${vocationalAssessments.scoreSnapshot}, '$[2].program') is not null`)
-      .groupBy(vocationalAssessments.catalogVersion, sql`json_unquote(json_extract(${vocationalAssessments.scoreSnapshot}, '$[2].program'))`);
+    const matchesFilter = <T extends { catalog_version: string }>(rows: T[]): T[] =>
+      catalogVersionFilter ? rows.filter((r) => r.catalog_version === catalogVersionFilter) : rows;
 
-    // 4. Áreas
-    const areaRows = await db
-      .select({
-        catalogVersion: vocationalAssessments.catalogVersion,
-        area: vocationalAssessments.resultArea,
-        count: sql<number>`count(*)`,
-      })
-      .from(vocationalAssessments)
-      .groupBy(vocationalAssessments.catalogVersion, vocationalAssessments.resultArea);
-
-    // 5. Demografía: Sexo
-    const sexRows = await db
-      .select({
-        catalogVersion: vocationalAssessments.catalogVersion,
-        sex: vocationalAssessments.sex,
-        count: sql<number>`count(*)`,
-      })
-      .from(vocationalAssessments)
-      .groupBy(vocationalAssessments.catalogVersion, vocationalAssessments.sex);
-
-    // 6. Demografía: Grupos de Edad
-    const ageGroupExpr = sql<string>`case
-      when ${vocationalAssessments.age} is not null and ${vocationalAssessments.age} > 0 then
-        case
-          when ${vocationalAssessments.age} < 18 then '<18'
-          when ${vocationalAssessments.age} <= 24 then '18–24'
-          when ${vocationalAssessments.age} <= 34 then '25–34'
-          else '35+'
-        end
-      when ${vocationalAssessments.ageGroup} in ('13-15', '16-18') then '<18'
-      when ${vocationalAssessments.ageGroup} = '19-25' then '18–24'
-      when ${vocationalAssessments.ageGroup} = '26+' then '25–34'
-      else 'No informado'
-    end`;
-
-    const ageRows = await db
-      .select({
-        catalogVersion: vocationalAssessments.catalogVersion,
-        ageGroup: ageGroupExpr,
-        count: sql<number>`count(*)`,
-      })
-      .from(vocationalAssessments)
-      .groupBy(vocationalAssessments.catalogVersion, ageGroupExpr);
-
-    // 7. Demografía: Localidad
-    const localityRows = await db
-      .select({
-        catalogVersion: vocationalAssessments.catalogVersion,
-        locality: vocationalAssessments.locality,
-        count: sql<number>`count(*)`,
-      })
-      .from(vocationalAssessments)
-      .groupBy(vocationalAssessments.catalogVersion, vocationalAssessments.locality);
-
-    // 8. Demografía: Situación Educativa
-    const educationRows = await db
-      .select({
-        catalogVersion: vocationalAssessments.catalogVersion,
-        educationStatus: vocationalAssessments.educationStatus,
-        count: sql<number>`count(*)`,
-      })
-      .from(vocationalAssessments)
-      .groupBy(vocationalAssessments.catalogVersion, vocationalAssessments.educationStatus);
-
-    // 9. Intención de Estudio
-    const studyIntentRows = await db
-      .select({
-        catalogVersion: vocationalAssessments.catalogVersion,
-        studyIntent: vocationalAssessments.studyIntent,
-        count: sql<number>`count(*)`,
-      })
-      .from(vocationalAssessments)
-      .groupBy(vocationalAssessments.catalogVersion, vocationalAssessments.studyIntent);
-
-    const totalAll = summaryRows.reduce((acc, row) => acc + Number(row.total || 0), 0);
+    const summaryRows = matchesFilter(allSummaryRows);
+    const programRows = matchesFilter(unwrapExecuteRows<ProgramRow>(programRes));
+    const firstRows = matchesFilter(unwrapExecuteRows<PlacementRow>(firstRes));
+    const secondRows = matchesFilter(unwrapExecuteRows<PlacementRow>(secondRes));
+    const thirdRows = matchesFilter(unwrapExecuteRows<PlacementRow>(thirdRes));
+    const areaRows = matchesFilter(unwrapExecuteRows<AreaRow>(areaRes));
+    const sexRows = matchesFilter(unwrapExecuteRows<SexRow>(sexRes));
+    const ageRows = matchesFilter(unwrapExecuteRows<AgeRow>(ageRes));
+    const localityRows = matchesFilter(unwrapExecuteRows<LocalityRow>(localityRes));
+    const educationRows = matchesFilter(unwrapExecuteRows<EducationRow>(educationAndIntentRes[0]));
+    const studyIntentRows = matchesFilter(unwrapExecuteRows<StudyIntentRow>(educationAndIntentRes[1]));
 
     const buildCatalogView = (
       version: string,
@@ -434,18 +518,18 @@ export async function getAggregatedAnalytics(_catalogVersionFilter?: string): Pr
       programs: Record<string, { area: string }>,
       isConsolidated = false
     ): AggregatedCatalogView => {
-      const total = totalAll;
-      const tieCount = summaryRows.reduce((acc, r) => acc + Number(r.tieCount || 0), 0);
+      const total = summaryRows.reduce((acc, row) => acc + toSafeNumber(row.total), 0);
+      const tieCount = summaryRows.reduce((acc, r) => acc + toSafeNumber(r.tie_count), 0);
       const tieRate = total > 0 ? Number(((tieCount / total) * 100).toFixed(1)) : 0;
 
-      const totalWithAge = summaryRows.reduce((acc, r) => acc + Number(r.ageCount || 0), 0);
-      const sumAge = summaryRows.reduce((acc, r) => acc + Number(r.ageSum || 0), 0);
+      const totalWithAge = summaryRows.reduce((acc, r) => acc + toSafeNumber(r.age_count), 0);
+      const sumAge = summaryRows.reduce((acc, r) => acc + toSafeNumber(r.age_sum), 0);
       const averageAge = totalWithAge > 0 ? Number((sumAge / totalWithAge).toFixed(1)) : 0;
 
       const progCounts: Record<string, number> = {};
       programRows.forEach((r) => {
         const prog = PROGRAMS[r.program] ? r.program : (LEGACY_NAME_ALIASES[r.program] ?? r.program);
-        progCounts[prog] = (progCounts[prog] || 0) + Number(r.count || 0);
+        progCounts[prog] = (progCounts[prog] || 0) + toSafeNumber(r.cnt);
       });
 
       const ranking = programNames
@@ -459,17 +543,17 @@ export async function getAggregatedAnalytics(_catalogVersionFilter?: string): Pr
       const firstCounts: Record<string, number> = {};
       firstRows.forEach((r) => {
         const prog = PROGRAMS[r.program] ? r.program : (LEGACY_NAME_ALIASES[r.program] ?? r.program);
-        firstCounts[prog] = (firstCounts[prog] || 0) + Number(r.count || 0);
+        firstCounts[prog] = (firstCounts[prog] || 0) + toSafeNumber(r.cnt);
       });
       const secondCounts: Record<string, number> = {};
       secondRows.forEach((r) => {
         const prog = PROGRAMS[r.program] ? r.program : (LEGACY_NAME_ALIASES[r.program] ?? r.program);
-        secondCounts[prog] = (secondCounts[prog] || 0) + Number(r.count || 0);
+        secondCounts[prog] = (secondCounts[prog] || 0) + toSafeNumber(r.cnt);
       });
       const thirdCounts: Record<string, number> = {};
       thirdRows.forEach((r) => {
         const prog = PROGRAMS[r.program] ? r.program : (LEGACY_NAME_ALIASES[r.program] ?? r.program);
-        thirdCounts[prog] = (thirdCounts[prog] || 0) + Number(r.count || 0);
+        thirdCounts[prog] = (thirdCounts[prog] || 0) + toSafeNumber(r.cnt);
       });
 
       const topThreeRanking = programNames
@@ -490,30 +574,52 @@ export async function getAggregatedAnalytics(_catalogVersionFilter?: string): Pr
 
       const areaCounts: Record<string, number> = {};
       areaRows.forEach((r) => {
-        areaCounts[r.area] = (areaCounts[r.area] || 0) + Number(r.count || 0);
+        areaCounts[r.area] = (areaCounts[r.area] || 0) + toSafeNumber(r.cnt);
       });
-      const areaDistribution = Object.entries(areaCounts).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
+      const areaDistribution = Object.entries(areaCounts)
+        .map(([labelKey, value]) => ({ label: labelKey, value }))
+        .sort((a, b) => b.value - a.value);
 
-      // Demográficos con Supresión Estricta N < 3 y Complementaria
+      // Demográficos con Supresión Estricta N < 3 y Complementaria (S6); NO afecta al total general ni al ranking de carreras
       const sexCounts: Record<string, number> = {};
-      sexRows.forEach((r) => { sexCounts[r.sex] = (sexCounts[r.sex] || 0) + Number(r.count || 0); });
-      const sexDistribution = applyPrivacySuppression(Object.entries(sexCounts).map(([label, value]) => ({ label, value })));
+      sexRows.forEach((r) => {
+        sexCounts[r.sex] = (sexCounts[r.sex] || 0) + toSafeNumber(r.cnt);
+      });
+      const sexDistribution = applyPrivacySuppression(
+        Object.entries(sexCounts).map(([labelKey, value]) => ({ label: labelKey, value }))
+      );
 
       const ageCounts: Record<string, number> = {};
-      ageRows.forEach((r) => { ageCounts[r.ageGroup] = (ageCounts[r.ageGroup] || 0) + Number(r.count || 0); });
-      const ageDistribution = applyPrivacySuppression(Object.entries(ageCounts).map(([label, value]) => ({ label, value })));
+      ageRows.forEach((r) => {
+        ageCounts[r.age_group] = (ageCounts[r.age_group] || 0) + toSafeNumber(r.cnt);
+      });
+      const ageDistribution = applyPrivacySuppression(
+        Object.entries(ageCounts).map(([labelKey, value]) => ({ label: labelKey, value }))
+      );
 
       const localityCounts: Record<string, number> = {};
-      localityRows.forEach((r) => { localityCounts[r.locality] = (localityCounts[r.locality] || 0) + Number(r.count || 0); });
-      const localityDistribution = applyPrivacySuppression(Object.entries(localityCounts).map(([label, value]) => ({ label, value })));
+      localityRows.forEach((r) => {
+        localityCounts[r.locality] = (localityCounts[r.locality] || 0) + toSafeNumber(r.cnt);
+      });
+      const localityDistribution = applyPrivacySuppression(
+        Object.entries(localityCounts).map(([labelKey, value]) => ({ label: labelKey, value }))
+      );
 
       const educationCounts: Record<string, number> = {};
-      educationRows.forEach((r) => { educationCounts[r.educationStatus] = (educationCounts[r.educationStatus] || 0) + Number(r.count || 0); });
-      const educationDistribution = applyPrivacySuppression(Object.entries(educationCounts).map(([label, value]) => ({ label, value })));
+      educationRows.forEach((r) => {
+        educationCounts[r.education_status] = (educationCounts[r.education_status] || 0) + toSafeNumber(r.cnt);
+      });
+      const educationDistribution = applyPrivacySuppression(
+        Object.entries(educationCounts).map(([labelKey, value]) => ({ label: labelKey, value }))
+      );
 
       const studyIntentCounts: Record<string, number> = {};
-      studyIntentRows.forEach((r) => { studyIntentCounts[r.studyIntent] = (studyIntentCounts[r.studyIntent] || 0) + Number(r.count || 0); });
-      const studyIntentDistribution = applyPrivacySuppression(Object.entries(studyIntentCounts).map(([label, value]) => ({ label, value })));
+      studyIntentRows.forEach((r) => {
+        studyIntentCounts[r.study_intent] = (studyIntentCounts[r.study_intent] || 0) + toSafeNumber(r.cnt);
+      });
+      const studyIntentDistribution = applyPrivacySuppression(
+        Object.entries(studyIntentCounts).map(([labelKey, value]) => ({ label: labelKey, value }))
+      );
 
       return {
         version,
@@ -537,7 +643,7 @@ export async function getAggregatedAnalytics(_catalogVersionFilter?: string): Pr
     };
 
     const catalogViews: AggregatedCatalogView[] = [
-      buildCatalogView(CATALOG_VERSION, "Catálogo Único Oficial (18 Tecnicaturas Superiores)", PROGRAM_NAMES, PROGRAMS),
+      buildCatalogView(activeVersion, "Catálogo Único Oficial (18 Tecnicaturas Superiores)", PROGRAM_NAMES, PROGRAMS),
     ];
 
     const active = catalogViews[0];
@@ -550,7 +656,10 @@ export async function getAggregatedAnalytics(_catalogVersionFilter?: string): Pr
       unknownCatalogVersions: [],
     };
   } catch (error) {
-    console.warn("[Database] Cannot execute aggregated analytics query (database unavailable or disconnected):", error);
+    console.error("[Database] Error al ejecutar analítica SQL agregada:", error);
+    if (options?.throwOnError) {
+      throw error;
+    }
     const active = emptyViews[0];
     return {
       ...active,

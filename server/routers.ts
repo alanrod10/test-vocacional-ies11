@@ -515,7 +515,12 @@ export const appRouter = router({
       .query(async ({ input }) => {
         const db = await getDb();
         if (db) {
-          return getAggregatedAnalytics(input?.catalogVersion);
+          try {
+            return await getAggregatedAnalytics(input?.catalogVersion, { throwOnError: true });
+          } catch (error) {
+            console.error("[Analytics] Falló agregación SQL directa; aplicando fallback sobre filas:", error);
+            return calculateAnalytics(await listVocationalAssessments(), input?.catalogVersion);
+          }
         }
         return calculateAnalytics(await listVocationalAssessments(), input?.catalogVersion);
       }),
