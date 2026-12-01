@@ -42,7 +42,7 @@ El sistema de evaluación fue calibrado matemáticamente para garantizar que **l
 
 - **Anonimato garantizado en origen:** Aunque el postulante puede escribir su nombre para personalizar su informe PDF en su propio celular o computadora, **el sistema nunca guarda nombres, apellidos, DNI, teléfonos ni correos electrónicos** en la base de datos institucional.
 - **Consentimiento informado obligatorio:** Antes de comenzar, cada persona acepta expresamente el uso exclusivamente estadístico y anónimo de sus respuestas.
-- **Cuidado estadístico en reportes:** En el panel directivo, cualquier subgrupo pequeño ($N < 3$) se agrupa automáticamente en *«Otros / No revelado»*, y los desgloses demográficos solo se habilitan a partir de muestras seguras ($N \ge 5$).
+- **Cuidado estadístico en reportes:** En el panel directivo, cualquier subgrupo pequeño (N < 3) se agrupa automáticamente en *«Otros / No revelado»*, y los desgloses demográficos solo se habilitan a partir de muestras seguras (N ≥ 5).
 
 ---
 

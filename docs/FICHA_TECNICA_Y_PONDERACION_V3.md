@@ -27,7 +27,7 @@
 | :--- | :--- |
 | **Frontend (SPA)** | React `19.2.1`, Vite `7.1.7`, Tailwind CSS `4.1.14`, Radix UI / shadcn, Framer Motion `12.23`, Wouter `3.3.5`, Recharts `2.15`, `jsPDF 4.2` (lazy), `html-to-image` (lazy), `qrcode`. |
 | **API y Tipado End-to-End** | tRPC `11.6.0` + SuperJSON + Zod `4.1.12`. Adaptador Serverless `api/trpc/[trpc].ts` (Plan A — Vercel Hobby) y servidor Express `4.21` con `server/_core/static.ts` sin Vite (Plan B — Render/VPS). |
-| **ORM y Persistencia** | Drizzle ORM `0.44.5` + `mysql2 3.15` (pool explícito: `connectionLimit: 5`, `maxIdle: 2`, `idleTimeout: 60000 ms`, `enableKeepAlive: true`, TLS $\ge 1.2$ condicional para hosts remotos). |
+| **ORM y Persistencia** | Drizzle ORM `0.44.5` + `mysql2 3.15` (pool explícito: `connectionLimit: 5`, `maxIdle: 2`, `idleTimeout: 60000 ms`, `enableKeepAlive: true`, TLS ≥ 1.2 condicional para hosts remotos). |
 | **Base de Datos** | **TiDB Cloud Starter** (compatible MySQL 8.0, serverless, cifrado TLS 1.2+ obligatorio) y compatibilidad local con MySQL/XAMPP (`localhost` sin TLS). |
 | **Calidad y Verificación** | Vitest `2.1.4` (**20 archivos / 76 pruebas automatizadas**), `tsc --noEmit` en modo `strict: true`. |
 
@@ -71,14 +71,14 @@ Todas las columnas de fecha utilizan `DEFAULT CURRENT_TIMESTAMP` (compatibilidad
 | Tabla | Propósito | Columnas Principales |
 | :--- | :--- | :--- |
 | **`vocational_assessments`** | Almacena evaluaciones vocacionales anónimas y snapshots de afinidad. | `id` (PK), `firstName` (`NULL`), `lastName` (`NULL`), `age`, `ageGroup`, `sex`, `studyIntent`, `locality`, `educationStatus`, `dataConsent`, `resultProgram`, `resultArea`, `selections` (JSON), `scoreSnapshot` (JSON), `questionnaireVersion`, `catalogVersion`, `engineVersion`, `createdAt`. |
-| **`admin_users`** | Credenciales de acceso al panel `/admin` por rol. | `id` (PK), `username` (UNIQUE), `passwordHash` (`bcryptjs`), `role` (`viewer` \| `admin`), `createdAt`. |
-| **`vocational_admin_actions`** | Bitácora inmutable de auditoría de eventos administrativos. | `id` (PK), `action`, `outcome` (`success` \| `denied`), `actor`, `ipAddress`, `metadata` (JSON), `createdAt`. |
-| **`users`** | Tabla base de usuarios reservada para compatibilidad de esquema. | `id` (PK), `openId` (UNIQUE), `name`, `email`, `loginMethod`, `role` (`user` \| `admin`), `createdAt`, `updatedAt`, `lastSignedIn`. |
+| **`admin_users`** | Credenciales de acceso al panel `/admin` por rol. | `id` (PK), `username` (UNIQUE), `passwordHash` (`bcryptjs`), `role` (`viewer` / `admin`), `createdAt`. |
+| **`vocational_admin_actions`** | Bitácora inmutable de auditoría de eventos administrativos. | `id` (PK), `action`, `outcome` (`success` / `denied`), `actor`, `ipAddress`, `metadata` (JSON), `createdAt`. |
+| **`users`** | Tabla base de usuarios reservada para compatibilidad de esquema. | `id` (PK), `openId` (UNIQUE), `name`, `email`, `loginMethod`, `role` (`user` / `admin`), `createdAt`, `updatedAt`, `lastSignedIn`. |
 
 #### Política Zero-PII y Endurecimiento TiDB Cloud
 - **Qué se persiste:** Rango etario/edad, sexo, localidad, situación educativa, intención de estudio, consentimiento (`true`), respuestas codificadas (`q_* -> opt_*`), ranking `scoreSnapshot` y versiones (`catalogVersion`, `questionnaireVersion`, `engineVersion`).
 - **Qué NUNCA se persiste:** `firstName` y `lastName` se fuerzan explícitamente a `null` en `server/routers.ts` antes de llamar a `createVocationalAssessment`.
-- **Compatibilidad TiDB `ONLY_FULL_GROUP_BY`:** En `server/db.ts` (`getAggregatedAnalytics`), las agregaciones sobre expresiones JSON (`JSON_EXTRACT`) se resuelven mediante **subconsultas derivadas** (`FROM (SELECT ... AS program) AS sub GROUP BY sub.catalog_version, sub.program`), ejecutadas en 2 olas de 5 consultas paralelas ($\le$ `connectionLimit: 5`), con respaldo defensivo en memoria en `server/routers.ts` si el motor SQL retornara error.
+- **Compatibilidad TiDB `ONLY_FULL_GROUP_BY`:** En `server/db.ts` (`getAggregatedAnalytics`), las agregaciones sobre expresiones JSON (`JSON_EXTRACT`) se resuelven mediante **subconsultas derivadas** (`FROM (SELECT ... AS program) AS sub GROUP BY sub.catalog_version, sub.program`), ejecutadas en 2 olas de 5 consultas paralelas (≤ `connectionLimit: 5`), con respaldo defensivo en memoria en `server/routers.ts` si el motor SQL retornara error.
 
 ---
 
@@ -86,9 +86,9 @@ Todas las columnas de fecha utilizan `DEFAULT CURRENT_TIMESTAMP` (compatibilidad
 
 ### 4. Diagnóstico del Problema Resuelto (Motor v2 vs. Motor v3)
 
-En la iteración anterior (**Motor v2**, 36 ítems RIASEC sobre 18 carreras), proyectar 18 tecnicaturas sobre solo **6 ejes RIASEC** generaba colisiones geométricas severas en el cono positivo $\mathbb{R}^6_{\ge 0}$: carreras ubicadas en el interior del poliedro (como Enfermería) quedaban estructuralmente eclipsadas por perfiles en vértices extremos.
+En la iteración anterior (**Motor v2**, 36 ítems RIASEC sobre 18 carreras), proyectar 18 tecnicaturas sobre solo **6 ejes RIASEC** generaba colisiones geométricas severas en el cono positivo R⁶ (≥ 0): carreras ubicadas en el interior del poliedro (como Enfermería) quedaban estructuralmente eclipsadas por perfiles en vértices extremos.
 
-| Métrica de Paridad ($N = 10.000$) | Motor v2 (6 ejes RIASEC · 18 TS) | Motor v3 (13 núcleos · 13 TS · 2027) | Mejora Lograda |
+| Métrica de Paridad (N = 10.000) | Motor v2 (6 ejes RIASEC · 18 TS) | Motor v3 (13 núcleos · 13 TS · 2027) | Mejora Lograda |
 | :--- | :---: | :---: | :--- |
 | **Mínimo Top-1 %** | `0,09%` *(Enfermería bloqueada)* | **`7,36%`** *(Turismo)* | Erradicación total del bloqueo estructural |
 | **Máximo Top-1 %** | `20,42%` *(Cocinas sobrerrepresentada)* | **`8,12%`** *(Energías Renovables)* | Dispersión total de apenas `0,76` puntos porcentuales |
@@ -101,36 +101,43 @@ En la iteración anterior (**Motor v2**, 36 ítems RIASEC sobre 18 carreras), pr
 ### 5. Diseño del Instrumento (`2027.01-escenarios-26`)
 
 - **Estructura en 2 rondas intercaladas de 13 ítems:** Cada una de las 13 tecnicaturas posee exactamente **2 situaciones reales**:
-  - **Ronda 1 (Ítems 1 a 13 — `task`):** Acción y práctica técnica directa (factor de rol $f_{\text{task}} = 1{,}04$).
-  - **Ronda 2 (Ítems 14 a 26 — `context`):** Resolución de un problema en contexto real jujeño (factor de rol $f_{\text{context}} = 0{,}96$).
-  - La distancia entre el ítem 1 y el ítem 2 de una misma carrera es siempre $\ge 11$ preguntas, minimizando el efecto de arrastre y alternando Salud con las demás áreas.
+  - **Ronda 1 (Ítems 1 a 13 — `task`):** Acción y práctica técnica directa (factor de rol f_task = 1,04).
+  - **Ronda 2 (Ítems 14 a 26 — `context`):** Resolución de un problema en contexto real jujeño (factor de rol f_context = 0,96).
+  - La distancia entre el ítem 1 y el ítem 2 de una misma carrera es siempre ≥ 11 preguntas, minimizando el efecto de arrastre y alternando Salud con las demás áreas.
 - **Escala graduada de 4 niveles (sin punto medio ambiguo):**
-  - `opt_0` = **"No es para mí"** (peso $w = 0$, marcada como `neutral: true`, cero señal).
-  - `opt_1` = **"Me interesa poco"** (peso $w = 1$).
-  - `opt_2` = **"Me interesa bastante"** (peso $w = 2$).
-  - `opt_3` = **"¡Me encantaría hacerlo!"** (peso $w = 3$).
-  - *Justificación psicométrica:* Al eliminar el punto neutral intermedio ambiguo («Ni sí ni no») y usar una escala ordinal unipolar de intensidad (`0..3`), cada respuesta aporta gradación fina sin sesgar hacia el centro, y la leve asimetría `1,04` / `0,96` (cuya suma máxima por núcleo sigue siendo exactamente $3 \times 1{,}04 + 3 \times 0{,}96 = 6{,}00$) rompe empates triviales entre práctica directa y contexto.
+  - `opt_0` = **"No es para mí"** (peso w = 0, marcada como `neutral: true`, cero señal).
+  - `opt_1` = **"Me interesa poco"** (peso w = 1).
+  - `opt_2` = **"Me interesa bastante"** (peso w = 2).
+  - `opt_3` = **"¡Me encantaría hacerlo!"** (peso w = 3).
+  - *Justificación psicométrica:* Al eliminar el punto neutral intermedio ambiguo («Ni sí ni no») y usar una escala ordinal unipolar de intensidad (`0..3`), cada respuesta aporta gradación fina sin sesgar hacia el centro, y la leve asimetría `1,04` / `0,96` (cuya suma máxima por núcleo sigue siendo exactamente `3 × 1,04 + 3 × 0,96 = 6,00`) rompe empates triviales entre práctica directa y contexto.
 
 ---
 
 ### 6. Modelo Matemático Exacto (`shared/vocational.ts`)
 
-#### 6.1. Vector de Competencias del Usuario $u \in [0, 6]^{13}$ y Proyección RIASEC
-Para cada núcleo competencial $k \in \{1, \dots, 13\}$ (`COMPETENCY_KEYS`):
-$$u_k = w_{k,\text{task}} \cdot 1{,}04 + w_{k,\text{context}} \cdot 0{,}96 \in [0, 6]$$
+#### 6.1. Vector de Competencias del Usuario u ∈ [0, 6]¹³ y Proyección RIASEC
+Para cada núcleo competencial k ∈ {1, …, 13} (`COMPETENCY_KEYS`):
+
+```formula
+u[k] = w(k, task) × 1,04  +  w(k, context) × 0,96     ∈ [0,00 ; 6,00]
+```
+
 Adicionalmente, cada situación conserva pesos RIASEC auxiliares que alimentan `getInterestProfile` para trazabilidad orientativa secundaria sin interferir en la paridad del ranking principal.
 
 #### 6.2. Matriz de Perfiles de las 13 Carreras (Grafo Doblemente Simétrico)
-Cada tecnicatura $j$ se representa mediante un vector $p^{(j)} \in \mathbb{R}^{13}$ construido por `buildSymmetricCompetencyVector(k)`:
-- Peso **`1,00`** en su núcleo competencial propio $k$.
+Cada tecnicatura j se representa mediante un vector p(j) ∈ R¹³ construido por `buildSymmetricCompetencyVector(k)`:
+- Peso **`1,00`** en su núcleo competencial propio k.
 - Peso **`0,30`** en su vecino afín primario (`PRIMARY_AFFINITY_NEIGHBOR[k]`).
 - Peso **`0,15`** en su vecino afín secundario (`SECONDARY_AFFINITY_NEIGHBOR[k]`).
 - Peso **`0,00`** en los 10 núcleos restantes.
 
-Como cada núcleo aparece exactamente una vez con `1,00`, una vez como vecino `0,30` y una vez como vecino `0,15`, **todas las 13 carreras tienen exactamente la misma norma euclidiana $L_2$**:
-$$\|p^{(j)}\|_2 = \sqrt{1{,}00^2 + 0{,}30^2 + 0{,}15^2} = \sqrt{1{,}1125} \approx 1{,}054751$$
+Como cada núcleo aparece exactamente una vez con `1,00`, una vez como vecino `0,30` y una vez como vecino `0,15`, **todas las 13 carreras tienen exactamente la misma norma euclidiana L2**:
 
-| # | Núcleo (`key`) | Tecnicatura Superior Oficial 2027 | Propio (`1,00`) | Afín Primario (`0,30`) | Afín Secundario (`0,15`) | Norma $L_2$ |
+```formula
+||p(j)||₂  =  √( 1,00² + 0,30² + 0,15² )  =  √1,1125  ≈  1,054751
+```
+
+| # | Núcleo (`key`) | Tecnicatura Superior Oficial 2027 | Propio (`1,00`) | Afín Primario (`0,30`) | Afín Secundario (`0,15`) | Norma L2 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :-: |
 | 1 | `enfermeria` | TS en Enfermería | `enfermeria` | `aps` | `gerontologia` | `1,0548` |
 | 2 | `aps` | TS en Agente Sanitario y Promotor de la Salud | `aps` | `gerontologia` | `at` | `1,0548` |
@@ -147,17 +154,34 @@ $$\|p^{(j)}\|_2 = \sqrt{1{,}00^2 + 0{,}30^2 + 0{,}15^2} = \sqrt{1{,}1125} \appro
 | 13 | `indumentaria` | TS en Diseño de Indumentaria | `indumentaria` | `software` | `energias` | `1,0548` |
 
 #### 6.3. Fórmula Paso a Paso de `scoreSelections`
-1. **Detección de Cero Señal:** Si $\|u\|_2 = 0$ o $\max_k(u_k) = 0$ (las 26 respuestas en `opt_0`), `hasScorableSignal` retorna `false` y todos los puntajes son `0`.
+1. **Detección de Cero Señal:** Si ||u||₂ = 0 o max(u) = 0 (las 26 respuestas en `opt_0`), `hasScorableSignal` retorna `false` y todos los puntajes son `0`.
 2. **Similitud Coseno 13D:**
-   $$\cos(\theta_j) = \frac{u \cdot p^{(j)}}{\|u\|_2 \cdot \|p^{(j)}\|_2}$$
-3. **Referencia de Arquetipo Unitario:** Un postulante que solo responde su núcleo propio obtiene $\cos_{\text{unit}} = \frac{1{,}00}{\sqrt{1{,}1125}} \approx 0{,}94809$.
+
+```formula
+cos(θ_j)  =  ( u · p(j) ) / ( ||u||₂ × ||p(j)||₂ )
+```
+
+3. **Referencia de Arquetipo Unitario:** Un postulante que solo responde su núcleo propio obtiene `cos_unit = 1,00 / √1,1125 ≈ 0,94809`.
 4. **Curva Base y Bono de Sinergia:**
-   $$r_j = \operatorname{clamp}_{[0,1]}\!\left(\frac{\cos(\theta_j)}{\cos_{\text{unit}}}\right), \qquad \text{base}_j = 96{,}0 \cdot r_j^{0{,}65}$$
-   $$\text{sinergia}_j = \begin{cases} 4{,}0 \cdot \dfrac{\cos(\theta_j) - \cos_{\text{unit}}}{1 - \cos_{\text{unit}}} & \text{si } \cos(\theta_j) > \cos_{\text{unit}} \\ 0 & \text{en caso contrario} \end{cases}$$
-5. **Factor de Atenuación por Intensidad Máxima:** Evita que respuestas planas de baja intensidad (todo `opt_1`, donde $\max_k u_k = 2$) reciban una falsa «Afinidad Alta»:
-   $$I = \min\!\left(1{,}0,\; 0{,}5 + 0{,}5 \cdot \frac{\max_k(u_k)}{6{,}0}\right)$$
+
+```formula
+r_j        = clamp[0, 1]( cos(θ_j) / cos_unit )
+base_j     = 96,0 × ( r_j ^ 0,65 )
+sinergia_j = 4,0 × (cos(θ_j) − cos_unit) / (1 − cos_unit)   si cos(θ_j) > cos_unit  (si no, 0)
+```
+
+5. **Factor de Atenuación por Intensidad Máxima:** Evita que respuestas planas de baja intensidad (todo `opt_1`, donde `max(u) = 2`) reciban una falsa «Afinidad Alta»:
+
+```formula
+I  =  min( 1,0 ;  0,5 + 0,5 × ( max(u) / 6,0 ) )
+```
+
 6. **Puntaje Final (`0,0` a `100,0`) y Ordenamiento:**
-   $$\text{score}_j = \operatorname{round}_1\!\Big(\operatorname{clamp}_{[0, 100]}\big((\text{base}_j + \text{sinergia}_j) \cdot I\big)\Big)$$
+
+```formula
+score_j  =  round_1( clamp[0, 100]( (base_j + sinergia_j) × I ) )
+```
+
    El ranking se ordena por `score` descendente y desempate alfabético determinista; todo empate exacto en `score` se marca explícitamente con la bandera `isTie` (*Empate*) tanto en UI como en PDF y `FactAfinidades`.
 7. **Bandas Cualitativas de Afinidad (`affinityBands.ts`):**
    - **Afinidad Alta:** `score >= 70`
@@ -166,9 +190,9 @@ $$\|p^{(j)}\|_2 = \sqrt{1{,}00^2 + 0{,}30^2 + 0{,}15^2} = \sqrt{1{,}1125} \appro
 
 ---
 
-### 7. Validación Estadística — Simulación Monte Carlo ($N = 10.000$)
+### 7. Validación Estadística — Simulación Monte Carlo (N = 10.000)
 
-Ejecución determinista verificada en `shared/engineSimulation.test.ts` (`seed = 12345`, respuestas uniformes aleatorias en `opt_0..opt_3`, ideal uniforme $1/13 = 7{,}69\%$):
+Ejecución determinista verificada en `shared/engineSimulation.test.ts` (`seed = 12345`, respuestas uniformes aleatorias en `opt_0..opt_3`, ideal uniforme `1/13 = 7,69%`):
 
 | # | Tecnicatura Superior (Oferta 2027) | Top-1 (N) | Top-1 (%) | Ratio vs. 7,69% | Top-3 (%) |
 | :-: | :--- | :-: | :-: | :-: | :-: |

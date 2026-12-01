@@ -109,8 +109,8 @@ Los usuarios con rol **`admin`** pueden descargar desde `/admin` cada tabla indi
 
 | Variable | Obligatoria | Propósito y Valor Recomendado |
 | :--- | :---: | :--- |
-| `DATABASE_URL` | Sí | Cadena MySQL de TiDB Cloud Starter (`mysql://usuario:clave@gateway01...tidbcloud.com:4000/test?ssl={"rejectUnauthorized":true}`). |
-| `JWT_SECRET` | Sí | Secreto criptográfico aleatorio ($\ge 32$ caracteres) para firmar tokens JWT de `/admin`, challenges de reinicio y recibos HMAC `backupReceipt`. |
+| `DATABASE_URL` | Sí | Cadena MySQL de TiDB Cloud Starter (`mysql://usuario:clave@gateway01...tidbcloud.com:4000/test_vocacional?ssl={"rejectUnauthorized":true}`). |
+| `JWT_SECRET` | Sí | Secreto criptográfico aleatorio (≥ 32 caracteres) para firmar tokens JWT de `/admin`, challenges de reinicio y recibos HMAC `backupReceipt`. |
 | `ADMIN_ACTION_PASSWORD` | Sí | Clave secundaria institucional reservada para acciones críticas y respaldo de seguridad. |
 | `ADMIN_INITIAL_USER` | Sí | Usuario administrador inicial sembrado automáticamente si `admin_users` está vacía (ej. `admin`). |
 | `ADMIN_INITIAL_PASSWORD` | Sí | Contraseña robusta inicial (se almacena hasheada con `bcryptjs` de 10 rondas). |
@@ -145,4 +145,4 @@ Los usuarios con rol **`admin`** pueden descargar desde `/admin` cada tabla indi
 - **Reemplazar un folleto PDF sin cambiar carreras:** Sobrescribir el archivo correspondiente dentro de `client/public/oferta-2027/` respetando el nombre slug ASCII (o crear `client/public/oferta-2028/` y actualizar `pdfUrl` y `pdfSizeLabel` en `shared/vocational.ts` + `vercel.json`).
 - **Agregar o retirar una Tecnicatura en 2028:**
   1. Incrementar `CATALOG_VERSION` (ej. `"2028.01-oferta-14"`) y `QUESTIONNAIRE_VERSION` en `shared/vocational.ts` — **nunca borrar carreras previas**; marcar las salientes como `status: "retirada"` para mantener íntegra la analítica histórica 2026–2027.
-  2. Si cambia el número de tecnicaturas activas, mantener la simetría de norma $L_2$ en el grafo de competencias y ejecutar `pnpm exec vitest run` para verificar paridad Monte Carlo ($N = 10.000$) y recuperación `100%` de arquetipos antes de publicar.
+  2. Si cambia el número de tecnicaturas activas, mantener la simetría de norma L2 en el grafo de competencias y ejecutar `pnpm exec vitest run` para verificar paridad Monte Carlo (N = 10.000) y recuperación `100%` de arquetipos antes de publicar.
