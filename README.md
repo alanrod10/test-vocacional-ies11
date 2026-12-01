@@ -1,144 +1,87 @@
-# Test Vocacional IES N.° 11
+# Test Vocacional IES N.° 11 — Oferta Educativa 2027
 
-> **Plataforma de Orientación Vocacional Autónoma e Institucional.** Este repositorio contiene la aplicación web, el motor de afinidad vocacional y la documentación técnica del **Test Vocacional del Instituto de Educación Superior N.° 11** (San Salvador de Jujuy, Argentina).
+> **Plataforma Institucional de Orientación Vocacional y Exploración Curricular («De Jujuy al Mundo»).** Aplicación web pública en producción para el **Instituto de Educación Superior N.° 11** (San Salvador de Jujuy, Argentina · Res. Ministerial N.° 4483-E-17).
+>
+> **Producción:** [https://test-vocacional-ies11.vercel.app/](https://test-vocacional-ies11.vercel.app/)
 
-La solución es una herramienta de orientación vocacional inicial (no clínica ni diagnóstica) diseñada para ayudar a postulantes y estudiantes a explorar las Tecnicaturas Superiores del instituto según sus intereses y preferencias situacionales. Opera de forma autónoma con un modelo de privacidad **Zero-PII** (cero datos personales identificatorios en base de datos), control de acceso administrativo basado en roles (`viewer` y `admin`), y exportación analítica dimensional compatible con Power BI.
-
----
-
-## Alcance funcional
-
-| Área | Contenido principal |
-|---|---|
-| **Orientación inicial** | Cuestionario situacional de 14 preguntas balanceadas (modelo RIASEC adaptado a Jujuy), opción neutral y ranking Top 3 de afinidades. |
-| **Oferta académica versionada** | Catálogo oficial vigente (`2026.10-oficial-17`) con 17 tecnicaturas activas en 5 áreas de conocimiento, 1 tecnicatura en estado `pendiente_de_modelado` (Acompañamiento Terapéutico) y 2 perfiles históricos retirados (Guía de Turismo y Museología). Identificadores estables normalizados (`ts_*`). |
-| **Presentación de resultados** | Bandas cualitativas de afinidad (*Afinidad Alta*, *Media*, *Exploratoria*), visibilización explícita de empates, PDF individual descargable y tarjeta social PNG generada en alta resolución. |
-| **Privacidad Zero-PII** | Los nombres y apellidos solo residen en la memoria RAM del navegador para la descarga del PDF y **nunca** se persisten en la base de datos en modo permanente. Supresión estadística estricta ($N < 3$ y supresión complementaria) en métricas demográficas. |
-| **Modelo dimensional (Power BI)** | Exportación en formato largo de tres tablas de hechos relacionales (`FactEvaluaciones`, `FactAfinidades`, `FactRespuestas`) protegidas contra inyección de fórmulas CSV (CWE-1236). |
-| **Administración segura** | Autenticación con JWT firmado en cookies `HttpOnly`, diferenciación estricta de roles (`viewerProcedure` vs `adminProcedure`), derecho al olvido (borrado por ID), bitácora de auditoría y flujo de reinicio con resguardo obligatorio previo. |
+La plataforma acompaña a estudiantes secundarios y adultos en la elección informada de su carrera superior mediante un **cuestionario situacional de 26 escenarios reales (3 a 4 minutos)** impulsado por el **Motor Psicométrico v3**, un **Explorador interactivo de las 13 Tecnicaturas Superiores Oficiales 2027** (con planes de estudio de 1.º a 3.er año y **14 folletos PDF descargables**) y un **Panel Institucional (`/admin`)** con analítica agregada en vivo, privacidad **Zero-PII** y exportación dimensional lista para **Power BI**.
 
 ---
 
-## Modos de operación de la instancia
+## Alcance Funcional (Versión 2.0.0 · Oferta 2027)
 
-La plataforma soporta dos modos de ejecución configurables mediante la variable de entorno `INSTANCE_MODE`:
-
-1. **Modo Permanente (`INSTANCE_MODE="permanent"`, predeterminado):**
-   - Modo de recolección continua sin datos personales (Zero-PII).
-   - Permite completar nuevas evaluaciones, consultar métricas en tiempo real y gestionar la base con derecho al olvido.
-2. **Modo Archivo Histórico (`INSTANCE_MODE="historical"`):**
-   - Archivo cerrado de solo lectura correspondiente a la muestra de la Expo Educativa 2026.
-   - Bloquea nuevas evaluaciones, desactiva la eliminación de registros y el reinicio de base de datos para preservar la inmutabilidad histórica.
-
-Consultar [docs/GOBIERNO_DE_DATOS.md](docs/GOBIERNO_DE_DATOS.md) y [ARCHIVO_HISTORICO.md](ARCHIVO_HISTORICO.md) para más detalles.
+| Área | Implementación Vigente en Producción |
+| :--- | :--- |
+| **Oferta Educativa 2027** | Catálogo oficial `2027.01-oferta-13`: **13 Tecnicaturas Superiores activas** (3 años · título oficial · gestión estatal) organizadas en **6 Áreas Oficiales**, más 7 perfiles históricos preservados como `retirada` para trazabilidad analítica. |
+| **14 PDFs Oficiales** | Cuadernillo institucional general (`6,0 MB`) y los 13 folletos individuales alojados en `client/public/oferta-2027/` con cabeceras `application/pdf` y descarga directa desde el explorador y resultados. |
+| **Motor Psicométrico v3** | Cuestionario `2027.01-escenarios-26` (26 situaciones reales en 2 rondas intercaladas de 13, escala graduada `opt_0..opt_3`) y motor `2027.01-v3-competencias` (grafo competencial 13D doblemente simétrico de norma $L_2$ idéntica). Verificado en Monte Carlo ($N = 10.000$): Top-1 entre **7,36% y 8,12%**, ratios **0,96x–1,06x**, empates **1,39%** y recuperación **13/13**. |
+| **Resultados y 4 Descargas** | Bandas cualitativas (*Afinidad Alta*, *Media*, *Baja*), detección explícita de empates, plan de estudios por año y 4 descargas diferenciadas: Informe Personalizado PDF (`jsPDF`), PDF Oficial de la Carrera, Folleto General 2027 y Tarjeta Social PNG con QR. |
+| **Privacidad Zero-PII** | `firstName` y `lastName` solo existen en memoria del navegador para el PDF/tarjeta y se persisten siempre como `null` en TiDB/MySQL. Supresión estadística primaria y complementaria ($N < 3$) en backend y umbral demográfico $N \ge 5$ en `/admin`. |
+| **Modelo Dimensional Power BI** | Exportación en formato largo de `FactEvaluaciones` (15 col.), `FactAfinidades` (8 col.) y `FactRespuestas` (7 col.), retrocompatible con cohortes v1/v2/v3 y protegida contra inyección CSV (CWE-1236). |
+| **Compatibilidad Dual** | **Plan A Principal:** Vercel Hobby (SPA CDN + Serverless `api/trpc/[trpc].ts`) + **TiDB Cloud Starter** (MySQL 8.0 TLS 1.2+). **Plan B Respaldo:** Express monolítico (`pnpm build && pnpm start`) desacoplado de Vite. |
 
 ---
 
-## Estructura del repositorio
+## Estructura del Repositorio
 
 ```text
 test-vocacional-ies11/
-├── client/                    # Interfaz React 19, Tailwind CSS, animaciones y componentes de UI
-├── server/                    # Servidor Express, API tRPC v11, seguridad JWT y acceso a datos
-├── shared/                    # Motor de afinidad RIASEC, catálogo versionado, tipos y contratos
-├── drizzle/                   # Esquema relacional Drizzle ORM y migraciones SQL
-├── scripts/                   # Auditorías metodológicas, simulaciones y análisis reproducibles
-├── docs/                      # Arquitectura, metodología, gobierno de datos, Power BI y operación
-├── CHANGELOG.md               # Historial de cambios y versiones de la plataforma
-├── README.md                  # Este documento
-├── SECURITY.md                # Políticas de seguridad, tratamiento de secretos y reporte de fallos
-└── .env.example               # Plantilla de variables de entorno para despliegue local y producción
+├── api/trpc/[trpc].ts         # Adaptador Serverless Node para Vercel (CORS, seguridad, tRPC)
+├── client/                    # Interfaz React 19, Tailwind CSS 4, Explorador 2027 y 14 PDFs en public/oferta-2027/
+├── server/                    # Express, routers tRPC v11, pool mysql2 TLS, JWT HttpOnly y privacidad N < 3
+├── shared/                    # Catálogo oficial 2027, 26 escenarios, Motor v3 y simulación Monte Carlo
+├── drizzle/                   # Esquema relacional MySQL/TiDB y migraciones SQL
+├── scripts/                   # Simulaciones Monte Carlo, piloto sintético y auditorías
+├── docs/                      # PRD 2027, Ficha Técnica v3, Manual Operativo, Resumen Ejecutivo y guías
+├── vercel.json                # Rewrites SPA y cabeceras HTTP para /oferta-2027/*.pdf
+├── CHANGELOG.md               # Historial de versiones (incluye v2.0.0 — Oferta 2027)
+└── README.md                  # Este documento
 ```
 
 ---
 
-## Puesta en marcha
+## Puesta en Marcha Local y Validación
 
-### Requisitos previos
-- **Node.js** v20 o superior
-- **pnpm** v9 o superior
-- **MySQL** v8.0 o MariaDB v10.5+
+### Requisitos Previos
+- **Node.js** `>= 20.11.0` (recomendado Node 22, ver `.nvmrc`)
+- **pnpm** `10.x`
+- **TiDB Cloud Starter** o **MySQL 8.0 / XAMPP** local
 
-### Pasos de instalación y ejecución
+### Comandos Principales
 
-1. **Clonar e instalar dependencias:**
-   ```bash
-   git clone <URL_DEL_REPOSITORIO>
-   cd test-vocacional-ies11
-   pnpm install
-   ```
+```bash
+# 1. Instalar dependencias
+pnpm install
 
-2. **Configurar variables de entorno:**
-   Copiar la plantilla `.env.example` a `.env` y completar los valores requeridos:
-   ```bash
-   cp .env.example .env
-   ```
-   Variables fundamentales:
-   - `DATABASE_URL`: Cadena de conexión MySQL (`mysql://usuario:password@localhost:3306/vocational_db`).
-   - `ADMIN_INITIAL_USER`: Nombre de usuario del administrador inicial (por defecto: `admin`).
-   - `ADMIN_INITIAL_PASSWORD`: Contraseña para sembrar el administrador inicial en primer arranque.
-   - `ADMIN_JWT_SECRET`: Secreto criptográfico de al menos 32 caracteres para firmar los tokens JWT de sesión.
-   - `INSTANCE_MODE`: `permanent` para operación estándar o `historical` para archivo histórico de solo lectura.
+# 2. Configurar variables de entorno (.env a partir de .env.example)
+cp .env.example .env
 
-3. **Sincronizar el esquema de base de datos:**
-   ```bash
-   pnpm db:push
-   ```
+# 3. Sincronizar esquema y ejecutar en desarrollo
+pnpm db:push
+pnpm dev
 
-4. **Iniciar en entorno de desarrollo:**
-   ```bash
-   pnpm dev
-   ```
-   La aplicación se iniciará en `http://localhost:3000`.
-
-5. **Verificación de calidad y pruebas:**
-   ```bash
-   # Comprobación estricta de tipos de TypeScript
-   pnpm check
-
-   # Suite completa de pruebas unitarias y de integración (Vitest)
-   pnpm test
-
-   # Compilación de producción optimizada (Vite + esbuild)
-   pnpm build
-   ```
+# 4. Compuertas de calidad antes de desplegar
+pnpm check               # Verificación estricta de TypeScript (0 errores)
+pnpm exec vitest run     # Suite completa: 20 archivos / 76 tests en verde
+pnpm build               # Compila SPA (dist/public) y servidor Express (dist/index.js sin Vite)
+```
 
 ---
 
-## Panel administrativo y roles
+## Documentación Oficial 2027 (`docs/`)
 
-El acceso al panel administrativo se realiza en `/admin/login`:
-
-- **Rol `viewer` (Visualizador):** Acceso de solo lectura al panel analítico agregado, gráficos de distribución y métricas consolidadas. No puede exportar datos, eliminar evaluaciones ni reiniciar la base.
-- **Rol `admin` (Administrador):** Acceso pleno a métricas agregadas, exportación dimensional para Power BI, borrado individual por ID (derecho al olvido) y reinicio de métricas con resguardo previo mandatorio.
-
----
-
-## Análisis reproducible y Power BI
-
-El procedimiento de exportación `exportCsv` genera tres archivos en formato largo (FactTables):
-- `FactEvaluaciones.csv`: Métricas demográficas y de recomendación anónimas (15 columnas, sin nombres ni apellidos).
-- `FactAfinidades.csv`: Ranking de afinidades desglosadas por carrera, puntaje y banderas de empate (8 columnas).
-- `FactRespuestas.csv`: Respuestas ítem por ítem con identificadores estables de pregunta y opción (7 columnas).
-
-Para mayor información técnica sobre el modelo en estrella y medidas DAX, consultar [docs/ANALISIS_REPRODUCIBLE.md](docs/ANALISIS_REPRODUCIBLE.md).
+| Documento | Contenido |
+| :--- | :--- |
+| [PRD 2027](docs/PRD_2027.md) | Requisitos de producto v2.0, perfiles de usuario, KPIs, RF/RNF y roadmap 2027–2028. |
+| [Ficha Técnica y Ponderación v3](docs/FICHA_TECNICA_Y_PONDERACION_V3.md) | Arquitectura Vercel/TiDB, esquema SQL, modelo matemático 13D, Monte Carlo $N=10.000$ y las 26 situaciones. |
+| [Manual de Operación y Datos](docs/MANUAL_OPERACION_Y_DATOS_2027.md) | Operación de `/admin`, supresión $N<3$ / $N\ge 5$, diccionario Power BI de 3 CSVs, variables Vercel y mantenimiento. |
+| [Resumen Ejecutivo IES N.° 11](docs/RESUMEN_EJECUTIVO_IES11_2027.md) | Síntesis institucional para autoridades sobre alcance, equidad, privacidad y operación a costo $0. |
+| [Historial de Cambios](CHANGELOG.md) | Registro completo de versiones (`v1.0.0`, `v1.4.0` y `v2.0.0`). |
+| [Seguridad](SECURITY.md) | Políticas de manejo de secretos, CORS, JWT, rate limiting y prevención CWE-1236. |
 
 ---
 
-## Documentación técnica e institucional
+## Autoría Institucional
 
-| Documento | Propósito |
-|---|---|
-| [Arquitectura](docs/ARQUITECTURA.md) | Componentes de software, contratos tRPC, seguridad de cookies y rendimiento. |
-| [Metodología](docs/METODOLOGIA.md) | Fundamentos psicométricos RIASEC, reglas de ponderación, catálogo y motor v2. |
-| [Gobierno de datos](docs/GOBIERNO_DE_DATOS.md) | Política Zero-PII, supresión estricta ($N < 3$), anonimización y derechos ARCO. |
-| [Operación y mantenimiento](docs/OPERACION_Y_MANTENIMIENTO.md) | Puesta en marcha, roles, sembrado de usuarios, respaldo y resolución de problemas. |
-| [Análisis reproducible](docs/ANALISIS_REPRODUCIBLE.md) | Esquema dimensional para Power BI, relaciones, prevención de inyección y scripts. |
-| [Seguridad](SECURITY.md) | Manejo de secretos, protección contra inyección CSV y mitigación de fuerza bruta. |
-| [Historial de cambios](CHANGELOG.md) | Registro de versiones y cambios evolutivos del proyecto. |
-
----
-
-## Autoría institucional
-
-Hecho y desarrollado por alumnos de la carrera de **Ciencias de Datos e Inteligencia Artificial del IES N.° 11**.
+**Desarrollado por Alan Bustamante · TS en Ciencia de Datos e IA — IES N.° 11**  
+Consultas institucionales IES N.° 11: WhatsApp / Tel. `3886014588` · Facebook: *Instituto de Educación Superior N11* · Alvear 1151, San Salvador de Jujuy.

@@ -5,6 +5,34 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/
 
 ---
 
+## [2.0.0] - 2026-12-01 — Oferta Educativa 2027 (Motor v3 + 14 PDFs + Producción Vercel/TiDB)
+
+### Añadido
+- **Catálogo Oficial Oferta Educativa 2027 (`2027.01-oferta-13`):**
+  - Integración completa de las **13 Tecnicaturas Superiores activas** (3 años con título oficial, gestión estatal) agrupadas en las **6 Áreas Oficiales** del IES N.° 11 (*Salud y Atención a las Personas*, *Informática y Tecnología*, *Energía, Ambiente y Seguridad*, *Gastronomía y Cultura Alimentaria*, *Diseño e Indumentaria*, *Turismo y Servicios*).
+  - Ingesta y publicación estática de los **14 PDFs oficiales** en `client/public/oferta-2027/` (cuadernillo institucional de `6,0 MB` + 13 folletos individuales), con planes de estudio completos de 1.º, 2.º y 3.er año, cargas horarias oficiales, resoluciones vigentes y contenido real sin plantillas genéricas.
+  - Preservación de 7 carreras históricas en estado `retirada` y mapeo de alias (`LEGACY_NAME_ALIASES`) para retrocompatibilidad de analíticas y enlaces.
+- **Motor Psicométrico v3 (`2027.01-v3-competencias`) e Instrumento `2027.01-escenarios-26`:**
+  - Reemplazo del cuestionario RIASEC de 36 ítems por **26 situaciones laborales reales** redactadas en lenguaje claro y cercano (2 rondas intercaladas de 13: práctica directa `1,04` y contexto real `0,96`), con escala graduada de 4 niveles (`opt_0`..`opt_3`).
+  - Grafo competencial 13D doblemente simétrico (`1,00` / `0,30` / `0,15`) de norma $L_2$ idéntica con atenuación suave por intensidad máxima.
+  - Verificación estadística Monte Carlo ($N = 10.000$): Top-1 entre **7,36% y 8,12%** (ratios `0,96x`–`1,06x`), empates exactos **1,39%** y recuperación **13/13** de arquetipos puros.
+- **Rediseño Web, Explorador 2027 y Mejoras UX/PDF:**
+  - Nuevo componente `OfertaEducativa2027Section` con filtro por 6 áreas, visor curricular 1.º–3.er año (`CurriculumTabs`), modal de detalle, pestaña institucional (Res. Ministerial N.° 4483-E-17, Misión, Visión, 4 Valores, Equipo de Gestión) y acceso directo a WhatsApp `3886014588` y Facebook oficial.
+  - Persistencia de avance en `sessionStorage`, atajos de teclado `1..4` en PC, estimador de tiempo restante, recuperación ante cero señal, tabla comparativa `table-fixed` sin desbordes y 4 descargas diferenciadas (PDF personalizado, PDF de carrera, Folleto 2027 y Tarjeta Social QR).
+- **Compatibilidad Dual de Producción (Vercel Hobby + TiDB Cloud Starter + Express):**
+  - Adaptador Serverless `api/trpc/[trpc].ts`, endurecimiento de CORS *same-origin* (`corsOrigin.ts`), desacoplamiento total de Vite en producción (`server/_core/static.ts`), pool `mysql2` con TLSv1.2+ condicional, sembrado perezoso memoizado de admin y migración `DEFAULT CURRENT_TIMESTAMP` para TiDB Cloud.
+  - Reescritura de `getAggregatedAnalytics` con subconsultas derivadas compatibles con `ONLY_FULL_GROUP_BY` en TiDB Cloud y exportación multigeneracional (v1/v2/v3) en `FactRespuestas`.
+- **Documentación Oficial 2027:**
+  - Incorporación en `docs/` de `PRD_2027.md`, `FICHA_TECNICA_Y_PONDERACION_V3.md`, `MANUAL_OPERACION_Y_DATOS_2027.md` y `RESUMEN_EJECUTIVO_IES11_2027.md`.
+
+### Corregido
+- Error de React `#310` (*Rendered more hooks than during the previous render*) en `client/src/pages/admin/Dashboard.tsx`.
+- Conteo en `0` en `/admin` sobre TiDB Cloud causado por incompatibilidad de `ONLY_FULL_GROUP_BY` con expresiones JSON.
+- Detección multigeneracional en `formatFactRespuestasRows` para cohortes mixtas v2 (36 ítems) y v3 (26 ítems).
+- Suite completa de pruebas automatizadas actualizada y verificada: **20 archivos / 76 tests en verde**.
+
+---
+
 ## [1.4.0] - 2026-10-12
 
 ### Añadido
