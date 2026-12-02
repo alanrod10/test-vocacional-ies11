@@ -1,9 +1,12 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-type Theme = "light" | "dark";
+export type Theme = "light" | "dark";
+
+export const THEME_STORAGE_KEY = "ies11-theme";
 
 interface ThemeContextType {
   theme: Theme;
+  setTheme: (theme: Theme) => void;
   toggleTheme?: () => void;
   switchable: boolean;
 }
@@ -16,40 +19,84 @@ interface ThemeProviderProps {
   switchable?: boolean;
 }
 
+function resolveInitialTheme(defaultTheme: Theme, switchable: boolean): Theme {
+  if (typeof window === "undefined") return defaultTheme;
+  if (!switchable) return defaultTheme;
+
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === "light" || stored === "dark") {
+      return stored;
+    }
+  } catch {
+    // Ignore storage access errors in private browsing modes
+  }
+
+  if (document.documentElement.classList.contains("dark")) {
+    return "dark";
+  }
+
+  if (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+  ) {
+    return "dark";
+  }
+
+  return defaultTheme;
+}
+
 export function ThemeProvider({
   children,
   defaultTheme = "light",
   switchable = false,
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (switchable) {
-      const stored = localStorage.getItem("theme");
-      return (stored as Theme) || defaultTheme;
-    }
-    return defaultTheme;
-  });
+  const [theme, setThemeState] = useState<Theme>(() =>
+    resolveInitialTheme(defaultTheme, switchable)
+  );
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
+    const isDark = theme === "dark";
+    root.classList.toggle("dark", isDark);
+    root.style.colorScheme = theme;
+
+    const metaThemeColor = document.querySelector('meta[name="theme-color"]:not([media])');
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute("content", isDark ? "#070D1A" : "#0F2B5B");
     }
 
     if (switchable) {
-      localStorage.setItem("theme", theme);
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch {
+        // Ignore storage quota / private mode errors
+      }
     }
   }, [theme, switchable]);
 
-  const toggleTheme = switchable
-    ? () => {
-        setTheme(prev => (prev === "light" ? "dark" : "light"));
-      }
-    : undefined;
+  const setTheme = useCallback(
+    (next: Theme) => {
+      if (!switchable) return;
+      setThemeState(next);
+    },
+    [switchable]
+  );
+
+  const toggleTheme = useCallback(() => {
+    if (!switchable) return;
+    setThemeState((prev) => (prev === "light" ? "dark" : "light"));
+  }, [switchable]);
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, switchable }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        setTheme,
+        toggleTheme: switchable ? toggleTheme : undefined,
+        switchable,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

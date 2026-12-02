@@ -13,10 +13,12 @@ const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
 
 function RouteLoadingFallback() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#edf6fc]">
-      <div className="flex items-center gap-3 text-[#155f98]">
-        <Loader2 className="animate-spin" size={24} />
-        <span className="font-display font-bold">Cargando panel institucional…</span>
+    <div className="ies-canvas flex min-h-screen items-center justify-center px-4">
+      <div className="ies-card flex items-center gap-3 rounded-2xl px-5 py-3.5 text-[#155f98] dark:text-[#60a5fa]">
+        <Loader2 className="animate-spin" size={22} />
+        <span className="font-display text-sm font-bold tracking-tight">
+          Cargando panel institucional…
+        </span>
       </div>
     </div>
   );
@@ -37,19 +39,11 @@ function Router() {
   );
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
-
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
-        <TooltipProvider>
+      <ThemeProvider defaultTheme="light" switchable>
+        <TooltipProvider delayDuration={200}>
           <Toaster />
           <Router />
         </TooltipProvider>

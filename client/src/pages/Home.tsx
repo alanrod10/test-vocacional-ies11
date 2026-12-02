@@ -20,13 +20,15 @@ import { detectTies, getAffinityBand, hasWinnerTie } from "@/lib/affinityBands";
 import { ANSWER_CONFIRMATION_MS, QUESTION_EXIT_MS, type AnswerTransitionState } from "@/lib/answerTransition";
 import { resolveQuestionTransition } from "@/lib/questionFlow";
 import { InstitutionalFooter } from "@/components/InstitutionalFooter";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   CurriculumTabs,
   InstitutionalContactBanner,
   OfertaEducativa2027Section,
   ProgramDetailModal,
 } from "@/components/OfertaEducativa2027Section";
-import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { getAreaVisuals } from "@/lib/areaVisuals";
+import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
 import {
   AlertCircle,
   ArrowLeft,
@@ -346,15 +348,15 @@ function VocationalTestExperience() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-gradient-to-b from-[#edf6fc] via-[#f4f9fd] to-[#eaf4fb] text-[#102d54]">
+    <div className="ies-canvas flex min-h-screen flex-col overflow-x-hidden text-[#0B1B3A] dark:text-slate-100">
       <Header
         onTestClick={resetTest}
         onExploreOferta={scrollToOferta}
         showExploreButton={!HISTORICAL_ARCHIVE.enabled}
       />
       <main className="relative mx-auto w-full max-w-7xl flex-1 px-4 pb-14 pt-6 sm:px-6 lg:px-8">
-        <div className="pointer-events-none absolute -left-32 top-12 h-80 w-80 rounded-full bg-[#75cff7]/20 blur-3xl" />
-        <div className="pointer-events-none absolute -right-24 top-72 h-80 w-80 rounded-full bg-[#639ee8]/15 blur-3xl" />
+        <div className="pointer-events-none absolute -left-32 top-12 h-80 w-80 rounded-full bg-[#38bdf8]/15 blur-3xl dark:bg-[#2563eb]/15" />
+        <div className="pointer-events-none absolute -right-24 top-72 h-80 w-80 rounded-full bg-[#2563eb]/10 blur-3xl dark:bg-[#38bdf8]/10" />
 
         {HISTORICAL_ARCHIVE.enabled ? (
           <HistoricalLanding />
@@ -429,46 +431,47 @@ function VocationalTestExperience() {
 }
 
 function HistoricalLanding() {
+  const prefersReducedMotion = useReducedMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.36, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto max-w-3xl py-8 sm:py-14"
     >
-      <div className="overflow-hidden rounded-[2rem] border border-[#bfe8ff] bg-white shadow-[0_18px_50px_rgba(21,92,150,0.14)]">
-        <div className="bg-[#102d54] px-7 py-9 text-white sm:px-10">
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-extrabold uppercase tracking-[0.12em] text-[#bfe8ff]">
+      <div className="ies-card overflow-hidden rounded-[2rem]">
+        <div className="ies-hero-panel border-0 px-7 py-9 text-white sm:px-10">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-extrabold uppercase tracking-[0.12em] text-sky-200">
             <ShieldCheck size={14} /> Archivo Institucional
           </p>
           <h1 className="mt-5 font-display text-4xl font-black tracking-[-0.05em] sm:text-5xl">
-            Orientación Vocacional <span className="text-[#75cff7]">IES N.° 11</span>
+            Orientación Vocacional <span className="text-sky-300">IES N.° 11</span>
           </h1>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#dff3ff]">
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-sky-100/90">
             Sistema institucional de orientación para ingresantes («De Jujuy al Mundo»). Esta instancia preserva las estadísticas acumuladas de la Oferta Educativa 2027 (13 Tecnicaturas Superiores).
           </p>
         </div>
         <div className="p-7 sm:p-10">
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl bg-[#f5fbff] p-4">
-              <Award className="text-[#1976b7]" size={22} />
-              <p className="mt-3 font-display font-extrabold">13 Tecnicaturas</p>
-              <p className="mt-1 text-sm text-[#526064]">Oferta Educativa 2027 en 6 áreas oficiales.</p>
+            <div className="ies-surface-subtle rounded-2xl p-4">
+              <Award className="text-[#1D4ED8] dark:text-sky-400" size={22} />
+              <p className="mt-3 font-display font-extrabold text-[#0B1B3A] dark:text-slate-100">13 Tecnicaturas</p>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Oferta Educativa 2027 en 6 áreas oficiales.</p>
             </div>
-            <div className="rounded-2xl bg-[#f5fbff] p-4">
-              <BarChart3 className="text-[#1976b7]" size={22} />
-              <p className="mt-3 font-display font-extrabold">Métricas Activas</p>
-              <p className="mt-1 text-sm text-[#526064]">Monitoreo institucional anónimo de intereses.</p>
+            <div className="ies-surface-subtle rounded-2xl p-4">
+              <BarChart3 className="text-[#1D4ED8] dark:text-sky-400" size={22} />
+              <p className="mt-3 font-display font-extrabold text-[#0B1B3A] dark:text-slate-100">Métricas Activas</p>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Monitoreo institucional anónimo de intereses.</p>
             </div>
-            <div className="rounded-2xl bg-[#f5fbff] p-4">
-              <GraduationCap className="text-[#1976b7]" size={22} />
-              <p className="mt-3 font-display font-extrabold">Gestión Estatal</p>
-              <p className="mt-1 text-sm text-[#526064]">Carreras de 3 años con título oficial en Jujuy.</p>
+            <div className="ies-surface-subtle rounded-2xl p-4">
+              <GraduationCap className="text-[#1D4ED8] dark:text-sky-400" size={22} />
+              <p className="mt-3 font-display font-extrabold text-[#0B1B3A] dark:text-slate-100">Gestión Estatal</p>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Carreras de 3 años con título oficial en Jujuy.</p>
             </div>
           </div>
           <a
             href="/admin"
-            className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1976b7] px-5 py-4 font-display text-lg font-extrabold text-white shadow-[0_5px_0_#155c96] transition hover:-translate-y-0.5"
+            className="ies-btn-primary mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-4 font-display text-lg font-extrabold"
           >
             <BarChart3 size={20} /> Acceder al panel de estadísticas
           </a>
@@ -488,8 +491,8 @@ function Header({
   showExploreButton: boolean;
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-[#bfe8ff]/80 bg-white/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-[78px] max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+    <header className="ies-header sticky top-0 z-30">
+      <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
         <button
           onClick={onTestClick}
           className="group flex items-center gap-3 text-left"
@@ -498,23 +501,23 @@ function Header({
           <img
             src="/logo-ies11-jujuy.jpg"
             alt="Logo institucional IES N.° 11 Jujuy"
-            className="h-11 w-11 rounded-2xl border-2 border-[#4db5ed] object-cover shadow-[0_4px_12px_rgba(21,95,152,0.18)] transition-transform duration-200 group-hover:scale-105 sm:h-12 sm:w-12"
+            className="h-11 w-11 rounded-2xl border-2 border-[#38bdf8]/80 object-cover shadow-[0_4px_14px_rgba(15,43,91,0.18)] ring-2 ring-sky-400/15 transition-transform duration-200 group-hover:scale-105 dark:border-sky-400/70 dark:shadow-[0_4px_16px_rgba(0,0,0,0.45)] sm:h-12 sm:w-12"
           />
           <div className="leading-tight">
-            <p className="text-[10px] font-black uppercase tracking-[0.15em] text-[#1976b7] sm:text-[11px]">
+            <p className="text-[10px] font-black uppercase tracking-[0.15em] text-[#1D4ED8] dark:text-sky-400 sm:text-[11px]">
               Oferta Educativa 2027 · De Jujuy al Mundo
             </p>
-            <p className="font-display text-base font-black tracking-tight text-[#102d54] sm:text-lg">
+            <p className="font-display text-base font-black tracking-tight text-[#0B1B3A] dark:text-slate-100 sm:text-lg">
               IES N.° 11 · Jujuy
             </p>
           </div>
         </button>
-        <nav className="flex items-center gap-2 sm:gap-3">
+        <nav className="flex items-center gap-2 sm:gap-2.5">
           {showExploreButton && (
             <button
               type="button"
               onClick={onExploreOferta}
-              className="hidden min-h-[42px] items-center gap-1.5 rounded-xl bg-[#edf7fd] px-3.5 py-2 text-xs font-extrabold text-[#155f98] transition hover:bg-[#dff0fc] md:inline-flex"
+              className="hidden min-h-[40px] items-center gap-1.5 rounded-xl border border-[#1D4ED8]/15 bg-[#EAF2FF] px-3.5 py-2 text-xs font-extrabold text-[#1D4ED8] transition hover:bg-[#dceaff] dark:border-sky-400/20 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25 md:inline-flex"
             >
               <BookOpen size={15} />
               Carreras y Planes 2027
@@ -522,10 +525,11 @@ function Header({
           )}
           <a
             href="/admin"
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#1976b7]/25 bg-white px-3.5 py-2 text-xs font-extrabold text-[#155f98] shadow-xs transition hover:bg-[#155f98] hover:text-white sm:px-4 sm:text-sm"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-200/90 bg-white/90 px-3.5 py-2 text-xs font-extrabold text-[#0F2B5B] shadow-2xs transition hover:border-[#1D4ED8]/40 hover:bg-[#0F2B5B] hover:text-white dark:border-slate-700/70 dark:bg-[#101D36]/90 dark:text-slate-100 dark:hover:border-sky-400/50 dark:hover:bg-[#2563EB] dark:hover:text-white sm:px-4 sm:text-sm"
           >
             Acceso institucional
           </a>
+          <ThemeToggle />
         </nav>
       </div>
     </header>
@@ -547,63 +551,64 @@ function Registration({
   onExploreOferta: () => void;
   registrationCardRef: React.RefObject<HTMLDivElement | null>;
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const inputClass =
-    "mt-1.5 min-h-[46px] w-full rounded-2xl border bg-white/90 px-4 py-3 text-base font-medium outline-none transition focus:border-[#1976b7] focus:ring-4 focus:ring-[#1976b7]/15";
+    "ies-input mt-1.5 min-h-[46px] w-full rounded-xl px-4 py-3 text-base font-medium outline-none";
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: "easeOut" }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.36, ease: [0.22, 1, 0.36, 1] }}
       className="grid gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:items-start"
     >
       <div className="pb-1">
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bfe8ff] bg-gradient-to-r from-[#dff3ff] to-[#edf7fd] px-3.5 py-1.5 text-xs font-black uppercase tracking-[0.13em] text-[#155f98] shadow-2xs">
-            <Sparkles size={14} className="text-[#1976b7]" /> Oferta Educativa 2027
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1D4ED8]/20 bg-[#EAF2FF] px-3.5 py-1.5 text-xs font-black uppercase tracking-[0.13em] text-[#1D4ED8] shadow-2xs dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300">
+            <Sparkles size={14} className="text-[#1D4ED8] dark:text-sky-300" /> Oferta Educativa 2027
           </span>
-          <span className="inline-flex items-center rounded-full bg-[#102d54] px-3 py-1.5 text-xs font-extrabold tracking-wide text-[#bfe8ff]">
+          <span className="inline-flex items-center rounded-full bg-[#0F2B5B] px-3 py-1.5 text-xs font-extrabold tracking-wide text-sky-200 dark:border dark:border-sky-400/25 dark:bg-[#152544] dark:text-sky-300">
             «De Jujuy al Mundo»
           </span>
         </div>
 
-        <h1 className="font-display text-4xl font-black leading-[0.97] tracking-[-0.05em] text-[#102d54] sm:text-6xl">
+        <h1 className="font-display text-4xl font-black leading-[0.98] tracking-[-0.045em] text-[#0B1B3A] dark:text-slate-100 sm:text-6xl">
           Tu futuro en el{" "}
-          <span className="bg-gradient-to-r from-[#155f98] via-[#1976b7] to-[#3185c7] bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-[#0F2B5B] via-[#1D4ED8] to-[#0284c7] bg-clip-text text-transparent dark:from-sky-300 dark:via-blue-400 dark:to-cyan-300">
             IES N.° 11
           </span>{" "}
           empieza hoy.
         </h1>
 
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-[#405f73] sm:text-lg">
-          Respondé <strong>{QUESTIONS.length} situaciones reales</strong> de la práctica profesional y descubrí cuáles de las{" "}
-          <strong>13 Tecnicaturas Superiores</strong> del{" "}
-          <strong>Instituto de Educación Superior N.° 11</strong> (3 años con título oficial · Gestión estatal) conectan mejor con vos.
+        <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+          Respondé <strong className="text-[#0B1B3A] dark:text-slate-100">{QUESTIONS.length} situaciones reales</strong> de la práctica profesional y descubrí cuáles de las{" "}
+          <strong className="text-[#0B1B3A] dark:text-slate-100">13 Tecnicaturas Superiores</strong> del{" "}
+          <strong className="text-[#0B1B3A] dark:text-slate-100">Instituto de Educación Superior N.° 11</strong> (3 años con título oficial · Gestión estatal) conectan mejor con vos.
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-bold text-[#155f98]">
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#bfe8ff] bg-white px-3.5 py-2 shadow-2xs">
-            <GraduationCap size={16} className="text-[#1976b7]" />
+        <div className="mt-6 flex flex-wrap items-center gap-2.5 text-xs font-bold text-[#0F2B5B] dark:text-slate-200">
+          <span className="ies-card inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2">
+            <GraduationCap size={16} className="text-[#1D4ED8] dark:text-sky-400" />
             13 Tecnicaturas Superiores
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#bfe8ff] bg-white px-3.5 py-2 shadow-2xs">
-            <Award size={16} className="text-[#0e8a7d]" />
+          <span className="ies-card inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2">
+            <Award size={16} className="text-[#0e8a7d] dark:text-teal-400" />
             3 años con título oficial · Gestión estatal
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#bfe8ff] bg-white px-3.5 py-2 shadow-2xs">
-            <Clock size={16} className="text-[#1976b7]" />
+          <span className="ies-card inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2">
+            <Clock size={16} className="text-[#1D4ED8] dark:text-sky-400" />
             26 situaciones reales · 3 a 4 minutos
           </span>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-[#405f73]">
-          <span className="rounded-full border border-[#d8ecfb] bg-white/80 px-3 py-1.5 shadow-2xs">
+        <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
+          <span className="rounded-full border border-slate-200/90 bg-white/85 px-3 py-1.5 shadow-2xs dark:border-slate-700/70 dark:bg-[#0D172B]/90">
             Sin respuestas correctas
           </span>
-          <span className="rounded-full border border-[#d8ecfb] bg-white/80 px-3 py-1.5 shadow-2xs">
+          <span className="rounded-full border border-slate-200/90 bg-white/85 px-3 py-1.5 shadow-2xs dark:border-slate-700/70 dark:bg-[#0D172B]/90">
             100% Anónimo y gratuito
           </span>
-          <span className="rounded-full border border-[#d8ecfb] bg-white/80 px-3 py-1.5 shadow-2xs">
+          <span className="rounded-full border border-slate-200/90 bg-white/85 px-3 py-1.5 shadow-2xs dark:border-slate-700/70 dark:bg-[#0D172B]/90">
             Informe PDF + Planes de estudio oficiales
           </span>
         </div>
@@ -612,7 +617,7 @@ function Registration({
           <button
             type="button"
             onClick={onExploreOferta}
-            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl border-2 border-[#1976b7]/30 bg-white px-5 py-3 font-display text-sm font-extrabold text-[#155f98] shadow-xs transition hover:border-[#1976b7] hover:bg-[#f0f8ff]"
+            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#1D4ED8]/30 bg-white px-5 py-3 font-display text-sm font-extrabold text-[#1D4ED8] shadow-xs transition hover:-translate-y-0.5 hover:border-[#1D4ED8] hover:bg-[#F2F7FF] active:scale-[0.985] dark:border-sky-400/35 dark:bg-[#101D36] dark:text-sky-300 dark:hover:border-sky-400/60 dark:hover:bg-[#152544]"
           >
             <BookOpen size={18} />
             Explorar Oferta Educativa 2027 y Planes de Estudio
@@ -620,7 +625,7 @@ function Registration({
           <a
             href={INSTITUTIONAL_BROCHURE.pdfUrl}
             download={INSTITUTIONAL_BROCHURE.pdfFilename}
-            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-[#edf7fd] px-4 py-3 font-display text-xs font-extrabold text-[#102d54] transition hover:bg-[#dff0fc] sm:text-sm"
+            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-slate-200/90 bg-[#EAF2FF] px-4 py-3 font-display text-xs font-extrabold text-[#0F2B5B] transition hover:bg-[#dceaff] active:scale-[0.985] dark:border-slate-700/70 dark:bg-[#152544] dark:text-slate-100 dark:hover:bg-[#1c3259] sm:text-sm"
           >
             <Download size={16} />
             Folleto 2027 (PDF · {INSTITUTIONAL_BROCHURE.pdfSizeLabel})
@@ -632,21 +637,21 @@ function Registration({
 
       <div
         ref={registrationCardRef}
-        className="relative overflow-hidden rounded-[2.2rem] border border-white/80 bg-white/95 p-6 shadow-[0_20px_60px_rgba(21,92,150,0.12)] backdrop-blur-md sm:p-8"
+        className="ies-card relative overflow-hidden rounded-[2rem] p-6 sm:p-8"
       >
-        <div className="absolute right-[-35px] top-[-36px] h-36 w-36 rounded-full bg-gradient-to-br from-[#bfe8ff] to-[#dff3ff] opacity-60" />
+        <div className="pointer-events-none absolute right-[-35px] top-[-36px] h-36 w-36 rounded-full bg-gradient-to-br from-sky-200/60 to-blue-200/40 blur-xl dark:from-blue-500/20 dark:to-sky-400/10" />
         <div className="relative">
           <div className="mb-6 flex items-center gap-3">
             <img
               src="/logo-ies11-jujuy.jpg"
               alt="IES N.° 11"
-              className="h-11 w-11 rounded-xl object-cover shadow-xs"
+              className="h-11 w-11 rounded-xl border border-sky-300/60 object-cover shadow-xs"
             />
             <div>
-              <p className="font-display text-xl font-extrabold text-[#102d54]">
+              <p className="font-display text-xl font-extrabold text-[#0B1B3A] dark:text-slate-100">
                 Ingresantes 2027 · IES N.° 11
               </p>
-              <p className="text-xs font-medium text-[#5d7487]">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Completá tus datos para iniciar el test vocacional
               </p>
             </div>
@@ -655,7 +660,7 @@ function Registration({
           <div className="grid gap-3.5 sm:grid-cols-2">
             <Field label="Nombre" error={errors.firstName}>
               <input
-                className={`${inputClass} ${errors.firstName ? "border-[#e45542]" : "border-[#dbe0df]"}`}
+                className={`${inputClass} ${errors.firstName ? "!border-red-500 dark:!border-red-400" : ""}`}
                 value={profile.firstName}
                 onChange={(e) => setProfile((p) => ({ ...p, firstName: e.target.value }))}
                 placeholder="Tu nombre"
@@ -664,7 +669,7 @@ function Registration({
             </Field>
             <Field label="Apellido" error={errors.lastName}>
               <input
-                className={`${inputClass} ${errors.lastName ? "border-[#e45542]" : "border-[#dbe0df]"}`}
+                className={`${inputClass} ${errors.lastName ? "!border-red-500 dark:!border-red-400" : ""}`}
                 value={profile.lastName}
                 onChange={(e) => setProfile((p) => ({ ...p, lastName: e.target.value }))}
                 placeholder="Tu apellido"
@@ -675,7 +680,7 @@ function Registration({
 
           <Field label="Edad" error={errors.age}>
             <input
-              className={`${inputClass} ${errors.age ? "border-[#e45542]" : "border-[#dbe0df]"}`}
+              className={`${inputClass} ${errors.age ? "!border-red-500 dark:!border-red-400" : ""}`}
               value={profile.age}
               onChange={(e) =>
                 setProfile((p) => ({ ...p, age: e.target.value.replace(/\D/g, "").slice(0, 2) }))
@@ -689,15 +694,15 @@ function Registration({
             <div className="mt-2 flex flex-wrap gap-2">
               {sexOptions.map((option) => (
                 <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  whileHover={prefersReducedMotion ? undefined : { scale: 1.015 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
                   type="button"
                   key={option}
                   onClick={() => setProfile((p) => ({ ...p, sex: option }))}
                   className={`inline-flex min-h-[44px] items-center justify-center rounded-xl border px-3.5 py-2 text-sm font-bold transition-all ${
                     profile.sex === option
-                      ? "border-[#102d54] bg-[#102d54] text-white shadow-xs"
-                      : "border-[#dbe0df] bg-white text-[#526064] hover:border-[#102d54]/40"
+                      ? "border-[#0F2B5B] bg-[#0F2B5B] text-white shadow-xs dark:border-sky-400 dark:bg-[#2563EB]"
+                      : "border-slate-200/90 bg-white text-slate-600 hover:border-[#1D4ED8]/45 hover:text-[#0B1B3A] dark:border-slate-700/70 dark:bg-[#152544] dark:text-slate-200 dark:hover:border-sky-400/50"
                   }`}
                 >
                   {option}
@@ -709,7 +714,7 @@ function Registration({
           <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
             <Field label="Localidad" error={errors.locality}>
               <select
-                className={`${inputClass} ${errors.locality ? "border-[#e45542]" : "border-[#dbe0df]"}`}
+                className={`${inputClass} ${errors.locality ? "!border-red-500 dark:!border-red-400" : ""}`}
                 value={profile.locality}
                 onChange={(e) => setProfile((p) => ({ ...p, locality: e.target.value }))}
               >
@@ -723,7 +728,7 @@ function Registration({
             </Field>
             <Field label="Situación educativa" error={errors.educationStatus}>
               <select
-                className={`${inputClass} ${errors.educationStatus ? "border-[#e45542]" : "border-[#dbe0df]"}`}
+                className={`${inputClass} ${errors.educationStatus ? "!border-red-500 dark:!border-red-400" : ""}`}
                 value={profile.educationStatus}
                 onChange={(e) => setProfile((p) => ({ ...p, educationStatus: e.target.value }))}
               >
@@ -738,8 +743,10 @@ function Registration({
           </div>
 
           <div
-            className={`consent-notice mt-5 rounded-2xl border p-4 ${
-              errors.dataConsent ? "border-[#e45542] bg-[#fff4f1]" : "border-[#bfe8ff] bg-[#f5fbff]"
+            className={`consent-notice mt-5 rounded-2xl border p-4 transition-colors ${
+              errors.dataConsent
+                ? "border-red-400/80 bg-red-50/90 dark:border-red-400/50 dark:bg-red-500/10"
+                : "border-[#1D4ED8]/18 bg-[#F2F7FF] dark:border-sky-400/20 dark:bg-[#152544]"
             }`}
           >
             <label className="flex min-h-[44px] cursor-pointer items-center gap-3">
@@ -747,31 +754,31 @@ function Registration({
                 type="checkbox"
                 checked={profile.dataConsent}
                 onChange={(e) => setProfile((p) => ({ ...p, dataConsent: e.target.checked }))}
-                className="mt-0.5 h-5 w-5 shrink-0 accent-[#1976b7]"
+                className="mt-0.5 h-5 w-5 shrink-0 rounded accent-[#1D4ED8] dark:accent-[#3B82F6]"
               />
-              <span className="text-xs leading-relaxed text-[#405f73] sm:text-sm">
-                <strong className="text-[#102d54]">Consentimiento informado.</strong> Entiendo que mis
+              <span className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+                <strong className="text-[#0B1B3A] dark:text-slate-100">Consentimiento informado.</strong> Entiendo que mis
                 respuestas se usarán exclusivamente para fines estadísticos y de orientación anónima. Mis
                 datos identificatorios NO se almacenan en la base de datos.
               </span>
             </label>
             {errors.dataConsent && (
-              <span className="mt-2 block text-xs font-medium text-[#d84736]">
+              <span className="mt-2 block text-xs font-semibold text-red-600 dark:text-red-400">
                 {errors.dataConsent}
               </span>
             )}
           </div>
 
           <motion.button
-            whileHover={{ scale: 1.015, y: -2 }}
-            whileTap={{ scale: 0.985 }}
-            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             onClick={onStart}
-            className="mt-6 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#155f98] to-[#1976b7] px-5 py-4 font-display text-lg font-black text-white shadow-[0_5px_0_#0f4874] transition"
+            className="ies-btn-primary mt-6 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl px-5 py-4 font-display text-lg font-black"
           >
             Comenzar mi test vocacional <ArrowRight size={20} />
           </motion.button>
-          <p className="mt-3 text-center text-[11px] leading-relaxed text-[#687577]">
+          <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
             Tu nombre se utiliza únicamente en tu navegador para personalizar tu informe PDF y tarjeta compartible.
           </p>
         </div>
@@ -790,10 +797,10 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="mt-3.5 block text-xs font-extrabold uppercase tracking-wide text-[#334043]">
+    <label className="mt-3.5 block text-xs font-extrabold uppercase tracking-wide text-slate-600 dark:text-slate-300">
       {label}
       {children}
-      {error && <span className="mt-1 block text-xs font-medium text-[#d84736]">{error}</span>}
+      {error && <span className="mt-1 block text-xs font-semibold text-red-600 dark:text-red-400">{error}</span>}
     </label>
   );
 }
@@ -815,8 +822,9 @@ function QrAccessCard() {
   }, [publicTestUrl]);
 
   return (
-    <aside className="qr-access-card mt-6 flex max-w-md items-center gap-4 rounded-[1.65rem] border border-[#bfe8ff]/80 bg-white/90 p-4 shadow-sm backdrop-blur-xs">
-      <div className="grid h-[82px] w-[82px] shrink-0 place-items-center overflow-hidden rounded-xl border border-[#d9e6ee] bg-white p-1.5 shadow-2xs">
+    <aside className="qr-access-card ies-card mt-6 flex max-w-md items-center gap-4 rounded-[1.5rem] p-4">
+      {/* Marco blanco garantizado incluso en modo oscuro para escaneo QR sin fallos */}
+      <div className="grid h-[86px] w-[86px] shrink-0 place-items-center overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-xs">
         {qrDataUrl ? (
           <img
             src={qrDataUrl}
@@ -824,14 +832,14 @@ function QrAccessCard() {
             className="h-full w-full object-contain"
           />
         ) : (
-          <QrCode className="text-[#1976b7]" aria-hidden="true" />
+          <QrCode className="text-[#0F2B5B]" aria-hidden="true" />
         )}
       </div>
       <div>
-        <p className="font-display text-base font-extrabold text-[#102d54]">
+        <p className="font-display text-base font-extrabold text-[#0B1B3A] dark:text-slate-100">
           Acceso rápido desde el celular
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-[#526064]">
+        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
           Escaneá este código QR para realizar o compartir el test y consultar los planes 2027 en cualquier teléfono.
         </p>
       </div>
@@ -862,6 +870,7 @@ function QuestionStep({
 }) {
   const pct = ((questionIndex + 1) / QUESTIONS.length) * 100;
   const [sliderValue, setSliderValue] = useState(5);
+  const prefersReducedMotion = useReducedMotion();
   const isLocked = transitionState !== "idle" || isSubmitting;
   const remainingLabel = estimateRemainingLabel(questionIndex, QUESTIONS.length);
 
@@ -905,31 +914,31 @@ function QuestionStep({
       {/* Navegación y progreso */}
       <div className="mb-5 flex items-center justify-between gap-2">
         <motion.button
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
+          whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
           onClick={onBack}
           disabled={isLocked}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#cfe8f8] bg-white px-3.5 py-2 text-sm font-bold text-[#566366] shadow-2xs transition hover:bg-[#f0f8ff] hover:text-[#102d54] disabled:opacity-50"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 text-sm font-bold text-slate-600 shadow-2xs transition hover:border-[#1D4ED8]/40 hover:bg-[#F2F7FF] hover:text-[#0B1B3A] disabled:opacity-50 dark:border-slate-700/70 dark:bg-[#0D172B] dark:text-slate-300 dark:hover:border-sky-400/50 dark:hover:bg-[#152544] dark:hover:text-white"
         >
           <ArrowLeft size={18} /> Atrás
         </motion.button>
         <div className="text-right" aria-live="polite">
-          <p className="font-display text-sm font-extrabold text-[#102d54]">
-            Situación <span className="font-black text-[#1976b7]">{questionIndex + 1}</span> de{" "}
+          <p className="font-display text-sm font-extrabold text-[#0B1B3A] dark:text-slate-100">
+            Situación <span className="font-black text-[#1D4ED8] dark:text-sky-400">{questionIndex + 1}</span> de{" "}
             {QUESTIONS.length}
           </p>
-          <p className="text-[11px] font-semibold text-[#5d7487]">{remainingLabel}</p>
+          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">{remainingLabel}</p>
         </div>
       </div>
 
       {/* Barra de Progreso (26 situaciones en 2 filas simétricas de 13) */}
-      <div className="mb-7 rounded-2xl border border-[#cfe8f8] bg-white/90 p-4 shadow-sm backdrop-blur-xs">
-        <div className="mb-2.5 flex items-center justify-between text-xs font-black uppercase tracking-[0.14em] text-[#526064]">
+      <div className="ies-card mb-7 rounded-2xl p-4">
+        <div className="mb-2.5 flex items-center justify-between text-xs font-black uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
           <span>Tu avance</span>
-          <span className="text-[#1976b7]">{Math.round(pct)}% completado</span>
+          <span className="text-[#1D4ED8] dark:text-sky-400">{Math.round(pct)}% completado</span>
         </div>
         <div
-          className="h-3 overflow-hidden rounded-full bg-[#dcebf6]"
+          className="h-2.5 overflow-hidden rounded-full bg-slate-200/80 dark:bg-[#152544]"
           role="progressbar"
           aria-label="Progreso del test"
           aria-valuemin={0}
@@ -937,10 +946,10 @@ function QuestionStep({
           aria-valuenow={questionIndex + 1}
         >
           <motion.div
-            className="progress-fill h-full rounded-full bg-gradient-to-r from-[#155f98] via-[#1976b7] to-[#4db5ed]"
+            className="progress-fill h-full rounded-full bg-gradient-to-r from-[#0F2B5B] via-[#1D4ED8] to-[#38bdf8] dark:from-[#2563EB] dark:via-[#3B82F6] dark:to-[#38bdf8]"
             initial={false}
             animate={{ width: `${pct}%` }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
           />
         </div>
         <div className="progress-segments-grid mt-3" aria-hidden="true">
@@ -949,10 +958,10 @@ function QuestionStep({
               key={item.id}
               className={`h-1.5 rounded-full transition-colors duration-300 ${
                 index < questionIndex
-                  ? "bg-[#155f98]"
+                  ? "bg-[#1D4ED8] dark:bg-[#3B82F6]"
                   : index === questionIndex
-                  ? "bg-[#4db5ed]"
-                  : "bg-[#dcebf6]"
+                  ? "bg-[#38bdf8] dark:bg-sky-300"
+                  : "bg-slate-200/80 dark:bg-[#1b2f55]"
               }`}
             />
           ))}
@@ -962,46 +971,49 @@ function QuestionStep({
       <AnimatePresence mode="wait">
         <motion.div
           key={question.id}
-          initial={{ opacity: 0, x: 20 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, x: 18 }}
           animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -20 }}
-          transition={{ duration: 0.24, ease: "easeInOut" }}
+          exit={prefersReducedMotion ? undefined : { opacity: 0, x: -18 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.21, ease: [0.22, 1, 0.36, 1] }}
         >
-          <article className="question-card overflow-hidden rounded-[2.2rem] bg-gradient-to-br from-[#102d54] via-[#133766] to-[#0c2444] p-7 text-white shadow-[0_20px_55px_rgba(16,45,84,0.25)] sm:p-10">
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#4db5ed] to-[#75cff7] font-display text-3xl font-black text-[#102d54] shadow-md">
-                {question.icon}
+          <article className="question-card ies-hero-panel relative overflow-hidden rounded-[2rem] p-7 text-white sm:p-10">
+            <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-sky-400/15 blur-2xl" />
+            <div className="relative">
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#38bdf8] to-[#7dd3fc] font-display text-3xl font-black text-[#0B1B3A] shadow-md">
+                  {question.icon}
+                </div>
+                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold text-sky-200">
+                  {question.itemRole === "context" ? "Desafío en contexto real" : "Práctica profesional"}
+                </span>
               </div>
-              <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold text-[#bfe8ff]">
-                {question.itemRole === "context" ? "Desafío en contexto real" : "Práctica profesional"}
-              </span>
+              <p className="mb-2 text-xs font-black uppercase tracking-[0.2em] text-sky-200">
+                Situación {questionIndex + 1} de {QUESTIONS.length}
+              </p>
+              <h1 className="font-display text-2xl font-black leading-snug tracking-[-0.03em] sm:text-3xl">
+                {question.prompt}
+              </h1>
+              <p className="mt-4 text-xs font-semibold leading-relaxed text-sky-100/90 sm:text-sm">
+                ¿Qué tanto te interesaría realizar o participar en esta situación?{" "}
+                <span className="hidden opacity-80 sm:inline">(En PC podés presionar 1, 2, 3 o 4)</span>
+              </p>
             </div>
-            <p className="mb-2 text-xs font-black uppercase tracking-[0.2em] text-[#bfe8ff]">
-              Situación {questionIndex + 1} de {QUESTIONS.length}
-            </p>
-            <h1 className="font-display text-2xl font-black leading-snug tracking-[-0.03em] sm:text-3xl">
-              {question.prompt}
-            </h1>
-            <p className="mt-4 text-xs font-semibold leading-relaxed text-[#d8efff] sm:text-sm">
-              ¿Qué tanto te interesaría realizar o participar en esta situación?{" "}
-              <span className="hidden opacity-80 sm:inline">(En PC podés presionar 1, 2, 3 o 4)</span>
-            </p>
           </article>
 
           {isSubmitting && (
             <div
               role="status"
               aria-live="polite"
-              className="mt-5 flex items-center gap-4 rounded-2xl border border-[#bfe8ff] bg-white p-5 shadow-sm"
+              className="ies-card mt-5 flex items-center gap-4 rounded-2xl p-5"
             >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#edf7fd] text-[#1976b7]">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#EAF2FF] text-[#1D4ED8] dark:bg-sky-500/15 dark:text-sky-300">
                 <Loader2 className="animate-spin" size={22} />
               </span>
               <div>
-                <p className="font-display text-base font-extrabold text-[#102d54]">
+                <p className="font-display text-base font-extrabold text-[#0B1B3A] dark:text-slate-100">
                   Calculando y guardando tu resultado...
                 </p>
-                <p className="mt-0.5 text-xs font-medium text-[#526064]">
+                <p className="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-400">
                   Estamos procesando tu perfil vocacional sobre las 13 Tecnicaturas Superiores 2027.
                 </p>
               </div>
@@ -1011,21 +1023,21 @@ function QuestionStep({
           {noSignalError && !isSubmitting && (
             <div
               role="alert"
-              className="mt-5 rounded-2xl border border-[#f3a737]/60 bg-[#fff9ef] p-5 shadow-sm"
+              className="mt-5 rounded-2xl border border-amber-400/60 bg-amber-50 p-5 shadow-sm dark:border-amber-400/35 dark:bg-amber-500/10"
             >
               <div className="flex items-start gap-3.5">
-                <AlertCircle className="mt-0.5 shrink-0 text-[#c57018]" size={22} />
+                <AlertCircle className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" size={22} />
                 <div className="flex-1">
-                  <p className="font-display text-base font-extrabold text-[#102d54]">
+                  <p className="font-display text-base font-extrabold text-[#0B1B3A] dark:text-slate-100">
                     Necesitamos al menos una situación que despierte tu interés
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#526064] sm:text-sm">
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
                     Elegiste «No es para mí» en las 26 situaciones. Para calcular qué tecnicaturas se ajustan mejor a tu perfil, indicá al menos algún nivel de interés en una o más situaciones.
                   </p>
                   <button
                     type="button"
                     onClick={onResetAnswers}
-                    className="mt-3.5 inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#1976b7] px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#155f98] sm:text-sm"
+                    className="ies-btn-primary mt-3.5 inline-flex min-h-[42px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold sm:text-sm"
                   >
                     <RefreshCw size={15} />
                     Reiniciar solo las respuestas (conservar mis datos)
@@ -1036,7 +1048,7 @@ function QuestionStep({
           )}
 
           {question.mode === "slider" ? (
-            <div className="question-options mt-5 rounded-[1.85rem] border border-[#d9e6ee] bg-white p-6 shadow-sm">
+            <div className="question-options ies-card mt-5 rounded-[1.85rem] p-6">
               <input
                 aria-label="Escala de preferencia"
                 type="range"
@@ -1049,48 +1061,51 @@ function QuestionStep({
             </div>
           ) : (
             <div className="question-options mt-5 grid gap-3 sm:grid-cols-2">
-              {question.options.map((option, index) => (
-                <motion.button
-                  key={option.id}
-                  type="button"
-                  disabled={isLocked}
-                  onClick={() => onChoose(index)}
-                  whileHover={{ scale: 1.012, y: -2 }}
-                  whileTap={{ scale: 0.985 }}
-                  transition={{ type: "spring", stiffness: 450, damping: 25 }}
-                  className={`group flex min-h-[72px] items-center gap-3.5 rounded-2xl border bg-white p-4 text-left shadow-2xs transition-colors duration-150 ${
-                    selectedAnswer === index
-                      ? "border-[#1976b7] bg-[#f0f8ff] ring-2 ring-[#1976b7]/30"
-                      : "border-[#d9e6ee] hover:border-[#1976b7] hover:bg-[#fcfdfe]"
-                  } disabled:opacity-75`}
-                >
-                  <span
-                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl font-display text-sm font-black transition-colors ${
-                      selectedAnswer === index
-                        ? "bg-[#1976b7] text-white"
-                        : "bg-[#edf7fd] text-[#1976b7] group-hover:bg-[#1976b7] group-hover:text-white"
+              {question.options.map((option, index) => {
+                const isSelected = selectedAnswer === index;
+                return (
+                  <motion.button
+                    key={option.id}
+                    type="button"
+                    disabled={isLocked}
+                    onClick={() => onChoose(index)}
+                    whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className={`group flex min-h-[76px] items-center gap-3.5 rounded-2xl border p-4 text-left transition-all duration-150 disabled:opacity-75 ${
+                      isSelected
+                        ? "border-[#1D4ED8] bg-[#EAF2FF] ring-2 ring-[#1D4ED8]/25 shadow-[0_8px_22px_-8px_rgba(29,78,216,0.28)] dark:border-sky-400 dark:bg-[#172d54] dark:ring-sky-400/25"
+                        : "ies-card hover:border-[#1D4ED8]/50 hover:bg-[#F8FBFF] dark:hover:border-sky-400/50 dark:hover:bg-[#152544]"
                     }`}
                   >
-                    {selectedAnswer === index ? (
-                      <Check size={18} strokeWidth={3} />
-                    ) : (
-                      index + 1
-                    )}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-extrabold leading-snug text-[#102d54]">
-                      {option.label}
+                    <kbd
+                      className={`h-10 w-10 shrink-0 font-display text-sm font-black transition-all ${
+                        isSelected
+                          ? "inline-grid place-items-center rounded-xl bg-[#1D4ED8] text-white shadow-xs dark:bg-[#3B82F6]"
+                          : "ies-kbd group-hover:border-[#1D4ED8]/40 group-hover:text-[#0F2B5B] dark:group-hover:border-sky-400/60 dark:group-hover:text-white"
+                      }`}
+                    >
+                      {isSelected ? <Check size={18} strokeWidth={3} /> : index + 1}
+                    </kbd>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-extrabold leading-snug text-[#0B1B3A] dark:text-slate-100">
+                        {option.label}
+                      </span>
+                      <span className="mt-0.5 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        {optionHints[index] ?? ""}
+                      </span>
                     </span>
-                    <span className="mt-0.5 block text-[11px] font-medium text-[#637684]">
-                      {optionHints[index] ?? ""}
-                    </span>
-                  </span>
-                  <ChevronRight
-                    className="shrink-0 text-[#8da6b7] transition-transform group-hover:translate-x-1 group-hover:text-[#1976b7]"
-                    size={19}
-                  />
-                </motion.button>
-              ))}
+                    <ChevronRight
+                      className={`shrink-0 transition-transform duration-150 ${
+                        isSelected
+                          ? "translate-x-0.5 text-[#1D4ED8] dark:text-sky-300"
+                          : "text-slate-400 group-hover:translate-x-1 group-hover:text-[#1D4ED8] dark:text-slate-500 dark:group-hover:text-sky-300"
+                      }`}
+                      size={19}
+                    />
+                  </motion.button>
+                );
+              })}
             </div>
           )}
         </motion.div>
@@ -1175,22 +1190,24 @@ function ResultStep({
     }
   };
 
+  const prefersReducedMotion = useReducedMotion();
+
   const containerVariants: Variants = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: prefersReducedMotion ? 1 : 0 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.1,
+        staggerChildren: prefersReducedMotion ? 0 : 0.08,
       },
     },
   };
 
   const itemVariants: Variants = {
-    hidden: { opacity: 0, y: 16 },
+    hidden: { opacity: prefersReducedMotion ? 1 : 0, y: prefersReducedMotion ? 0 : 14 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.42, ease: "easeOut" as const },
+      transition: { duration: prefersReducedMotion ? 0 : 0.36, ease: [0.22, 1, 0.36, 1] as const },
     },
   };
 
@@ -1202,13 +1219,13 @@ function ResultStep({
       className="space-y-6"
     >
       <motion.div variants={itemVariants} className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-2 rounded-full bg-[#dff7ef] px-3.5 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-[#08714d] shadow-2xs">
+        <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3.5 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-emerald-800 shadow-2xs dark:border-emerald-400/25 dark:bg-emerald-500/15 dark:text-emerald-300">
           <Check size={14} strokeWidth={3} /> Orientación completada · Oferta 2027
         </span>
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 text-xs font-extrabold text-[#155f98] shadow-2xs hover:bg-[#edf7fd]"
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3.5 py-1.5 text-xs font-extrabold text-[#1D4ED8] shadow-2xs transition hover:border-[#1D4ED8]/40 hover:bg-[#F2F7FF] dark:border-slate-700/70 dark:bg-[#0D172B] dark:text-sky-300 dark:hover:border-sky-400/50 dark:hover:bg-[#152544]"
         >
           <RefreshCw size={14} /> Nueva consulta
         </button>
@@ -1217,8 +1234,13 @@ function ResultStep({
       {/* Tarjeta de Afinidad Principal */}
       <motion.section
         variants={itemVariants}
-        className="result-reveal result-reveal-premium relative overflow-hidden rounded-[2.2rem] bg-gradient-to-br from-[#102d54] via-[#143b6c] to-[#0c2342] px-6 py-9 text-white shadow-[0_24px_65px_rgba(16,45,84,0.3)] sm:px-10"
+        className="result-reveal result-reveal-premium ies-hero-panel relative overflow-hidden rounded-[2rem] px-6 py-9 text-white sm:px-10"
+        style={{ boxShadow: `0 24px 60px -16px rgba(11, 27, 58, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14)` }}
       >
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-1.5"
+          style={{ background: `linear-gradient(90deg, ${meta.color}, #38bdf8)` }}
+        />
         <div className="result-rays" />
         <div className="result-orbit result-orbit-one" />
         <div className="result-orbit result-orbit-two" />
@@ -1247,7 +1269,7 @@ function ResultStep({
               <Sparkles size={15} aria-hidden="true" />
               Tu afinidad vocacional principal · Oferta 2027
             </p>
-            <p className="result-layer result-layer-one mt-2.5 text-base text-[#d8efff]">
+            <p className="result-layer result-layer-one mt-2.5 text-base text-sky-100/90">
               {name}, tu mayor correspondencia vocacional es:
             </p>
             <h1 className="result-title result-layer result-layer-two mt-2 max-w-2xl font-display text-3xl font-black leading-[0.98] tracking-[-0.045em] sm:text-5xl">
@@ -1258,24 +1280,24 @@ function ResultStep({
                 <span>{meta.icon}</span>
                 {result.winner.area}
               </div>
-              <span className="inline-flex items-center rounded-xl bg-white/20 px-3 py-2 text-xs font-extrabold text-[#d8efff] sm:text-sm">
+              <span className="inline-flex items-center rounded-xl bg-white/20 px-3 py-2 text-xs font-extrabold text-sky-100 sm:text-sm">
                 {getAffinityBand(result.winner.score)}
               </span>
-              <span className="inline-flex items-center rounded-xl bg-white/15 px-3 py-2 text-xs font-bold text-[#bfe8ff]">
+              <span className="inline-flex items-center rounded-xl bg-white/12 px-3 py-2 text-xs font-bold text-sky-200">
                 {profile.duration}
               </span>
               {profile.curriculum.totalHoursLabel && (
-                <span className="inline-flex items-center rounded-xl bg-white/15 px-3 py-2 text-xs font-bold text-[#dff3ff]">
+                <span className="inline-flex items-center rounded-xl bg-white/12 px-3 py-2 text-xs font-bold text-sky-100">
                   {profile.curriculum.totalHoursLabel}
                 </span>
               )}
               {profile.resolution && (
-                <span className="inline-flex items-center rounded-xl bg-white/15 px-3 py-2 text-xs font-bold text-[#dff3ff]">
+                <span className="inline-flex items-center rounded-xl bg-white/12 px-3 py-2 text-xs font-bold text-sky-100">
                   {profile.resolution}
                 </span>
               )}
               {isWinnerTie && (
-                <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#ffe082] px-3 py-2 text-xs font-black text-[#5c3e00] shadow-2xs sm:text-sm">
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#fde68a] px-3 py-2 text-xs font-black text-[#713f12] shadow-2xs sm:text-sm">
                   Empate en 1.er lugar
                 </span>
               )}
@@ -1286,7 +1308,7 @@ function ResultStep({
               <a
                 href={profile.pdfUrl}
                 download={profile.pdfFilename}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3 font-display text-xs font-black text-[#102d54] shadow-[0_4px_0_#9ec8e8] transition hover:-translate-y-0.5 sm:text-sm"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-display text-xs font-black text-[#0F2B5B] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.35)] transition hover:-translate-y-0.5 hover:bg-sky-50 active:scale-[0.985] sm:text-sm"
               >
                 <Download size={17} />
                 Descargar folleto y plan de estudios oficial (PDF · {profile.pdfSizeLabel})
@@ -1295,7 +1317,7 @@ function ResultStep({
                 href={profile.pdfUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-2xl border border-white/35 bg-white/10 px-4 py-3 font-display text-xs font-bold text-white transition hover:bg-white/20 sm:text-sm"
+                className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-4 py-3 font-display text-xs font-bold text-white transition hover:bg-white/20 active:scale-[0.985] sm:text-sm"
               >
                 <ExternalLink size={15} />
                 Abrir PDF en pestaña nueva
@@ -1303,7 +1325,7 @@ function ResultStep({
               <a
                 href={INSTITUTIONAL_BROCHURE.pdfUrl}
                 download={INSTITUTIONAL_BROCHURE.pdfFilename}
-                className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-2xl border border-white/30 bg-white/10 px-4 py-3 font-display text-xs font-bold text-[#d8efff] transition hover:bg-white/20 sm:text-sm"
+                className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-3 font-display text-xs font-bold text-sky-100 transition hover:bg-white/20 active:scale-[0.985] sm:text-sm"
               >
                 <FileText size={15} />
                 Folleto general 2027 ({INSTITUTIONAL_BROCHURE.pdfSizeLabel})
@@ -1317,42 +1339,42 @@ function ResultStep({
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <motion.div
           variants={itemVariants}
-          className="space-y-5 rounded-[2rem] border border-white/80 bg-white p-6 shadow-sm sm:p-8"
+          className="ies-card space-y-5 rounded-[2rem] p-6 sm:p-8"
         >
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#dff3ff] text-[#1976b7]">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#EAF2FF] text-[#1D4ED8] dark:bg-sky-500/15 dark:text-sky-300">
               <Lightbulb size={20} />
             </span>
             <div>
-              <h2 className="font-display text-xl font-extrabold text-[#102d54]">
+              <h2 className="font-display text-xl font-extrabold text-[#0B1B3A] dark:text-slate-100">
                 Perfil profesional y plan de estudios oficial
               </h2>
-              <p className="text-xs font-semibold text-[#5d7487]">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Información extraída del diseño curricular vigente del IES N.° 11
               </p>
             </div>
           </div>
 
           {profile.motto && (
-            <p className="inline-flex items-center rounded-full bg-[#edf7fd] px-3 py-1 text-xs font-extrabold italic text-[#155f98]">
+            <p className="inline-flex items-center rounded-full bg-[#EAF2FF] px-3 py-1 text-xs font-extrabold italic text-[#1D4ED8] dark:bg-sky-500/15 dark:text-sky-300">
               «{profile.motto}»
             </p>
           )}
-          <p className="text-sm leading-relaxed text-[#405f73] sm:text-base">
+          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
             {profile.professionalProfile}
           </p>
 
-          <div className="rounded-2xl border border-[#bfe8ff] bg-[#f5fbff] p-4">
-            <p className="mb-2 text-sm font-extrabold text-[#102d54]">
+          <div className="ies-surface-subtle rounded-2xl p-4">
+            <p className="mb-2 text-sm font-extrabold text-[#0B1B3A] dark:text-slate-100">
               ¿Qué harás como Técnico/a Superior?
             </p>
-            <p className="text-xs leading-relaxed text-[#405f73] sm:text-sm">
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
               {profile.graduateRole}
             </p>
             <ul className="mt-3 space-y-2">
               {profile.tasks.map((task) => (
-                <li key={task} className="flex gap-2 text-xs leading-relaxed text-[#526064] sm:text-sm">
-                  <Check size={16} className="mt-0.5 shrink-0 text-[#0e8a7d]" strokeWidth={3} />
+                <li key={task} className="flex gap-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+                  <Check size={16} className="mt-0.5 shrink-0 text-[#0e8a7d] dark:text-teal-400" strokeWidth={3} />
                   <span>{task}</span>
                 </li>
               ))}
@@ -1362,71 +1384,93 @@ function ResultStep({
           {/* Acordeón / Tabs interactivos con las materias oficiales de 1.º, 2.º y 3.º Año */}
           <CurriculumTabs curriculum={profile.curriculum} accentColor={meta.color} />
 
-          <div className="rounded-2xl bg-[#edf6fc] p-4">
-            <div className="mb-1.5 flex items-center gap-2 text-sm font-extrabold text-[#102d54]">
-              <MapPin size={17} className="text-[#1976b7]" /> Campo ocupacional en Jujuy y la región
+          <div className="ies-surface-subtle rounded-2xl p-4">
+            <div className="mb-1.5 flex items-center gap-2 text-sm font-extrabold text-[#0B1B3A] dark:text-slate-100">
+              <MapPin size={17} className="text-[#1D4ED8] dark:text-sky-400" /> Campo ocupacional en Jujuy y la región
             </div>
-            <p className="text-xs leading-relaxed text-[#526064] sm:text-sm">{profile.field}</p>
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">{profile.field}</p>
           </div>
         </motion.div>
 
         {/* Podio Top 3 con acceso rápido al PDF y materias de cada carrera */}
         <motion.div
           variants={itemVariants}
-          className="flex flex-col justify-between rounded-[2rem] border border-white/80 bg-white p-6 shadow-sm sm:p-8"
+          className="ies-card flex flex-col justify-between rounded-[2rem] p-6 sm:p-8"
         >
           <div>
             <div className="mb-6 flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#e7ecff] text-[#2563eb]">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#EAF2FF] text-[#1D4ED8] dark:bg-sky-500/15 dark:text-sky-300">
                 <BarChart3 size={20} />
               </span>
               <div>
-                <h2 className="font-display text-xl font-extrabold text-[#102d54]">
+                <h2 className="font-display text-xl font-extrabold text-[#0B1B3A] dark:text-slate-100">
                   Tus 3 afinidades destacadas
                 </h2>
-                <p className="text-xs font-semibold text-[#5d7487]">
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                   Explorá y descargá el folleto de cada alternativa
                 </p>
               </div>
             </div>
 
-            <div className="space-y-5">
+            <div className="space-y-4">
               {result.topThree.map((item, index) => {
                 const isTie = ties[index];
+                const isFirst = index === 0;
                 const band = getAffinityBand(item.score);
                 const barWidth = `${Math.min(100, Math.max(0, item.score))}%`;
-                const itemMeta = getAreaMeta(item.area);
+                const itemVisuals = getAreaVisuals(item.area);
                 const itemProfile = PROGRAMS[item.program];
 
                 return (
                   <div
                     key={item.program}
-                    className="result-affinity-row rounded-2xl border border-[#e6f1f9] bg-[#fafdff] p-4"
+                    className={`result-affinity-row relative overflow-hidden rounded-2xl border p-4 transition-all ${
+                      isFirst
+                        ? "border-[#1D4ED8]/35 bg-[#F4F8FF] shadow-[0_8px_24px_-10px_rgba(29,78,216,0.2)] dark:border-sky-400/40 dark:bg-[#152544]"
+                        : "ies-surface-subtle"
+                    }`}
                   >
+                    {isFirst && (
+                      <div
+                        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${itemVisuals.barGradient}`}
+                      />
+                    )}
                     <div className="mb-2 flex items-start justify-between gap-2 text-sm font-bold">
-                      <span className="text-[#102d54]">
-                        <span className="mr-1.5 font-black text-[#c2410c]">0{index + 1}</span>
+                      <span className="text-[#0B1B3A] dark:text-slate-100">
+                        <span
+                          className={`mr-1.5 font-black ${
+                            isFirst
+                              ? "text-[#1D4ED8] dark:text-sky-300"
+                              : "text-amber-700 dark:text-amber-400"
+                          }`}
+                        >
+                          0{index + 1}
+                        </span>
                         {splitName(item.program)}
                       </span>
                       <span className="flex shrink-0 items-center gap-1.5">
-                        <span className="rounded-lg bg-[#edf7fd] px-2 py-0.5 text-xs font-extrabold text-[#155f98]">
+                        <span className="rounded-lg bg-[#EAF2FF] px-2 py-0.5 text-xs font-extrabold text-[#1D4ED8] dark:bg-sky-500/20 dark:text-sky-300">
                           {band}
                         </span>
                         {isTie && (
-                          <span className="rounded-md border border-[#ffeeba] bg-[#fff3cd] px-1.5 py-0.5 text-[11px] font-extrabold text-[#856404]">
+                          <span className="rounded-md border border-amber-300/70 bg-amber-50 px-1.5 py-0.5 text-[11px] font-extrabold text-amber-800 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-300">
                             Empate
                           </span>
                         )}
                       </span>
                     </div>
 
-                    <div className="h-2.5 overflow-hidden rounded-full bg-[#e6eef5]">
+                    <div className="h-2.5 overflow-hidden rounded-full bg-slate-200/80 dark:bg-[#0D172B]">
                       <motion.div
-                        initial={{ width: 0 }}
+                        initial={prefersReducedMotion ? false : { width: 0 }}
                         animate={{ width: barWidth }}
-                        transition={{ duration: 0.75, delay: 0.12 + index * 0.1, ease: "easeOut" }}
+                        transition={{
+                          duration: prefersReducedMotion ? 0 : 0.68,
+                          delay: prefersReducedMotion ? 0 : 0.1 + index * 0.08,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
                         className="result-affinity-fill h-full rounded-full"
-                        style={{ backgroundColor: itemMeta.color }}
+                        style={{ backgroundColor: itemVisuals.color }}
                       />
                     </div>
 
@@ -1435,7 +1479,7 @@ function ResultStep({
                         <button
                           type="button"
                           onClick={() => setModalProgram(itemProfile)}
-                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#edf7fd] px-2.5 py-1 text-[11px] font-extrabold text-[#155f98] transition hover:bg-[#1976b7] hover:text-white"
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#EAF2FF] px-2.5 py-1 text-[11px] font-extrabold text-[#1D4ED8] transition hover:bg-[#1D4ED8] hover:text-white dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-[#2563EB] dark:hover:text-white"
                         >
                           <BookOpen size={13} />
                           Ver materias por año
@@ -1443,7 +1487,7 @@ function ResultStep({
                         <a
                           href={itemProfile.pdfUrl}
                           download={itemProfile.pdfFilename}
-                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#cfe5f6] bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#102d54] transition hover:border-[#1976b7]"
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#0B1B3A] transition hover:border-[#1D4ED8]/50 hover:bg-[#F2F7FF] dark:border-slate-700/70 dark:bg-[#0D172B] dark:text-slate-100 dark:hover:border-sky-400/50 dark:hover:bg-[#1c3259]"
                         >
                           <Download size={12} />
                           Descargar PDF de esta carrera
@@ -1456,7 +1500,7 @@ function ResultStep({
             </div>
           </div>
 
-          <p className="result-guidance mt-6 rounded-2xl bg-[#dff3ff] px-4 py-3 text-xs leading-relaxed text-[#155f98] sm:text-sm">
+          <p className="result-guidance mt-6 rounded-2xl border border-[#1D4ED8]/15 bg-[#EAF2FF] px-4 py-3 text-xs leading-relaxed text-[#0F2B5B] dark:border-sky-400/20 dark:bg-sky-500/12 dark:text-sky-200 sm:text-sm">
             {ties.some(Boolean)
               ? "Detectamos un nivel de afinidad compartido: descargá y compará los planes de estudio de ambas tecnicaturas para elegir con mayor certeza."
               : "Te recomendamos revisar las materias de 1.º, 2.º y 3.º año de tus tres primeras opciones antes de definir tu inscripción."}
@@ -1468,18 +1512,18 @@ function ResultStep({
       {comparisonRows.length === 3 && (
         <motion.section
           variants={itemVariants}
-          className="result-comparison overflow-hidden rounded-[1.85rem] border border-[#cfeafb] bg-white shadow-sm"
+          className="result-comparison ies-card overflow-hidden rounded-[1.85rem]"
         >
-          <div className="border-b border-[#dceef9] bg-[#f8fcff] px-6 py-5 sm:px-8">
+          <div className="border-b border-slate-200/80 bg-[#F4F8FF] px-6 py-5 dark:border-slate-700/60 dark:bg-[#101D36] sm:px-8">
             <div className="flex items-start gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e7ecff] text-[#2563eb]">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EAF2FF] text-[#1D4ED8] dark:bg-sky-500/15 dark:text-sky-300">
                 <BarChart3 size={20} />
               </span>
               <div>
-                <h2 className="font-display text-xl font-extrabold text-[#102d54]">
+                <h2 className="font-display text-xl font-extrabold text-[#0B1B3A] dark:text-slate-100">
                   Compará tus 3 opciones con mayor afinidad
                 </h2>
-                <p className="mt-1 text-sm leading-relaxed text-[#526064]">
+                <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                   Síntesis lado a lado de enfoque formativo, espacios troncales, salida laboral y descarga directa de cada plan oficial.
                 </p>
               </div>
@@ -1494,26 +1538,26 @@ function ResultStep({
               return (
                 <article
                   key={row.program}
-                  className="comparison-card rounded-2xl border border-[#dceef9] bg-[#fbfdff] p-4"
+                  className="comparison-card ies-surface-subtle rounded-2xl p-4"
                 >
                   <div className="flex items-start gap-3">
-                    <span className="inline-grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#102d54] text-xs font-black text-white">
+                    <span className="inline-grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#0F2B5B] text-xs font-black text-white dark:bg-[#2563EB]">
                       0{row.position}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-display text-base font-extrabold leading-tight text-[#102d54]">
+                      <h3 className="font-display text-base font-extrabold leading-tight text-[#0B1B3A] dark:text-slate-100">
                         {row.program.replace(/^TS en /, "")}
                       </h3>
                       <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-[#e7f5ff] px-2.5 py-1 text-xs font-extrabold text-[#155f98]">
+                        <span className="rounded-full bg-[#EAF2FF] px-2.5 py-1 text-xs font-extrabold text-[#1D4ED8] dark:bg-sky-500/20 dark:text-sky-300">
                           {row.band}
                         </span>
                         {row.isTie && (
-                          <span className="rounded-full border border-[#ffeeba] bg-[#fff3cd] px-2 py-0.5 text-xs font-extrabold text-[#856404]">
+                          <span className="rounded-full border border-amber-300/70 bg-amber-50 px-2 py-0.5 text-xs font-extrabold text-amber-800 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-300">
                             Empate
                           </span>
                         )}
-                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#526064]">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">
                           <span
                             className="h-2 w-2 rounded-full"
                             style={{ backgroundColor: rowMeta.color }}
@@ -1525,20 +1569,20 @@ function ResultStep({
                   </div>
                   <dl className="mt-4 space-y-3 text-sm">
                     <div>
-                      <dt className="text-xs font-extrabold uppercase tracking-[0.08em] text-[#526064]">
+                      <dt className="text-xs font-extrabold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
                         Enfoque formativo
                       </dt>
-                      <dd className="mt-1 text-xs leading-relaxed text-[#405f73]">{row.focus}</dd>
+                      <dd className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{row.focus}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-extrabold uppercase tracking-[0.08em] text-[#526064]">
+                      <dt className="text-xs font-extrabold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
                         Materias clave
                       </dt>
                       <dd className="mt-1 flex flex-wrap gap-1.5">
                         {row.subjects.map((subject) => (
                           <span
                             key={subject}
-                            className="rounded-full bg-[#edf7fd] px-2 py-1 text-xs font-bold text-[#155f98]"
+                            className="rounded-full bg-[#EAF2FF] px-2 py-1 text-xs font-bold text-[#1D4ED8] dark:bg-sky-500/15 dark:text-sky-300"
                           >
                             {subject}
                           </span>
@@ -1546,18 +1590,18 @@ function ResultStep({
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs font-extrabold uppercase tracking-[0.08em] text-[#526064]">
+                      <dt className="text-xs font-extrabold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
                         Campo laboral
                       </dt>
-                      <dd className="mt-1 text-xs leading-relaxed text-[#405f73]">{row.field}</dd>
+                      <dd className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{row.field}</dd>
                     </div>
                   </dl>
-                  <div className="mt-4 flex flex-wrap gap-2 border-t border-[#e3f0f8] pt-3">
+                  <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200/75 pt-3 dark:border-slate-700/60">
                     {fullProg && (
                       <button
                         type="button"
                         onClick={() => setModalProgram(fullProg)}
-                        className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#edf7fd] px-3 py-1.5 text-xs font-extrabold text-[#155f98]"
+                        className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#EAF2FF] px-3 py-1.5 text-xs font-extrabold text-[#1D4ED8] dark:bg-sky-500/15 dark:text-sky-300"
                       >
                         <BookOpen size={14} /> Plan 1.º a 3.º año
                       </button>
@@ -1565,7 +1609,7 @@ function ResultStep({
                     <a
                       href={row.pdfUrl}
                       download={row.pdfFilename}
-                      className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#102d54] px-3 py-1.5 text-xs font-extrabold text-white"
+                      className="ies-btn-primary inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold"
                     >
                       <Download size={14} /> Descargar PDF
                     </a>
@@ -1589,20 +1633,20 @@ function ResultStep({
                 <col className="w-[20%]" />
               </colgroup>
               <thead>
-                <tr className="text-xs font-extrabold uppercase tracking-[0.08em] text-[#526064]">
-                  <th scope="col" className="border-b border-[#dceef9] px-2.5 py-3">
+                <tr className="text-xs font-extrabold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
+                  <th scope="col" className="border-b border-slate-200/80 px-2.5 py-3 dark:border-slate-700/60">
                     #
                   </th>
-                  <th scope="col" className="border-b border-[#dceef9] px-2.5 py-3">
+                  <th scope="col" className="border-b border-slate-200/80 px-2.5 py-3 dark:border-slate-700/60">
                     Tecnicatura y área
                   </th>
-                  <th scope="col" className="border-b border-[#dceef9] px-2.5 py-3">
+                  <th scope="col" className="border-b border-slate-200/80 px-2.5 py-3 dark:border-slate-700/60">
                     Enfoque y materias clave
                   </th>
-                  <th scope="col" className="border-b border-[#dceef9] px-2.5 py-3">
+                  <th scope="col" className="border-b border-slate-200/80 px-2.5 py-3 dark:border-slate-700/60">
                     Salida laboral
                   </th>
-                  <th scope="col" className="border-b border-[#dceef9] px-2.5 py-3">
+                  <th scope="col" className="border-b border-slate-200/80 px-2.5 py-3 dark:border-slate-700/60">
                     Plan de estudios
                   </th>
                 </tr>
@@ -1614,21 +1658,21 @@ function ResultStep({
                   return (
                     <tr
                       key={row.program}
-                      className="comparison-row align-top text-xs text-[#405f73] even:bg-[#f9fcfe]"
+                      className="comparison-row align-top text-xs text-slate-600 even:bg-slate-50/70 dark:text-slate-300 dark:even:bg-[#101D36]/65"
                     >
-                      <td className="border-b border-[#e3f0f8] px-2.5 py-4">
-                        <span className="inline-grid h-8 w-8 place-items-center rounded-full bg-[#102d54] text-xs font-black text-white">
+                      <td className="border-b border-slate-200/70 px-2.5 py-4 dark:border-slate-700/50">
+                        <span className="inline-grid h-8 w-8 place-items-center rounded-full bg-[#0F2B5B] text-xs font-black text-white dark:bg-[#2563EB]">
                           0{row.position}
                         </span>
                       </td>
                       <th
                         scope="row"
-                        className="border-b border-[#e3f0f8] px-2.5 py-4 font-bold text-[#102d54]"
+                        className="border-b border-slate-200/70 px-2.5 py-4 font-bold text-[#0B1B3A] dark:border-slate-700/50 dark:text-slate-100"
                       >
                         <span className="block text-sm leading-snug">
                           {row.program.replace(/^TS en /, "")}
                         </span>
-                        <span className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#526064]">
+                        <span className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                           <span
                             className="h-2 w-2 shrink-0 rounded-full"
                             style={{ backgroundColor: rowMeta.color }}
@@ -1636,39 +1680,39 @@ function ResultStep({
                           {row.area}
                         </span>
                         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                          <span className="inline-flex rounded-full bg-[#e7f5ff] px-2.5 py-0.5 text-[11px] font-extrabold text-[#155f98]">
+                          <span className="inline-flex rounded-full bg-[#EAF2FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1D4ED8] dark:bg-sky-500/20 dark:text-sky-300">
                             {row.band}
                           </span>
                           {row.isTie && (
-                            <span className="inline-flex rounded-full border border-[#ffeeba] bg-[#fff3cd] px-2 py-0.5 text-[11px] font-extrabold text-[#856404]">
+                            <span className="inline-flex rounded-full border border-amber-300/70 bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-800 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-300">
                               Empate
                             </span>
                           )}
                         </div>
                       </th>
-                      <td className="border-b border-[#e3f0f8] px-2.5 py-4 leading-relaxed">
+                      <td className="border-b border-slate-200/70 px-2.5 py-4 leading-relaxed dark:border-slate-700/50">
                         <p className="break-words">{row.focus}</p>
                         <div className="mt-2 flex flex-wrap gap-1">
                           {row.subjects.map((subject) => (
                             <span
                               key={subject}
-                              className="rounded-lg bg-[#edf7fd] px-2 py-0.5 text-[11px] font-bold text-[#155f98]"
+                              className="rounded-lg bg-[#EAF2FF] px-2 py-0.5 text-[11px] font-bold text-[#1D4ED8] dark:bg-sky-500/15 dark:text-sky-300"
                             >
                               {subject}
                             </span>
                           ))}
                         </div>
                       </td>
-                      <td className="border-b border-[#e3f0f8] px-2.5 py-4 leading-relaxed">
+                      <td className="border-b border-slate-200/70 px-2.5 py-4 leading-relaxed dark:border-slate-700/50">
                         <p className="break-words">{row.field}</p>
                       </td>
-                      <td className="border-b border-[#e3f0f8] px-2.5 py-4">
+                      <td className="border-b border-slate-200/70 px-2.5 py-4 dark:border-slate-700/50">
                         <div className="flex flex-col gap-2">
                           {fullProg && (
                             <button
                               type="button"
                               onClick={() => setModalProgram(fullProg)}
-                              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-[#edf7fd] px-3 py-1.5 text-[11px] font-extrabold text-[#155f98] transition hover:bg-[#1976b7] hover:text-white"
+                              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-[#EAF2FF] px-3 py-1.5 text-[11px] font-extrabold text-[#1D4ED8] transition hover:bg-[#1D4ED8] hover:text-white dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-[#2563EB] dark:hover:text-white"
                             >
                               <BookOpen size={13} />
                               Ver 1.º a 3.º año
@@ -1677,7 +1721,7 @@ function ResultStep({
                           <a
                             href={row.pdfUrl}
                             download={row.pdfFilename}
-                            className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-[#1976b7]/30 bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#102d54] transition hover:border-[#1976b7] hover:bg-[#f0f8ff]"
+                            className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#0B1B3A] transition hover:border-[#1D4ED8]/50 hover:bg-[#F2F7FF] dark:border-slate-700/70 dark:bg-[#152544] dark:text-slate-100 dark:hover:border-sky-400/50 dark:hover:bg-[#1c3259]"
                           >
                             <Download size={13} />
                             Descargar PDF de esta carrera
@@ -1696,23 +1740,23 @@ function ResultStep({
       {/* Acciones Finales Claramente Diferenciadas (4 descargas distintas sin confusión) */}
       <motion.section
         variants={itemVariants}
-        className="rounded-[1.85rem] border border-[#bfe8ff] bg-white p-6 shadow-sm sm:p-8"
+        className="ies-card rounded-[1.85rem] p-6 sm:p-8"
       >
-        <h2 className="font-display text-lg font-black text-[#102d54] sm:text-xl">
+        <h2 className="font-display text-lg font-black text-[#0B1B3A] dark:text-slate-100 sm:text-xl">
           Descargá tus documentos y material oficial 2027
         </h2>
-        <p className="mt-1 text-xs text-[#526064] sm:text-sm">
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
           Llevate tu informe personalizado, el plan de estudios oficial de tu carrera principal o el cuadernillo completo del IES N.° 11.
         </p>
 
         <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
           <motion.button
             type="button"
-            whileHover={{ scale: 1.01, y: -1 }}
-            whileTap={{ scale: 0.99 }}
+            whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
             onClick={handlePdf}
             disabled={isGeneratingPdf}
-            className="flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-[#102d54] px-5 py-3.5 font-display text-xs font-extrabold text-white shadow-[0_4px_0_#071a33] transition disabled:opacity-60 sm:text-sm"
+            className="ies-btn-primary flex min-h-[52px] items-center justify-center gap-2.5 rounded-xl px-5 py-3.5 font-display text-xs font-extrabold disabled:opacity-60 sm:text-sm"
           >
             <FileText size={18} />
             {isGeneratingPdf
@@ -1723,7 +1767,7 @@ function ResultStep({
           <a
             href={profile.pdfUrl}
             download={profile.pdfFilename}
-            className="flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-[#0e8a7d] px-5 py-3.5 text-center font-display text-xs font-extrabold text-white shadow-[0_4px_0_#095e55] transition hover:-translate-y-0.5 sm:text-sm"
+            className="flex min-h-[52px] items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#0b7a6f] to-[#0e8a7d] px-5 py-3.5 text-center font-display text-xs font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_8px_20px_-6px_rgba(14,138,125,0.45)] transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.985] sm:text-sm"
           >
             <Download size={18} className="shrink-0" />
             <span>
@@ -1734,9 +1778,9 @@ function ResultStep({
           <a
             href={INSTITUTIONAL_BROCHURE.pdfUrl}
             download={INSTITUTIONAL_BROCHURE.pdfFilename}
-            className="flex min-h-[50px] items-center justify-center gap-2 rounded-2xl border-2 border-[#1976b7]/30 bg-[#f5fbff] px-5 py-3 text-center font-display text-xs font-extrabold text-[#102d54] transition hover:border-[#1976b7] hover:bg-[#eaf6ff] sm:text-sm"
+            className="flex min-h-[50px] items-center justify-center gap-2 rounded-xl border border-[#1D4ED8]/25 bg-[#F2F7FF] px-5 py-3 text-center font-display text-xs font-extrabold text-[#0B1B3A] transition hover:border-[#1D4ED8]/50 hover:bg-[#EAF2FF] active:scale-[0.985] dark:border-sky-400/25 dark:bg-[#152544] dark:text-slate-100 dark:hover:border-sky-400/50 dark:hover:bg-[#1c3259] sm:text-sm"
           >
-            <GraduationCap size={18} className="shrink-0 text-[#1976b7]" />
+            <GraduationCap size={18} className="shrink-0 text-[#1D4ED8] dark:text-sky-400" />
             <span>
               Descargar Oferta Educativa 2027 completa (PDF · {INSTITUTIONAL_BROCHURE.pdfSizeLabel})
             </span>
@@ -1744,11 +1788,11 @@ function ResultStep({
 
           <motion.button
             type="button"
-            whileHover={{ scale: 1.01, y: -1 }}
-            whileTap={{ scale: 0.99 }}
+            whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
             onClick={downloadShareImage}
             disabled={isGeneratingImage}
-            className="flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-[#1976b7] px-5 py-3 font-display text-xs font-extrabold text-white shadow-[0_4px_0_#155c96] transition disabled:opacity-60 sm:text-sm"
+            className="flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#1D4ED8] px-5 py-3 font-display text-xs font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_8px_20px_-6px_rgba(2,132,199,0.42)] transition hover:brightness-105 disabled:opacity-60 sm:text-sm"
           >
             <Download size={18} />
             {isGeneratingImage ? "Creando tarjeta…" : "Descargar tarjeta para redes"}
@@ -1756,9 +1800,10 @@ function ResultStep({
         </div>
 
         {/* QR para celular + Botón reiniciar */}
-        <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-[#d8ecfb] bg-[#f8fcff] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="ies-surface-subtle mt-6 flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-[#bfe8ff] bg-white p-1.5">
+            {/* Marco blanco garantizado incluso en modo oscuro para escaneo QR sin fallos */}
+            <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xs">
               {shareQr ? (
                 <img
                   src={shareQr}
@@ -1766,14 +1811,14 @@ function ResultStep({
                   className="h-full w-full object-contain"
                 />
               ) : (
-                <QrCode className="text-[#1976b7]" size={32} />
+                <QrCode className="text-[#0F2B5B]" size={32} />
               )}
             </div>
             <div>
-              <p className="font-display text-sm font-extrabold text-[#102d54]">
+              <p className="font-display text-sm font-extrabold text-[#0B1B3A] dark:text-slate-100">
                 Llevá tu tarjeta digital al celular
               </p>
-              <p className="mt-0.5 text-xs leading-relaxed text-[#526064]">
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                 Escaneá el QR para abrir tu resultado compartible en tu teléfono.
               </p>
             </div>
@@ -1782,7 +1827,7 @@ function ResultStep({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[#102d54]/20 bg-white px-4 py-2.5 font-display text-xs font-extrabold text-[#102d54] transition hover:border-[#102d54] sm:text-sm"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 font-display text-xs font-extrabold text-[#0B1B3A] shadow-2xs transition hover:border-[#1D4ED8]/50 hover:bg-[#F2F7FF] dark:border-slate-700/70 dark:bg-[#0D172B] dark:text-slate-100 dark:hover:border-sky-400/50 dark:hover:bg-[#1c3259] sm:text-sm"
           >
             <RefreshCw size={16} /> Realizar otra consulta
           </button>
@@ -1913,13 +1958,16 @@ function SharedResultLanding({
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#eaf6ff]">
-      <main className="flex-1 px-4 py-8 sm:py-12">
+    <div className="ies-canvas flex min-h-screen flex-col">
+      <div className="mx-auto flex w-full max-w-md items-center justify-between px-4 pt-6">
+        <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#1D4ED8] dark:text-sky-400">
+          Resultado Vocacional · Oferta 2027
+        </p>
+        <ThemeToggle />
+      </div>
+      <main className="flex-1 px-4 pb-8 pt-4 sm:pb-12">
         <div className="mx-auto max-w-md">
-          <p className="mb-4 text-center text-sm font-extrabold uppercase tracking-[0.12em] text-[#155f98]">
-            Resultado Vocacional · Oferta 2027
-          </p>
-          <div className="mx-auto h-[446px] w-full max-w-[400px] overflow-hidden rounded-[2rem] shadow-[0_18px_50px_rgba(16,45,84,0.2)] sm:h-[500px]">
+          <div className="mx-auto h-[446px] w-full max-w-[400px] overflow-hidden rounded-[2rem] shadow-[0_22px_54px_-14px_rgba(11,27,58,0.34)] dark:shadow-[0_24px_60px_-14px_rgba(0,0,0,0.75)] sm:h-[500px]">
             <div className="h-[1350px] w-[1080px] origin-top-left scale-[.33] sm:scale-[.37]">
               <SocialResultCard
                 ref={cardRef}
@@ -1933,7 +1981,7 @@ function SharedResultLanding({
             type="button"
             onClick={downloadCard}
             disabled={downloading}
-            className="mt-6 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-[#1976b7] px-5 py-4 font-display text-base font-extrabold text-white shadow-[0_5px_0_#155c96] transition hover:-translate-y-0.5 disabled:opacity-60"
+            className="ies-btn-primary mt-6 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-display text-base font-extrabold disabled:opacity-60"
           >
             <Download size={20} /> {downloading ? "Creando tarjeta…" : "Descargar mi tarjeta"}
           </button>
@@ -1941,14 +1989,14 @@ function SharedResultLanding({
             <a
               href={profile.pdfUrl}
               download={profile.pdfFilename}
-              className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0e8a7d] px-5 py-3.5 font-display text-sm font-extrabold text-white"
+              className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0b7a6f] to-[#0e8a7d] px-5 py-3.5 font-display text-sm font-extrabold text-white shadow-xs transition hover:brightness-105"
             >
               <FileText size={18} /> Descargar plan de estudios oficial (PDF)
             </a>
           )}
           <a
             href="/"
-            className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-[#1976b7]/20 bg-white px-5 py-3.5 font-display text-sm font-extrabold text-[#155f98]"
+            className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200/90 bg-white px-5 py-3.5 font-display text-sm font-extrabold text-[#1D4ED8] transition hover:border-[#1D4ED8]/40 hover:bg-[#F2F7FF] dark:border-slate-700/70 dark:bg-[#0D172B] dark:text-sky-300 dark:hover:border-sky-400/50 dark:hover:bg-[#152544]"
           >
             Hacer el test vocacional 2027
           </a>

@@ -3,10 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#102d54" />
-    <meta name="description" content="Test vocacional interactivo del IES N.° 11, Jujuy. Descubrí las Tecnicaturas Superiores con mayor afinidad a tus intereses." />
+    <meta name="theme-color" content="#0F2B5B" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#070D1A" media="(prefers-color-scheme: dark)" />
+    <meta
+      name="description"
+      content="Test vocacional interactivo del IES N.° 11, Jujuy. Descubrí las Tecnicaturas Superiores con mayor afinidad a tus intereses."
+    />
     <link rel="icon" type="image/jpeg" href="/logo-ies11-jujuy.jpg" />
     <title>Test Vocacional · IES N.° 11</title>
+    <script>
+      (function () {
+        try {
+          var key = "ies11-theme";
+          var stored = localStorage.getItem(key);
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme =
+            stored === "dark" || stored === "light"
+              ? stored
+              : prefersDark
+              ? "dark"
+              : "light";
+          var root = document.documentElement;
+          root.classList.toggle("dark", theme === "dark");
+          root.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

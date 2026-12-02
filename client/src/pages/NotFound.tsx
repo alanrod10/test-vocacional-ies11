@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { InstitutionalFooter } from "@/components/InstitutionalFooter";
 import { AlertCircle, Home } from "lucide-react";
 import { useLocation } from "wouter";
 
@@ -11,42 +11,63 @@ export default function NotFound() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-      <Card className="w-full max-w-lg mx-4 shadow-lg border-0 bg-white/80 backdrop-blur-sm">
-        <CardContent className="pt-8 pb-8 text-center">
-          <div className="flex justify-center mb-6">
-            <div className="relative">
-              <div className="absolute inset-0 bg-red-100 rounded-full animate-pulse" />
-              <AlertCircle className="relative h-16 w-16 text-red-500" />
+    <div className="ies-canvas flex min-h-screen w-full flex-col">
+      <header className="ies-header sticky top-0 z-30">
+        <div className="mx-auto flex h-[72px] max-w-5xl items-center justify-between px-4 sm:px-6">
+          <button
+            type="button"
+            onClick={handleGoHome}
+            className="flex items-center gap-2.5 text-left"
+          >
+            <img
+              src="/logo-ies11-jujuy.jpg"
+              alt="IES N.° 11 Jujuy"
+              className="h-10 w-10 rounded-xl border border-sky-400/60 object-cover shadow-xs"
+            />
+            <span className="font-display text-base font-black tracking-tight text-[#0B1B3A] dark:text-slate-100">
+              IES N.° 11 · Jujuy
+            </span>
+          </button>
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <main className="flex flex-1 items-center justify-center px-4 py-12">
+        <div className="ies-card w-full max-w-lg rounded-3xl p-8 text-center sm:p-10">
+          <div className="mb-6 flex justify-center">
+            <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-600 ring-1 ring-red-200/70 dark:bg-red-500/15 dark:text-red-400 dark:ring-red-400/25">
+              <AlertCircle className="h-9 w-9" />
             </div>
           </div>
 
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">404</h1>
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#1D4ED8] dark:text-sky-400">
+            Error 404
+          </p>
+          <h1 className="mt-2 font-display text-3xl font-black tracking-tight text-[#0B1B3A] dark:text-slate-100">
+            Página no encontrada
+          </h1>
 
-          <h2 className="text-xl font-semibold text-slate-700 mb-4">
-            Page Not Found
-          </h2>
-
-          <p className="text-slate-600 mb-8 leading-relaxed">
-            Sorry, the page you are looking for doesn't exist.
-            <br />
-            It may have been moved or deleted.
+          <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            La dirección que buscás no existe o fue movida. Podés volver al inicio del Test Vocacional del IES N.° 11.
           </p>
 
           <div
             id="not-found-button-group"
-            className="flex flex-col sm:flex-row gap-3 justify-center"
+            className="mt-7 flex flex-col justify-center gap-3 sm:flex-row"
           >
-            <Button
+            <button
+              type="button"
               onClick={handleGoHome}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
+              className="ies-btn-primary inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-6 py-2.5 font-display text-sm font-extrabold"
             >
-              <Home className="w-4 h-4 mr-2" />
-              Go Home
-            </Button>
+              <Home className="h-4 w-4" />
+              Volver al inicio
+            </button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </main>
+
+      <InstitutionalFooter />
     </div>
   );
 }

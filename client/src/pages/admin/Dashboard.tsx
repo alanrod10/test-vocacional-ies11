@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import {
   BarChart,
   Bar,
+  CartesianGrid,
   XAxis,
   YAxis,
   Tooltip,
@@ -31,10 +32,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { HISTORICAL_ARCHIVE } from "@shared/archive";
-import { AREA_META, getAreaMeta } from "@shared/vocational";
 import { InstitutionalFooter } from "@/components/InstitutionalFooter";
-
-const chartColors = ["#1976b7", "#10a979", "#f3a737", "#c55337", "#75cff7", "#248277"];
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { useTheme } from "@/contexts/ThemeContext";
+import { getChartColorForArea } from "@/lib/areaVisuals";
 
 function splitName(name: string) {
   return name.replace(/^TS en /, "");
@@ -51,7 +52,9 @@ function saveCsvFile(data: { content: string; filename: string }) {
 }
 
 export default function AdminDashboard() {
+  // Todos los hooks declarados al inicio absoluto antes de cualquier return condicional (Reglas de Hooks)
   const [, setLocation] = useLocation();
+  const { theme } = useTheme();
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
 
   const meQuery = trpc.adminAuth.me.useQuery();
@@ -98,10 +101,10 @@ export default function AdminDashboard() {
 
   if (meQuery.isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#edf6fc]">
-        <div className="flex items-center gap-3 text-[#155f98]">
-          <Loader2 className="animate-spin" size={24} />
-          <span className="font-display font-bold">Verificando credenciales…</span>
+      <div className="ies-canvas flex min-h-screen items-center justify-center px-4">
+        <div className="ies-card flex items-center gap-3 rounded-2xl px-5 py-3.5 text-[#1D4ED8] dark:text-sky-400">
+          <Loader2 className="animate-spin" size={22} />
+          <span className="font-display text-sm font-bold">Verificando credenciales…</span>
         </div>
       </div>
     );
@@ -111,8 +114,32 @@ export default function AdminDashboard() {
     return null;
   }
 
+  const isDark = theme === "dark";
   const currentUser = meQuery.data;
   const isAdmin = currentUser.role === "admin";
+
+  const tooltipContentStyle: React.CSSProperties = {
+    borderRadius: 14,
+    border: "1px solid var(--chart-tooltip-border)",
+    backgroundColor: "var(--chart-tooltip-bg)",
+    color: "var(--chart-tooltip-text)",
+    boxShadow: isDark
+      ? "0 18px 38px rgba(0, 0, 0, 0.65)"
+      : "0 12px 28px rgba(15, 43, 91, 0.14)",
+    fontSize: 12,
+    fontWeight: 700,
+  };
+
+  const tooltipItemStyle: React.CSSProperties = {
+    color: "var(--chart-tooltip-text)",
+    fontWeight: 700,
+  };
+
+  const tooltipLabelStyle: React.CSSProperties = {
+    color: "var(--chart-tooltip-text)",
+    fontWeight: 800,
+    marginBottom: 4,
+  };
 
   const handleExport = async (table: "evaluations" | "affinities" | "responses" = "evaluations") => {
     if (!isAdmin) {
@@ -201,14 +228,18 @@ export default function AdminDashboard() {
       toast.error("El borrado individual está bloqueado en modo histórico.");
       return;
     }
-    const idInput = window.prompt("Ingresá el ID numérico de la evaluación a suprimir (derecho al olvido / privacidad):");
+    const idInput = window.prompt(
+      "Ingresá el ID numérico de la evaluación a suprimir (derecho al olvido / privacidad):"
+    );
     if (!idInput) return;
     const id = parseInt(idInput.trim(), 10);
     if (!id || isNaN(id) || id <= 0) {
       toast.error("El ID ingresado no es válido.");
       return;
     }
-    const confirmed = window.confirm(`¿Confirmás la eliminación permanente e irreversible de la evaluación #${id}?`);
+    const confirmed = window.confirm(
+      `¿Confirmás la eliminación permanente e irreversible de la evaluación #${id}?`
+    );
     if (confirmed) {
       deleteAssessment.mutate({ id });
     }
@@ -227,74 +258,72 @@ export default function AdminDashboard() {
     ...item,
     short: splitName(item.program),
   }));
-  const visibleTopThreeRanking = (analyticsView?.topThreeRanking ?? []).map(
-    (item: { program: string; count: number; first: number; second: number; third: number }) => ({
-      ...item,
-      short: splitName(item.program),
-    })
-  );
   const displayTop = topProgram?.count ? splitName(topProgram.program) : "Aún sin datos";
 
   return (
-    <div className="min-h-screen bg-[#edf6fc] text-[#102d54]">
+    <div className="ies-canvas flex min-h-screen flex-col text-[#0B1B3A] dark:text-slate-100">
       {/* Header Administrativo */}
-      <header className="sticky top-0 z-30 border-b border-[#bfe8ff] bg-white/95 backdrop-blur-xl">
-        <div className="mx-auto flex h-[78px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <header className="ies-header sticky top-0 z-30">
+        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <img
               src="/logo-ies11-jujuy.jpg"
               alt="IES N.° 11 Jujuy"
-              className="h-12 w-12 rounded-2xl border-2 border-[#4db5ed] object-cover shadow-[0_4px_0_#155c96]"
+              className="h-11 w-11 rounded-2xl border-2 border-[#38bdf8]/80 object-cover shadow-[0_4px_14px_rgba(15,43,91,0.18)] ring-2 ring-sky-400/15 sm:h-12 sm:w-12"
             />
             <div>
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.19em] text-[#1976b7]">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#1D4ED8] dark:text-sky-400 sm:text-[11px]">
                 Panel de Coordinación e Investigación
               </p>
-              <h1 className="font-display text-lg font-black tracking-tight text-[#102d54]">
+              <h1 className="font-display text-base font-black tracking-tight text-[#0B1B3A] dark:text-slate-100 sm:text-lg">
                 IES N.° 11 · Jujuy
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden rounded-2xl border border-[#bfe8ff] bg-[#f5fbff] px-3.5 py-1.5 text-xs font-bold text-[#155f98] sm:flex sm:items-center sm:gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#10a979]" />
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="ies-surface-subtle hidden rounded-xl px-3.5 py-1.5 text-xs font-bold text-[#0F2B5B] dark:text-slate-200 sm:flex sm:items-center sm:gap-2">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
               <span>{currentUser.username}</span>
-              <span className="rounded-md bg-[#1976b7] px-1.5 py-0.5 text-[10px] uppercase text-white">
+              <span className="rounded-md bg-[#0F2B5B] px-1.5 py-0.5 text-[10px] uppercase text-white dark:bg-[#2563EB]">
                 {currentUser.role}
               </span>
             </div>
 
             <button
               onClick={() => setLocation("/")}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#172124]/10 bg-white px-3.5 py-2 text-xs font-bold text-[#526064] transition hover:bg-[#f0f4f8] hover:text-[#102d54]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/90 px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-[#1D4ED8]/40 hover:bg-[#F2F7FF] hover:text-[#0B1B3A] dark:border-slate-700/70 dark:bg-[#101D36]/90 dark:text-slate-300 dark:hover:border-sky-400/50 dark:hover:bg-[#152544] dark:hover:text-white"
             >
-              <ArrowLeft size={14} /> Ir al Test Público
+              <ArrowLeft size={14} /> <span className="hidden sm:inline">Ir al Test Público</span>
             </button>
 
             <button
               onClick={() => logoutMutation.mutate()}
               disabled={logoutMutation.isPending}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl bg-[#fff0eb] px-3.5 py-2 text-xs font-bold text-[#c55337] transition hover:bg-[#ffe2d9]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-red-200/80 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-100 dark:border-red-400/25 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25"
             >
-              <LogOut size={14} /> Cerrar Sesión
+              <LogOut size={14} /> <span className="hidden sm:inline">Cerrar Sesión</span>
             </button>
+
+            <ThemeToggle />
           </div>
         </div>
       </header>
 
       {/* Contenido Principal */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-7 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#e7ecff] px-3 py-1.5 text-xs font-extrabold uppercase tracking-[0.12em] text-[#3155d4]">
+            <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#1D4ED8]/20 bg-[#EAF2FF] px-3 py-1.5 text-xs font-extrabold uppercase tracking-[0.12em] text-[#1D4ED8] dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300">
               <BarChart3 size={14} />
-              {HISTORICAL_ARCHIVE.enabled ? "Archivo histórico" : `En vivo ${analytics.isFetching ? "· Actualizando" : ""}`}
+              {HISTORICAL_ARCHIVE.enabled
+                ? "Archivo histórico"
+                : `En vivo ${analytics.isFetching ? "· Actualizando" : ""}`}
             </p>
-            <h2 className="font-display text-4xl font-black tracking-[-0.05em] text-[#102d54] sm:text-5xl">
+            <h2 className="font-display text-3xl font-black tracking-[-0.045em] text-[#0B1B3A] dark:text-slate-100 sm:text-5xl">
               Métricas y Estadísticas
             </h2>
-            <p className="mt-2 text-sm text-[#526064]">
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
               Resultados agrupados de evaluaciones vocacionales del IES N.° 11.
             </p>
           </div>
@@ -307,13 +336,18 @@ export default function AdminDashboard() {
                     type="button"
                     onClick={() => setIsExportMenuOpen((prev) => !prev)}
                     disabled={exportCsv.isPending}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#1976b7]/25 bg-white px-4 py-3 font-display font-extrabold text-[#155f98] shadow-sm transition hover:bg-[#f5fbff] disabled:opacity-60"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#1D4ED8]/25 bg-white px-4 py-2.5 font-display text-sm font-extrabold text-[#1D4ED8] shadow-xs transition hover:border-[#1D4ED8]/50 hover:bg-[#F2F7FF] disabled:opacity-60 dark:border-sky-400/30 dark:bg-[#0D172B] dark:text-sky-300 dark:hover:border-sky-400/60 dark:hover:bg-[#152544]"
                     aria-expanded={isExportMenuOpen}
                     aria-haspopup="true"
                   >
-                    <Download size={18} />
+                    <Download size={17} />
                     {exportCsv.isPending ? "Preparando CSV…" : "Exportar Power BI"}
-                    <ChevronDown size={16} className={`transition-transform duration-200 ${isExportMenuOpen ? "rotate-180" : ""}`} />
+                    <ChevronDown
+                      size={16}
+                      className={`transition-transform duration-200 ${
+                        isExportMenuOpen ? "rotate-180" : ""
+                      }`}
+                    />
                   </button>
 
                   {isExportMenuOpen && (
@@ -322,8 +356,8 @@ export default function AdminDashboard() {
                         className="fixed inset-0 z-10"
                         onClick={() => setIsExportMenuOpen(false)}
                       />
-                      <div className="absolute right-0 top-full z-20 mt-2 w-72 rounded-2xl border border-[#d2e5f5] bg-white p-2 shadow-xl">
-                        <div className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#73848c]">
+                      <div className="ies-card absolute right-0 top-full z-20 mt-2 w-72 rounded-2xl p-2 shadow-2xl">
+                        <div className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                           Tablas Dimensionales (Power BI)
                         </div>
                         <button
@@ -332,12 +366,14 @@ export default function AdminDashboard() {
                             setIsExportMenuOpen(false);
                             handleExport("evaluations");
                           }}
-                          className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition hover:bg-[#f0f7fc]"
+                          className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition hover:bg-[#F2F7FF] dark:hover:bg-[#152544]"
                         >
-                          <FileSpreadsheet size={16} className="mt-0.5 text-[#1976b7] shrink-0" />
+                          <FileSpreadsheet size={16} className="mt-0.5 shrink-0 text-[#1D4ED8] dark:text-sky-400" />
                           <div>
-                            <div className="font-bold text-[#102d54]">FactEvaluaciones</div>
-                            <div className="text-[11px] text-[#526064]">Perfil demográfico, resultado y fechas</div>
+                            <div className="font-bold text-[#0B1B3A] dark:text-slate-100">FactEvaluaciones</div>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                              Perfil demográfico, resultado y fechas
+                            </div>
                           </div>
                         </button>
                         <button
@@ -346,12 +382,14 @@ export default function AdminDashboard() {
                             setIsExportMenuOpen(false);
                             handleExport("affinities");
                           }}
-                          className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition hover:bg-[#f0f7fc]"
+                          className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition hover:bg-[#F2F7FF] dark:hover:bg-[#152544]"
                         >
-                          <FileSpreadsheet size={16} className="mt-0.5 text-[#10a979] shrink-0" />
+                          <FileSpreadsheet size={16} className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                           <div>
-                            <div className="font-bold text-[#102d54]">FactAfinidades</div>
-                            <div className="text-[11px] text-[#526064]">Puntajes por carrera, posiciones y empates</div>
+                            <div className="font-bold text-[#0B1B3A] dark:text-slate-100">FactAfinidades</div>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                              Puntajes por carrera, posiciones y empates
+                            </div>
                           </div>
                         </button>
                         <button
@@ -360,22 +398,24 @@ export default function AdminDashboard() {
                             setIsExportMenuOpen(false);
                             handleExport("responses");
                           }}
-                          className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition hover:bg-[#f0f7fc]"
+                          className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition hover:bg-[#F2F7FF] dark:hover:bg-[#152544]"
                         >
-                          <FileSpreadsheet size={16} className="mt-0.5 text-[#f3a737] shrink-0" />
+                          <FileSpreadsheet size={16} className="mt-0.5 shrink-0 text-amber-500 dark:text-amber-400" />
                           <div>
-                            <div className="font-bold text-[#102d54]">FactRespuestas</div>
-                            <div className="text-[11px] text-[#526064]">Respuestas ítem por ítem y opciones</div>
+                            <div className="font-bold text-[#0B1B3A] dark:text-slate-100">FactRespuestas</div>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                              Respuestas ítem por ítem y opciones
+                            </div>
                           </div>
                         </button>
-                        <div className="my-1 border-t border-[#e2e8f0]" />
+                        <div className="my-1.5 border-t border-slate-200/80 dark:border-slate-700/60" />
                         <button
                           type="button"
                           onClick={() => {
                             setIsExportMenuOpen(false);
                             handleExportAll();
                           }}
-                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1976b7] px-3 py-2 text-center text-xs font-bold text-white transition hover:bg-[#155f98]"
+                          className="ies-btn-primary flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs font-bold"
                         >
                           <Download size={14} />
                           Descargar las 3 tablas (Lote Power BI)
@@ -391,25 +431,25 @@ export default function AdminDashboard() {
                       onClick={handleDeleteIndividual}
                       disabled={deleteAssessment.isPending}
                       title="Eliminar una evaluación específica por derecho al olvido / privacidad"
-                      className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#d84736]/40 bg-white px-4 py-3 font-display font-extrabold text-[#c55337] shadow-sm transition hover:bg-[#fff0eb] disabled:opacity-50"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-red-300/80 bg-white px-4 py-2.5 font-display text-sm font-extrabold text-red-600 shadow-xs transition hover:bg-red-50 disabled:opacity-50 dark:border-red-400/30 dark:bg-[#0D172B] dark:text-red-400 dark:hover:bg-red-500/15"
                     >
-                      <Trash2 size={18} />
+                      <Trash2 size={17} />
                       {deleteAssessment.isPending ? "Eliminando…" : "Borrar por ID"}
                     </button>
 
                     <button
                       onClick={handleReset}
                       disabled={resetResults.isPending || createResetChallenge.isPending}
-                      className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#d84736] bg-white px-4 py-3 font-display font-extrabold text-[#c55337] shadow-sm transition hover:bg-[#fff0eb] disabled:opacity-50"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-red-400/90 bg-white px-4 py-2.5 font-display text-sm font-extrabold text-red-600 shadow-xs transition hover:bg-red-50 disabled:opacity-50 dark:border-red-400/45 dark:bg-[#0D172B] dark:text-red-400 dark:hover:bg-red-500/15"
                     >
-                      <RotateCcw size={18} />
+                      <RotateCcw size={17} />
                       {resetResults.isPending ? "Reiniciando…" : "Reiniciar métricas"}
                     </button>
                   </>
                 )}
               </>
             ) : (
-              <div className="inline-flex items-center gap-2 rounded-2xl bg-[#fff8eb] px-4 py-2 text-xs font-bold text-[#8a611c]">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-2 text-xs font-bold text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300">
                 <ShieldAlert size={16} /> Modo solo lectura (rol visualizador)
               </div>
             )}
@@ -418,32 +458,35 @@ export default function AdminDashboard() {
 
         {analytics.isLoading ? (
           <div className="grid gap-5">
-            <div className="grid gap-4 sm:grid-cols-3">
-              {[0, 1, 2].map((item) => (
-                <div className="h-44 animate-pulse rounded-[1.65rem] bg-white" key={item} />
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[0, 1, 2, 3].map((item) => (
+                <div
+                  className="ies-card h-36 animate-pulse rounded-[1.5rem]"
+                  key={item}
+                />
               ))}
             </div>
-            <div className="h-80 animate-pulse rounded-[1.65rem] bg-white" />
+            <div className="ies-card h-80 animate-pulse rounded-[1.65rem]" />
           </div>
         ) : (
           <>
             {/* Indicador de Catálogo Oficial */}
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#bfe8ff] bg-white p-4 shadow-sm">
+            <div className="ies-card mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
               <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#e7ecff] text-[#1976b7]">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#EAF2FF] text-[#1D4ED8] dark:bg-sky-500/15 dark:text-sky-300">
                   <Sparkles size={20} />
                 </span>
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.14em] text-[#1976b7]">
+                  <p className="text-xs font-black uppercase tracking-[0.14em] text-[#1D4ED8] dark:text-sky-400">
                     Oferta Educativa 2027 · IES N.° 11
                   </p>
-                  <p className="mt-0.5 font-display text-base font-extrabold text-[#102d54]">
+                  <p className="mt-0.5 font-display text-base font-extrabold text-[#0B1B3A] dark:text-slate-100">
                     13 Tecnicaturas Superiores · Oferta Educativa 2027
                   </p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dff7ef] px-3.5 py-1.5 text-xs font-black text-[#08714d]">
-                <span className="h-2 w-2 rounded-full bg-[#10a979]" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-50 px-3.5 py-1.5 text-xs font-black text-emerald-800 dark:border-emerald-400/25 dark:bg-emerald-500/15 dark:text-emerald-300">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 6 Áreas Oficiales · Gestión Estatal
               </span>
             </div>
@@ -458,7 +501,11 @@ export default function AdminDashboard() {
               />
               <KpiCard
                 label="Frecuencia de empates"
-                value={analyticsView?.total ? `${(analyticsView as any)?.tieRate ?? 0}% (${(analyticsView as any)?.tieCount ?? 0})` : "—"}
+                value={
+                  analyticsView?.total
+                    ? `${(analyticsView as any)?.tieRate ?? 0}% (${(analyticsView as any)?.tieCount ?? 0})`
+                    : "—"
+                }
                 icon={<Award size={20} />}
                 tone="blue"
               />
@@ -479,23 +526,23 @@ export default function AdminDashboard() {
 
             {/* Ranking y Distribución por Áreas */}
             {!analyticsView?.total ? (
-              <div className="mt-6 rounded-[2rem] border border-dashed border-[#cdd5d2] bg-white p-12 text-center shadow-sm">
-                <Users size={32} className="mx-auto text-[#1976b7]" />
-                <h3 className="mt-3 font-display text-xl font-extrabold text-[#102d54]">
+              <div className="ies-card mt-6 rounded-[2rem] border-dashed p-12 text-center">
+                <Users size={32} className="mx-auto text-[#1D4ED8] dark:text-sky-400" />
+                <h3 className="mt-3 font-display text-xl font-extrabold text-[#0B1B3A] dark:text-slate-100">
                   Aún no se registran evaluaciones
                 </h3>
-                <p className="mt-1 text-sm text-[#526064]">
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                   Los datos aparecerán aquí tan pronto como los participantes completen el test.
                 </p>
               </div>
             ) : (
               <div className="mt-6 grid gap-6 lg:grid-cols-[1.45fr_0.9fr]">
                 {/* Ranking de Carreras */}
-                <div className="rounded-[1.65rem] border border-white bg-white p-6 shadow-sm">
-                  <h3 className="font-display text-xl font-extrabold text-[#102d54]">
+                <div className="ies-card rounded-[1.65rem] p-6">
+                  <h3 className="font-display text-xl font-extrabold text-[#0B1B3A] dark:text-slate-100">
                     Ranking de las 13 Tecnicaturas Superiores
                   </h3>
-                  <p className="mb-4 text-xs font-semibold text-[#526064]">
+                  <p className="mb-4 text-xs font-semibold text-slate-500 dark:text-slate-400">
                     Frecuencia de afinidad número uno por tecnicatura (Oferta Educativa 2027)
                   </p>
                   <div className="h-[560px]">
@@ -505,27 +552,37 @@ export default function AdminDashboard() {
                         layout="vertical"
                         margin={{ left: 4, right: 20, top: 10, bottom: 0 }}
                       >
-                        <XAxis type="number" allowDecimals={false} axisLine={false} tickLine={false} />
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          horizontal={false}
+                          stroke="var(--chart-grid)"
+                        />
+                        <XAxis
+                          type="number"
+                          allowDecimals={false}
+                          axisLine={false}
+                          tickLine={false}
+                          tick={{ fontSize: 11, fontWeight: 600, fill: "var(--chart-axis)" }}
+                        />
                         <YAxis
                           type="category"
                           dataKey="short"
                           width={150}
                           axisLine={false}
                           tickLine={false}
-                          tick={{ fontSize: 11, fontWeight: 700, fill: "#526064" }}
+                          tick={{ fontSize: 11, fontWeight: 700, fill: "var(--chart-axis)" }}
                         />
                         <Tooltip
-                          contentStyle={{
-                            borderRadius: 16,
-                            border: "none",
-                            boxShadow: "0 12px 28px rgba(23,33,36,.14)",
-                          }}
+                          cursor={{ fill: "var(--chart-cursor)" }}
+                          contentStyle={tooltipContentStyle}
+                          itemStyle={tooltipItemStyle}
+                          labelStyle={tooltipLabelStyle}
                         />
-                        <Bar dataKey="count" radius={[0, 8, 8, 0]} fill="#1976b7">
+                        <Bar dataKey="count" name="Evaluaciones" radius={[0, 8, 8, 0]} fill="#1D4ED8">
                           {visibleRanking.map((item: any) => (
                             <Cell
                               key={item.program}
-                              fill={getAreaMeta(item.area).color}
+                              fill={getChartColorForArea(item.area, isDark)}
                             />
                           ))}
                         </Bar>
@@ -537,11 +594,11 @@ export default function AdminDashboard() {
                 {/* Gráficos Secundarios */}
                 <div className="grid gap-6">
                   {/* Áreas Vocacionales */}
-                  <div className="rounded-[1.65rem] border border-white bg-white p-6 shadow-sm">
-                    <h3 className="font-display text-lg font-extrabold text-[#102d54]">
+                  <div className="ies-card rounded-[1.65rem] p-6">
+                    <h3 className="font-display text-lg font-extrabold text-[#0B1B3A] dark:text-slate-100">
                       6 Áreas Oficiales (2027)
                     </h3>
-                    <p className="mb-3 text-xs font-semibold text-[#526064]">
+                    <p className="mb-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
                       Distribución por área oficial del conocimiento
                     </p>
                     <div className="h-[220px]">
@@ -554,15 +611,20 @@ export default function AdminDashboard() {
                             innerRadius={55}
                             outerRadius={85}
                             paddingAngle={4}
+                            stroke="none"
                           >
                             {areaData.map((item: any) => (
                               <Cell
                                 key={item.label}
-                                fill={getAreaMeta(item.label).color}
+                                fill={getChartColorForArea(item.label, isDark)}
                               />
                             ))}
                           </Pie>
-                          <Tooltip contentStyle={{ borderRadius: 16, border: "none" }} />
+                          <Tooltip
+                            contentStyle={tooltipContentStyle}
+                            itemStyle={tooltipItemStyle}
+                            labelStyle={tooltipLabelStyle}
+                          />
                         </PieChart>
                       </ResponsiveContainer>
                     </div>
@@ -572,79 +634,95 @@ export default function AdminDashboard() {
                           className="flex items-center justify-between text-xs font-bold"
                           key={item.label}
                         >
-                          <span className="flex items-center gap-2 text-[#526064]">
+                          <span className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
                             <i
                               className="h-2.5 w-2.5 shrink-0 rounded-full"
                               style={{
-                                background: getAreaMeta(item.label).color,
+                                background: getChartColorForArea(item.label, isDark),
                               }}
                             />
                             {item.label}
                           </span>
-                          <span>{item.value}</span>
+                          <span className="text-[#0B1B3A] dark:text-slate-100">{item.value}</span>
                         </div>
                       ))}
                     </div>
                   </div>
 
                   {/* Demográficos */}
-                  <div className="rounded-[1.65rem] border border-white bg-white p-6 shadow-sm">
-                    <h3 className="font-display text-lg font-extrabold text-[#102d54]">
+                  <div className="ies-card rounded-[1.65rem] p-6">
+                    <h3 className="font-display text-lg font-extrabold text-[#0B1B3A] dark:text-slate-100">
                       Grupos de Edad
                     </h3>
-                    <p className="mb-3 text-xs font-semibold text-[#526064]">
+                    <p className="mb-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
                       {hasSafeDemographicSample
                         ? "Distribución por rangos etarios (S6: N<3 suprimido)"
                         : "Requiere al menos 5 respuestas para proteger la privacidad"}
                     </p>
                     <SimpleBarsList
                       data={ageData}
-                      colors={["#10a979", "#1976b7", "#f3a737", "#c55337"]}
+                      colors={
+                        isDark
+                          ? ["#2dd4bf", "#60a5fa", "#fbbf24", "#fb923c"]
+                          : ["#0e8a7d", "#1d4ed8", "#d97706", "#c2410c"]
+                      }
                     />
                   </div>
 
-                  <div className="rounded-[1.65rem] border border-white bg-white p-6 shadow-sm">
-                    <h3 className="font-display text-lg font-extrabold text-[#102d54]">
+                  <div className="ies-card rounded-[1.65rem] p-6">
+                    <h3 className="font-display text-lg font-extrabold text-[#0B1B3A] dark:text-slate-100">
                       Identidad de Género / Sexo
                     </h3>
-                    <p className="mb-3 text-xs font-semibold text-[#526064]">
+                    <p className="mb-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
                       {hasSafeDemographicSample
                         ? "Distribución por género (S6: N<3 suprimido)"
                         : "Requiere al menos 5 respuestas"}
                     </p>
                     <SimpleBarsList
                       data={sexData}
-                      colors={["#406bff", "#10a979", "#f3a737"]}
+                      colors={
+                        isDark
+                          ? ["#60a5fa", "#2dd4bf", "#fbbf24"]
+                          : ["#2563eb", "#0e8a7d", "#d97706"]
+                      }
                     />
                   </div>
 
-                  <div className="rounded-[1.65rem] border border-white bg-white p-6 shadow-sm">
-                    <h3 className="font-display text-lg font-extrabold text-[#102d54]">
+                  <div className="ies-card rounded-[1.65rem] p-6">
+                    <h3 className="font-display text-lg font-extrabold text-[#0B1B3A] dark:text-slate-100">
                       Situación Educativa
                     </h3>
-                    <p className="mb-3 text-xs font-semibold text-[#526064]">
+                    <p className="mb-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
                       {hasSafeDemographicSample
                         ? "Contexto de los participantes (S6: N<3 suprimido)"
                         : "Requiere al menos 5 respuestas para proteger la privacidad"}
                     </p>
                     <SimpleBarsList
                       data={educationData}
-                      colors={["#406bff", "#10a979", "#f3a737", "#c55337"]}
+                      colors={
+                        isDark
+                          ? ["#60a5fa", "#2dd4bf", "#fbbf24", "#fb923c"]
+                          : ["#2563eb", "#0e8a7d", "#d97706", "#c2410c"]
+                      }
                     />
                   </div>
 
-                  <div className="rounded-[1.65rem] border border-white bg-white p-6 shadow-sm">
-                    <h3 className="font-display text-lg font-extrabold text-[#102d54]">
+                  <div className="ies-card rounded-[1.65rem] p-6">
+                    <h3 className="font-display text-lg font-extrabold text-[#0B1B3A] dark:text-slate-100">
                       Localidad de Origen
                     </h3>
-                    <p className="mb-3 text-xs font-semibold text-[#526064]">
+                    <p className="mb-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
                       {hasSafeDemographicSample
                         ? "Distribución geográfica (S6: N<3 suprimido)"
                         : "Requiere al menos 5 respuestas"}
                     </p>
                     <SimpleBarsList
                       data={localityData}
-                      colors={["#1976b7", "#75cff7", "#10a979", "#f3a737"]}
+                      colors={
+                        isDark
+                          ? ["#60a5fa", "#38bdf8", "#2dd4bf", "#fbbf24"]
+                          : ["#1d4ed8", "#0284c7", "#0e8a7d", "#d97706"]
+                      }
                     />
                   </div>
                 </div>
@@ -673,16 +751,18 @@ function KpiCard({
 }) {
   const color =
     tone === "coral"
-      ? "bg-[#dff3ff] text-[#1976b7]"
+      ? "bg-[#EAF2FF] text-[#1D4ED8] dark:bg-sky-500/18 dark:text-sky-300"
       : tone === "blue"
-      ? "bg-[#e7ecff] text-[#406bff]"
-      : "bg-[#dff7ef] text-[#08714d]";
+      ? "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/18 dark:text-indigo-300"
+      : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/18 dark:text-emerald-300";
   return (
-    <div className="rounded-[1.65rem] border border-white bg-white p-5 shadow-sm">
+    <div className="ies-card-interactive rounded-[1.5rem] p-5">
       <div className={`mb-4 grid h-10 w-10 place-items-center rounded-xl ${color}`}>{icon}</div>
-      <p className="text-xs font-extrabold uppercase tracking-wider text-[#637073]">{label}</p>
+      <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        {label}
+      </p>
       <p
-        className={`mt-1 font-display font-black tracking-[-0.04em] text-[#172124] ${
+        className={`mt-1 font-display font-black tracking-[-0.04em] text-[#0B1B3A] dark:text-slate-100 ${
           small ? "text-xl leading-tight" : "text-3xl"
         }`}
       >
@@ -701,8 +781,8 @@ function SimpleBarsList({
 }) {
   if (!data.length) {
     return (
-      <div className="flex min-h-16 items-center gap-2 rounded-xl bg-[#f5fbff] px-3 text-xs text-[#526064]">
-        <ShieldCheck className="shrink-0 text-[#1976b7]" size={16} />
+      <div className="ies-surface-subtle flex min-h-16 items-center gap-2 rounded-xl px-3 text-xs text-slate-600 dark:text-slate-400">
+        <ShieldCheck className="shrink-0 text-[#1D4ED8] dark:text-sky-400" size={16} />
         Datos no disponibles aún.
       </div>
     );
@@ -713,12 +793,12 @@ function SimpleBarsList({
       {data.map((item, index) => (
         <div key={item.label}>
           <div className="mb-1 flex justify-between text-xs font-bold">
-            <span className="text-[#526064]">{item.label}</span>
-            <span>{item.value}</span>
+            <span className="text-slate-600 dark:text-slate-300">{item.label}</span>
+            <span className="text-[#0B1B3A] dark:text-slate-100">{item.value}</span>
           </div>
-          <div className="h-2 rounded-full bg-[#ebeeeb]">
+          <div className="h-2 overflow-hidden rounded-full bg-slate-200/80 dark:bg-[#152544]">
             <div
-              className="h-full rounded-full transition-all"
+              className="h-full rounded-full transition-all duration-300"
               style={{
                 background: colors[index % colors.length],
                 width: `${(item.value / max) * 100}%`,
