@@ -13,7 +13,7 @@ Es la **herramienta institucional gratuita de orientación vocacional y difusió
 
 En un solo sitio web, accesible en segundos desde cualquier teléfono mediante código QR o enlace directo, la plataforma ofrece dos servicios integrados:
 1. **Test Vocacional Breve y Equilibrado (3 a 4 minutos):** Presenta **26 situaciones cotidianas del mundo laboral** redactadas en lenguaje claro. Al finalizar, orienta al postulante con sus **3 tecnicaturas de mayor afinidad**, le muestra el plan de estudios año por año y le permite descargar su **informe vocacional personalizado en PDF**, el **folleto oficial de su carrera**, el **cuadernillo general 2027** y una **tarjeta compartible con QR** para redes sociales.
-2. **Explorador Completo de la Oferta Educativa 2027:** Permite filtrar por área, consultar el perfil profesional, la salida laboral en Jujuy y las materias de 1.º, 2.º y 3.er año de cada carrera, conocer la Misión, Visión, Valores y Equipo de Gestión del Instituto, y comunicarse directamente por **WhatsApp/Tel. `3886014588`** o **Facebook (`Instituto de Educación Superior N11`)**.
+2. **Explorador Completo de la Oferta Educativa 2027:** Permite filtrar por área, consultar el perfil profesional, la salida laboral en Jujuy y las materias de 1.º, 2.º y 3.er año de cada carrera, conocer la Misión, Visión, Valores y Equipo de Gestión del Instituto, y comunicarse directamente por **Tel. `3886014588` (solo llamadas)** o **Facebook oficial (`Instituto de Educación Superior N11` — `https://www.facebook.com/profile.php?id=100066551990089`)**.
 
 ---
 

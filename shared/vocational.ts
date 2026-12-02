@@ -208,9 +208,9 @@ export const INSTITUTIONAL_BROCHURE = {
     { role: "Secretario Académico", name: "Prof. Santiago Milton García" },
   ],
   phone: "3886014588",
-  whatsappUrl: "https://wa.me/5493886014588",
+  phoneUrl: "tel:3886014588",
   facebookLabel: "Instituto de Educación Superior N11",
-  facebookUrl: "https://www.facebook.com/search/top?q=Instituto%20de%20Educaci%C3%B3n%20Superior%20N11%20Jujuy",
+  facebookUrl: "https://www.facebook.com/profile.php?id=100066551990089",
   address: "Alvear 1151, San Salvador de Jujuy",
 } as const;
 
@@ -218,12 +218,12 @@ export const INSTITUTION_INFO = {
   name: "Instituto de Educación Superior N.° 11",
   motto: "De Jujuy al Mundo",
   offer: "Oferta Educativa 2027: 13 Tecnicaturas Superiores de 3 años con título oficial (Gestión Estatal).",
-  address: "Alvear 1151, San Salvador de Jujuy · Tel./WhatsApp: 3886014588.",
+  address: "Alvear 1151, San Salvador de Jujuy · Tel.: 3886014588 (solo llamadas).",
   phone: "3886014588",
-  whatsappUrl: "https://wa.me/5493886014588",
+  phoneUrl: "tel:3886014588",
   enrolment:
     "Consultá requisitos de ingreso, modalidades de cursado, horarios y períodos de inscripción en los canales oficiales del IES N.° 11 (Facebook oficial y línea 3886014588).",
-  website: "https://www.facebook.com/search/top?q=Instituto%20de%20Educaci%C3%B3n%20Superior%20N11%20Jujuy",
+  website: "https://www.facebook.com/profile.php?id=100066551990089",
   brochureUrl: INSTITUTIONAL_BROCHURE.pdfUrl,
 };
 

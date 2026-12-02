@@ -1834,7 +1834,7 @@ function ResultStep({
         </div>
       </motion.section>
 
-      {/* Bloque Oficial de Contacto WhatsApp 3886014588 + Facebook IES N.° 11 */}
+      {/* Bloque Oficial de Contacto Tel. 3886014588 (solo llamadas) + Facebook IES N.° 11 */}
       <motion.div variants={itemVariants}>
         <InstitutionalContactBanner />
       </motion.div>
@@ -1923,7 +1923,7 @@ const SocialResultCard = React.forwardRef<
       </div>
       <div className="relative border-t border-white/25 pt-8">
         <p className="text-2xl font-bold text-[#bfe8ff]">
-          Instituto de Educación Superior N.° 11 · Jujuy · Tel./WhatsApp {INSTITUTION_INFO.phone}
+          Instituto de Educación Superior N.° 11 · Jujuy · Tel. {INSTITUTION_INFO.phone}
         </p>
         <p className="mt-2 text-xl text-[#d8efff]">
           13 Tecnicaturas Superiores · 3 años con título oficial · Gestión estatal

@@ -165,7 +165,7 @@ export async function downloadVocationalReport(report: VocationalReport) {
 
   addTitle("Información institucional y contacto · Oferta Educativa 2027");
   addText(`${INSTITUTION_INFO.name} («${INSTITUTION_INFO.motto ?? "De Jujuy al Mundo"}»). ${INSTITUTION_INFO.offer}`);
-  addText(`Dirección y contacto oficial: ${INSTITUTION_INFO.address} · Consultas por WhatsApp/Tel.: ${INSTITUTION_INFO.phone ?? "3886014588"}.`);
+  addText(`Dirección y contacto oficial: ${INSTITUTION_INFO.address} · Facebook oficial: ${INSTITUTION_INFO.website}`);
   addText(`${INSTITUTION_INFO.enrolment}`);
   addText(
     "Este informe orienta la exploración vocacional a partir de tus intereses en situaciones reales. Podés descargar los planes de estudio completos (PDF) de las 13 carreras desde la plataforma web.",

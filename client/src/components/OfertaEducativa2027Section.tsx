@@ -22,7 +22,6 @@ import {
   GraduationCap,
   HeartHandshake,
   MapPin,
-  MessageCircle,
   Phone,
   Sparkles,
   Users,
@@ -285,34 +284,32 @@ export function InstitutionalContactBanner() {
   return (
     <div className="ies-hero-panel relative overflow-hidden rounded-[1.85rem] p-6 text-white sm:p-7">
       <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-sky-400/15 blur-2xl" />
-      <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-        <div>
+      <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+        <div className="min-w-0 flex-1">
           <p className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-sky-200">
             <Sparkles size={13} /> Canales Oficiales · Ingreso 2027
           </p>
-          <h3 className="mt-2 font-display text-xl font-black sm:text-2xl">
+          <h3 className="mt-2 font-display text-xl font-black leading-snug sm:text-2xl">
             ¿Querés consultar inscripciones, horarios o requisitos?
           </h3>
-          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-sky-100/90 sm:text-sm">
+          <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-sky-100/90 sm:text-sm">
             Comunicate directamente con el <strong>Instituto de Educación Superior N.° 11</strong> (
-            {INSTITUTIONAL_BROCHURE.address}) a través de su línea oficial o su página institucional
+            {INSTITUTIONAL_BROCHURE.address}) a través de su línea telefónica oficial (solo llamadas) o su página institucional
             de Facebook.
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex shrink-0 flex-wrap gap-3">
           <a
-            href={INSTITUTIONAL_BROCHURE.whatsappUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#059669] to-[#10b981] px-5 py-3 font-display text-xs font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_20px_-6px_rgba(16,185,129,0.5)] transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.985] sm:text-sm"
+            href={INSTITUTIONAL_BROCHURE.phoneUrl}
+            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#0ea5e9] px-5 py-3 font-display text-xs font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_20px_-6px_rgba(2,132,199,0.55)] transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.985] sm:text-sm"
           >
-            <MessageCircle size={18} />
-            WhatsApp / Tel. {INSTITUTIONAL_BROCHURE.phone}
+            <Phone size={17} />
+            Llamar · Tel. {INSTITUTIONAL_BROCHURE.phone}
           </a>
           <a
             href={INSTITUTIONAL_BROCHURE.facebookUrl}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-display text-xs font-black text-[#0F2B5B] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.3)] transition hover:-translate-y-0.5 hover:bg-sky-50 active:scale-[0.985] sm:text-sm"
           >
             <ExternalLink size={17} />
