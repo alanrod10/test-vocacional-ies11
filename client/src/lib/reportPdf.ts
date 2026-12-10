@@ -179,7 +179,7 @@ export async function downloadVocationalReport(report: VocationalReport) {
   doc.setTextColor("#5D7487");
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7.5);
-  doc.text("Desarrollado por Alan Bustamante · TS en Ciencia de Datos e IA — IES N.° 11", 15, 290.5);
+  doc.text("Desarrollo: Alan Bustamante · Estudiante de Ciencia de Datos e IA (IES N.° 11)", 15, 290.5);
 
   doc.save(`informe-ies11-${safeFileName(report.participant.name || "ingresante")}.pdf`);
 }

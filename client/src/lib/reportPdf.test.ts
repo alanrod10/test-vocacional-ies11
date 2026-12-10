@@ -54,7 +54,7 @@ describe("informe PDF vocacional (Oferta Educativa 2027)", () => {
     expect(mocks.text).toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining("Construir interfaces")]), expect.any(Number), expect.any(Number));
     expect(mocks.text).toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining("Afinidad Alta")]), expect.any(Number), expect.any(Number));
     expect(mocks.text).toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining("1.er Año: Programación I")]), expect.any(Number), expect.any(Number));
-    expect(mocks.text).toHaveBeenCalledWith("Desarrollado por Alan Bustamante · TS en Ciencia de Datos e IA — IES N.° 11", 15, 290.5);
+    expect(mocks.text).toHaveBeenCalledWith("Desarrollo: Alan Bustamante · Estudiante de Ciencia de Datos e IA (IES N.° 11)", 15, 290.5);
 
     // Verificar que NINGÚN texto contenga "/100"
     const allCalls = mocks.text.mock.calls.map((call) => JSON.stringify(call[0]));

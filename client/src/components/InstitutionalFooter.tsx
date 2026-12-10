@@ -15,8 +15,17 @@ export function InstitutionalFooter() {
             IES N.° 11 · Jujuy
           </span>
         </div>
-        <p className="text-xs font-semibold tracking-wide text-slate-100 sm:text-sm">
-          Desarrollado por Alan Bustamante · TS en Ciencia de Datos e IA — IES N.° 11
+        <p className="text-xs font-medium tracking-wide text-slate-300 dark:text-slate-400">
+          Desarrollo:{" "}
+          <a
+            href="https://www.linkedin.com/in/alan-rodrigo-bustamante-52886b364/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-slate-200 underline-offset-4 transition-colors hover:text-white hover:underline dark:text-slate-300 dark:hover:text-slate-100"
+          >
+            Alan Bustamante
+          </a>{" "}
+          · Estudiante de Ciencia de Datos e IA (IES N.° 11)
         </p>
         <p className="text-[11px] font-medium text-slate-400">
           Sistema Institucional de Orientación Vocacional para Ingresantes
