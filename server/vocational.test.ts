@@ -2,15 +2,18 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  ACTIVE_PROGRAMS,
   ACTIVE_PROGRAM_IDS,
   ACTIVE_PROGRAM_NAMES,
   CATALOG_VERSION,
   COMPETENCY_KEYS,
   ENGINE_VERSION,
+  filterProgramsByAreaAndTurno,
   getAnchorScores,
   getInterestProfile,
   hasScorableSignal,
   INSTITUTIONAL_BROCHURE,
+  INSTITUTIONAL_INFO,
   INTEREST_KEYS,
   LEGACY_PROGRAM_NAMES,
   NEUTRAL_RESPONSE_LABEL,
@@ -26,6 +29,7 @@ import {
   RETIRED_PROGRAMS,
   scoreSelections,
   selectionsToIndices,
+  TURNOS_CURSADO,
 } from "../shared/vocational";
 import { calculateAnalytics } from "./routers";
 
@@ -264,5 +268,75 @@ describe("motor vocacional — Oferta Educativa 2027 (13 TS · 26 situaciones)",
       programCount: 13,
       topProgram: { program: "TS en Desarrollo de Software", count: 2 },
     });
+  });
+
+  it("asigna un turno de cursado válido a las 13 tecnicaturas activas (2 Mañana, 5 Tarde, 6 Noche)", () => {
+    expect(ACTIVE_PROGRAMS).toHaveLength(13);
+
+    ACTIVE_PROGRAMS.forEach((program) => {
+      expect(TURNOS_CURSADO).toContain(program.turno);
+    });
+
+    const manana = ACTIVE_PROGRAMS.filter((p) => p.turno === "Mañana");
+    const tarde = ACTIVE_PROGRAMS.filter((p) => p.turno === "Tarde");
+    const noche = ACTIVE_PROGRAMS.filter((p) => p.turno === "Noche");
+
+    expect(manana).toHaveLength(2);
+    expect(tarde).toHaveLength(5);
+    expect(noche).toHaveLength(6);
+    expect(manana.length + tarde.length + noche.length).toBe(13);
+
+    expect(manana.map((p) => p.name).sort()).toEqual([
+      "TS en Cocinas Regionales y Cultura Alimentaria",
+      "TS en Desarrollo de Software",
+    ]);
+    expect(tarde.map((p) => p.name).sort()).toEqual([
+      "TS en Acompañamiento Terapéutico",
+      "TS en Administración de Servicios de Salud",
+      "TS en Diseño de Indumentaria",
+      "TS en Enfermería",
+      "TS en Turismo",
+    ]);
+    expect(noche.map((p) => p.name).sort()).toEqual([
+      "TS en Agente Sanitario y Promotor de la Salud",
+      "TS en Estadística de Salud",
+      "TS en Gerontología",
+      "TS en Gestión de Energías Renovables",
+      "TS en Higiene y Seguridad",
+      "TS en Laboratorio de Análisis Clínicos",
+    ]);
+  });
+
+  it("centraliza INSTITUTIONAL_INFO con preinscripción 2027, aviso oficial, teléfono e Instagram", () => {
+    expect(INSTITUTIONAL_INFO.preinscripcion.titulo).toBe("Preinscripción 2027");
+    expect(INSTITUTIONAL_INFO.preinscripcion.periodo).toBe("Del 14 al 29 de diciembre");
+    expect(INSTITUTIONAL_INFO.preinscripcion.aviso).toContain("próximos días");
+    expect(INSTITUTIONAL_INFO.direccion).toContain("Alvear 1151");
+    expect(INSTITUTIONAL_INFO.telefono).toBe("3886014588");
+    expect(INSTITUTIONAL_INFO.telefonoUrl).toBe("tel:3886014588");
+    expect(INSTITUTIONAL_INFO.facebook.url).toContain("facebook.com");
+    expect(INSTITUTIONAL_INFO.instagram.handle).toBe("@ies11jujuy");
+    expect(INSTITUTIONAL_INFO.instagram.url).toBe("https://www.instagram.com/ies11jujuy/");
+  });
+
+  it("filtra correctamente las tecnicaturas por área y turno combinado", () => {
+    expect(filterProgramsByAreaAndTurno(ACTIVE_PROGRAMS, "ALL", "ALL")).toHaveLength(13);
+    expect(filterProgramsByAreaAndTurno(ACTIVE_PROGRAMS, "ALL", "Mañana")).toHaveLength(2);
+    expect(filterProgramsByAreaAndTurno(ACTIVE_PROGRAMS, "ALL", "Tarde")).toHaveLength(5);
+    expect(filterProgramsByAreaAndTurno(ACTIVE_PROGRAMS, "ALL", "Noche")).toHaveLength(6);
+
+    const saludNoche = filterProgramsByAreaAndTurno(
+      ACTIVE_PROGRAMS,
+      "Salud y Atención a las Personas",
+      "Noche"
+    );
+    expect(saludNoche).toHaveLength(4);
+
+    const informaticaNoche = filterProgramsByAreaAndTurno(
+      ACTIVE_PROGRAMS,
+      "Informática y Tecnología",
+      "Noche"
+    );
+    expect(informaticaNoche).toHaveLength(0);
   });
 });
