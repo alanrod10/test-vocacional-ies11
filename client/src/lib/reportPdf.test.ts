@@ -61,6 +61,10 @@ describe("informe PDF vocacional (Oferta Educativa 2027)", () => {
     const hasRawScore = allCalls.some((c) => c.includes("/100"));
     expect(hasRawScore).toBe(false);
     expect(allCalls.some((c) => c.includes("3886014588"))).toBe(true);
+    expect(allCalls.some((c) => c.includes("Turno Mañana"))).toBe(true);
+    expect(allCalls.some((c) => c.includes("Turno Noche"))).toBe(true);
+    expect(allCalls.some((c) => c.includes("Del 14 al 29 de diciembre"))).toBe(true);
+    expect(allCalls.some((c) => c.includes("@ies11jujuy"))).toBe(true);
 
     expect(mocks.save).toHaveBeenCalledWith("informe-ies11-ana-prueba.pdf");
   });

@@ -1,4 +1,4 @@
-import { PROGRAMS, type ProgramCurriculum } from "@shared/vocational";
+import { PROGRAMS, type ProgramCurriculum, type TurnoCursado } from "@shared/vocational";
 import { detectTies, getAffinityBand, type AffinityBand } from "./affinityBands";
 
 export type TopAffinityInput = { program: string; score: number; area: string };
@@ -10,6 +10,7 @@ export type TopAffinityRow = {
   band: AffinityBand;
   isTie: boolean;
   area: string;
+  turno: TurnoCursado;
   focus: string;
   subjects: string[];
   field: string;
@@ -34,6 +35,7 @@ export function buildTopAffinityComparison(topThree: TopAffinityInput[]): TopAff
         band: getAffinityBand(affinity.score),
         isTie: ties[index] ?? false,
         area: affinity.area,
+        turno: profile.turno,
         focus: profile.profile,
         subjects: profile.subjects.slice(0, 2),
         field: profile.field,

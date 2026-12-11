@@ -4,16 +4,21 @@ import {
   ACTIVE_PROGRAMS,
   AREA_META,
   INSTITUTIONAL_BROCHURE,
+  INSTITUTIONAL_INFO,
   OFFICIAL_AREA_KEYS,
+  TURNOS_CURSADO,
+  filterProgramsByAreaAndTurno,
   type AreaKey,
   type ProgramCurriculum,
   type ProgramProfile,
+  type TurnoCursado,
 } from "@shared/vocational";
 import { getAreaVisuals } from "@/lib/areaVisuals";
 import {
   Award,
   BookOpen,
   Building2,
+  Calendar,
   Check,
   Clock,
   Download,
@@ -21,14 +26,79 @@ import {
   FileText,
   GraduationCap,
   HeartHandshake,
+  Instagram,
   MapPin,
+  Moon,
   Phone,
+  RotateCcw,
   Sparkles,
+  Sun,
+  Sunset,
   Users,
   X,
 } from "lucide-react";
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
+
+const TURNO_CONFIG: Record<
+  TurnoCursado,
+  {
+    Icon: typeof Sun;
+    badgeClass: string;
+    activeFilterClass: string;
+  }
+> = {
+  Mañana: {
+    Icon: Sun,
+    badgeClass:
+      "border-amber-200/90 bg-amber-50 text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-200",
+    activeFilterClass:
+      "border-amber-600 bg-amber-600 text-white shadow-xs dark:border-amber-400 dark:bg-amber-500 dark:text-slate-950",
+  },
+  Tarde: {
+    Icon: Sunset,
+    badgeClass:
+      "border-sky-200/90 bg-sky-50 text-sky-900 dark:border-sky-400/30 dark:bg-sky-500/15 dark:text-sky-200",
+    activeFilterClass:
+      "border-[#0284c7] bg-[#0284c7] text-white shadow-xs dark:border-sky-400 dark:bg-sky-500 dark:text-slate-950",
+  },
+  Noche: {
+    Icon: Moon,
+    badgeClass:
+      "border-indigo-200/90 bg-indigo-50 text-indigo-900 dark:border-indigo-400/35 dark:bg-indigo-500/20 dark:text-indigo-200",
+    activeFilterClass:
+      "border-indigo-700 bg-indigo-700 text-white shadow-xs dark:border-indigo-400 dark:bg-indigo-500 dark:text-white",
+  },
+};
+
+export function TurnoBadge({
+  turno,
+  variant = "default",
+  size = "sm",
+}: {
+  turno: TurnoCursado;
+  variant?: "default" | "onDark";
+  size?: "xs" | "sm";
+}) {
+  const { Icon, badgeClass } = TURNO_CONFIG[turno];
+  const colorClasses =
+    variant === "onDark"
+      ? "border-white/25 bg-white/15 text-sky-100"
+      : badgeClass;
+  const sizeClasses =
+    size === "xs"
+      ? "px-2 py-0.5 text-[11px] gap-1"
+      : "px-2.5 py-1 text-xs gap-1.5";
+
+  return (
+    <span
+      className={`inline-flex items-center rounded-lg border font-bold print:border-slate-300 print:bg-slate-100 print:text-slate-900 ${colorClasses} ${sizeClasses}`}
+    >
+      <Icon size={size === "xs" ? 11 : 13} aria-hidden="true" />
+      Turno {turno}
+    </span>
+  );
+}
 
 export function CurriculumTabs({
   curriculum,
@@ -167,6 +237,7 @@ export function ProgramDetailModal({
                       {program.name}
                     </h3>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
+                      <TurnoBadge turno={program.turno} />
                       <span className="inline-flex items-center gap-1 rounded-lg bg-[#EAF2FF] px-2.5 py-1 text-[#1D4ED8] dark:bg-sky-500/15 dark:text-sky-300">
                         <Clock size={13} /> {program.duration}
                       </span>
@@ -287,33 +358,43 @@ export function InstitutionalContactBanner() {
       <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
         <div className="min-w-0 flex-1">
           <p className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-sky-200">
-            <Sparkles size={13} /> Canales Oficiales · Ingreso 2027
+            <Calendar size={13} /> {INSTITUTIONAL_INFO.preinscripcion.titulo} · {INSTITUTIONAL_INFO.preinscripcion.periodo}
           </p>
           <h3 className="mt-2 font-display text-xl font-black leading-snug sm:text-2xl">
-            ¿Querés consultar inscripciones, horarios o requisitos?
+            Próximos pasos y canales oficiales
           </h3>
           <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-sky-100/90 sm:text-sm">
-            Comunicate directamente con el <strong>Instituto de Educación Superior N.° 11</strong> (
-            {INSTITUTIONAL_BROCHURE.address}) a través de su línea telefónica oficial (solo llamadas) o su página institucional
-            de Facebook.
+            <strong>{INSTITUTIONAL_INFO.preinscripcion.titulo}:</strong>{" "}
+            {INSTITUTIONAL_INFO.preinscripcion.periodo}. {INSTITUTIONAL_INFO.preinscripcion.aviso}{" "}
+            Comunicate con el <strong>Instituto de Educación Superior N.° 11</strong> (
+            {INSTITUTIONAL_INFO.direccion}) por nuestros canales oficiales.
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-3">
+        <div className="flex shrink-0 flex-wrap gap-2.5">
           <a
-            href={INSTITUTIONAL_BROCHURE.phoneUrl}
-            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#0ea5e9] px-5 py-3 font-display text-xs font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_20px_-6px_rgba(2,132,199,0.55)] transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.985] sm:text-sm"
+            href={INSTITUTIONAL_INFO.telefonoUrl}
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#0ea5e9] px-4 py-2.5 font-display text-xs font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_20px_-6px_rgba(2,132,199,0.55)] transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.985] sm:text-sm"
           >
-            <Phone size={17} />
-            Llamar · Tel. {INSTITUTIONAL_BROCHURE.phone}
+            <Phone size={16} />
+            Tel. {INSTITUTIONAL_INFO.telefono}
           </a>
           <a
-            href={INSTITUTIONAL_BROCHURE.facebookUrl}
+            href={INSTITUTIONAL_INFO.facebook.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-display text-xs font-black text-[#0F2B5B] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.3)] transition hover:-translate-y-0.5 hover:bg-sky-50 active:scale-[0.985] sm:text-sm"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 font-display text-xs font-black text-[#0F2B5B] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.3)] transition hover:-translate-y-0.5 hover:bg-sky-50 active:scale-[0.985] sm:text-sm"
           >
-            <ExternalLink size={17} />
-            Facebook · {INSTITUTIONAL_BROCHURE.facebookLabel}
+            <ExternalLink size={16} />
+            Facebook oficial
+          </a>
+          <a
+            href={INSTITUTIONAL_INFO.instagram.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 font-display text-xs font-black text-white transition hover:-translate-y-0.5 hover:bg-white/20 active:scale-[0.985] sm:text-sm"
+          >
+            <Instagram size={16} />
+            Instagram {INSTITUTIONAL_INFO.instagram.handle}
           </a>
         </div>
       </div>
@@ -328,6 +409,7 @@ export function OfertaEducativa2027Section({
 }) {
   const [activeTab, setActiveTab] = useState<"careers" | "institution">("careers");
   const [selectedArea, setSelectedArea] = useState<AreaKey | "ALL">("ALL");
+  const [selectedTurno, setSelectedTurno] = useState<TurnoCursado | "ALL">("ALL");
   const [modalProgram, setModalProgram] = useState<ProgramProfile | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -339,10 +421,24 @@ export function OfertaEducativa2027Section({
     return counts;
   }, []);
 
-  const filteredPrograms = useMemo(() => {
-    if (selectedArea === "ALL") return ACTIVE_PROGRAMS;
-    return ACTIVE_PROGRAMS.filter((p) => p.area === selectedArea);
+  const turnoCounts = useMemo(() => {
+    const base = selectedArea === "ALL" ? ACTIVE_PROGRAMS : ACTIVE_PROGRAMS.filter((p) => p.area === selectedArea);
+    const counts: Record<TurnoCursado | "ALL", number> = {
+      ALL: base.length,
+      Mañana: 0,
+      Tarde: 0,
+      Noche: 0,
+    };
+    base.forEach((p) => {
+      counts[p.turno] += 1;
+    });
+    return counts;
   }, [selectedArea]);
+
+  const filteredPrograms = useMemo(
+    () => filterProgramsByAreaAndTurno(ACTIVE_PROGRAMS, selectedArea, selectedTurno),
+    [selectedArea, selectedTurno]
+  );
 
   return (
     <section
@@ -501,42 +597,111 @@ export function OfertaEducativa2027Section({
             })}
           </div>
 
-          {/* Grilla de las 13 Tecnicaturas */}
-          <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {filteredPrograms.map((prog, index) => {
-              const visuals = getAreaVisuals(prog.area);
-              const totalSubjects =
-                prog.curriculum.year1.length +
-                prog.curriculum.year2.length +
-                prog.curriculum.year3.length;
-
+          {/* Filtro rápido por Turno de Cursado */}
+          <div
+            className="mt-3 flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Filtrar por turno de cursado"
+          >
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <Clock size={13} aria-hidden="true" />
+              Turno:
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedTurno("ALL")}
+              aria-pressed={selectedTurno === "ALL"}
+              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold transition-all duration-150 ${
+                selectedTurno === "ALL"
+                  ? "border-[#0F2B5B] bg-[#0F2B5B] text-white shadow-xs dark:border-sky-400 dark:bg-[#2563EB]"
+                  : "border-slate-200/90 bg-white text-slate-600 hover:border-[#1D4ED8]/45 hover:text-[#0B1B3A] dark:border-slate-700/70 dark:bg-[#0D172B] dark:text-slate-300 dark:hover:border-sky-400/50 dark:hover:text-white"
+              }`}
+            >
+              Todos ({turnoCounts.ALL})
+            </button>
+            {TURNOS_CURSADO.map((turno) => {
+              const { Icon, activeFilterClass } = TURNO_CONFIG[turno];
+              const isSelected = selectedTurno === turno;
               return (
-                <motion.article
-                  key={prog.id}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: prefersReducedMotion ? 0 : 0.28,
-                    delay: prefersReducedMotion ? 0 : Math.min(index * 0.03, 0.24),
-                    ease: EASE_OUT_EXPO,
-                  }}
-                  className="ies-card-interactive relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] p-6"
+                <button
+                  key={turno}
+                  type="button"
+                  onClick={() => setSelectedTurno(turno)}
+                  aria-pressed={isSelected}
+                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold transition-all duration-150 ${
+                    isSelected
+                      ? activeFilterClass
+                      : "border-slate-200/90 bg-white text-slate-600 hover:border-[#1D4ED8]/45 hover:text-[#0B1B3A] dark:border-slate-700/70 dark:bg-[#0D172B] dark:text-slate-300 dark:hover:border-sky-400/50 dark:hover:text-white"
+                  }`}
                 >
-                  <div
-                    className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${visuals.barGradient}`}
-                  />
-                  <div>
-                    <div className="flex items-center justify-between gap-2 pt-0.5">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${visuals.badgeClass}`}
-                      >
-                        <span>{visuals.icon}</span>
-                        {prog.area}
-                      </span>
-                      <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-[#152544] dark:text-slate-300">
-                        3 años
-                      </span>
-                    </div>
+                  <Icon size={13} aria-hidden="true" />
+                  <span>{turno}</span>
+                  <span className="opacity-85">({turnoCounts[turno]})</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Grilla de las 13 Tecnicaturas */}
+          {filteredPrograms.length === 0 ? (
+            <div className="ies-card mt-6 flex flex-col items-center justify-center rounded-[1.75rem] px-6 py-10 text-center">
+              <p className="font-display text-base font-extrabold text-[#0B1B3A] dark:text-slate-100">
+                No hay tecnicaturas en el turno {selectedTurno} dentro de esta área
+              </p>
+              <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
+                Probá combinar otro turno o ver todas las áreas para explorar las 13 tecnicaturas de la Oferta 2027.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedArea("ALL");
+                  setSelectedTurno("ALL");
+                }}
+                className="mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#0F2B5B] px-4 py-2 font-display text-xs font-extrabold text-white shadow-xs transition hover:bg-[#1D4ED8] dark:bg-[#2563EB] dark:hover:bg-sky-500"
+              >
+                <RotateCcw size={14} />
+                Limpiar filtros
+              </button>
+            </div>
+          ) : (
+            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {filteredPrograms.map((prog, index) => {
+                const visuals = getAreaVisuals(prog.area);
+                const totalSubjects =
+                  prog.curriculum.year1.length +
+                  prog.curriculum.year2.length +
+                  prog.curriculum.year3.length;
+
+                return (
+                  <motion.article
+                    key={prog.id}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.28,
+                      delay: prefersReducedMotion ? 0 : Math.min(index * 0.03, 0.24),
+                      ease: EASE_OUT_EXPO,
+                    }}
+                    className="ies-card-interactive relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] p-6"
+                  >
+                    <div
+                      className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${visuals.barGradient}`}
+                    />
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${visuals.badgeClass}`}
+                        >
+                          <span>{visuals.icon}</span>
+                          {prog.area}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <TurnoBadge turno={prog.turno} size="xs" />
+                          <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-[#152544] dark:text-slate-300">
+                            3 años
+                          </span>
+                        </div>
+                      </div>
 
                     <h3 className="mt-3.5 font-display text-xl font-black leading-snug text-[#0B1B3A] dark:text-slate-100">
                       {prog.name.replace(/^TS en /, "")}
@@ -607,7 +772,8 @@ export function OfertaEducativa2027Section({
                 </motion.article>
               );
             })}
-          </div>
+            </div>
+          )}
         </>
       ) : (
         /* Pestaña Institucional: Presentación oficial, Reseña Histórica, Misión, Visión, Valores, Equipo de Gestión y Contacto */

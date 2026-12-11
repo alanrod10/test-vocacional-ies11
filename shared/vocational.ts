@@ -84,11 +84,16 @@ export type ProgramCurriculum = {
   totalHoursLabel?: string;
 };
 
+export type TurnoCursado = "Mañana" | "Tarde" | "Noche";
+
+export const TURNOS_CURSADO: readonly TurnoCursado[] = ["Mañana", "Tarde", "Noche"] as const;
+
 export type ProgramProfile = {
   id: string;
   name: string;
   status: ProgramStatus;
   area: AreaKey;
+  turno: TurnoCursado;
   competencyKey?: CompetencyKey;
   competencies?: CompetencyVector;
   summary: string;
@@ -163,6 +168,25 @@ export function getAreaMeta(area: string) {
   );
 }
 
+export const INSTITUTIONAL_INFO = {
+  preinscripcion: {
+    periodo: "Del 14 al 29 de diciembre",
+    titulo: "Preinscripción 2027",
+    aviso: "El cronograma y los requisitos se informarán en los próximos días.",
+  },
+  direccion: "Alvear 1151, Centro, San Salvador de Jujuy",
+  telefono: "3886014588",
+  telefonoUrl: "tel:3886014588",
+  facebook: {
+    label: "Instituto de Educación Superior N.° 11",
+    url: "https://www.facebook.com/profile.php?id=100066551990089",
+  },
+  instagram: {
+    handle: "@ies11jujuy",
+    url: "https://www.instagram.com/ies11jujuy/",
+  },
+} as const;
+
 export const INSTITUTIONAL_BROCHURE = {
   title: "Oferta Educativa 2027 · IES N.° 11",
   subtitle: "13 Tecnicaturas Superiores · 3 años con título oficial · Gestión estatal",
@@ -182,7 +206,7 @@ export const INSTITUTIONAL_BROCHURE = {
   vision:
     "Consolidarnos como una institución de Educación Superior innovadora, emprendedora y en crecimiento, reconocida por la calidad y pertinencia de sus propuestas formativas. Aspiramos a fortalecer una educación técnica superior vinculada con las necesidades del contexto, capaz de acompañar los cambios tecnológicos, sociales y productivos, y de generar nuevas oportunidades de formación y desarrollo para la comunidad.",
   studentInfo:
-    "Para conocer las condiciones de ingreso, la duración de las carreras, los planes de estudio, las modalidades de cursado, los horarios y los períodos de inscripción, consultá los canales oficiales de comunicación del Instituto (Facebook oficial y línea 3886014588).",
+    `Preinscripción 2027: ${INSTITUTIONAL_INFO.preinscripcion.periodo}. ${INSTITUTIONAL_INFO.preinscripcion.aviso} Consultá los canales oficiales del Instituto: Facebook oficial, Instagram (${INSTITUTIONAL_INFO.instagram.handle}) y línea telefónica ${INSTITUTIONAL_INFO.telefono}.`,
   values: [
     {
       name: "Integridad",
@@ -207,23 +231,26 @@ export const INSTITUTIONAL_BROCHURE = {
     { role: "Secretaria Administrativa", name: "Prof. Marta Magdalena Mamaní" },
     { role: "Secretario Académico", name: "Prof. Santiago Milton García" },
   ],
-  phone: "3886014588",
-  phoneUrl: "tel:3886014588",
-  facebookLabel: "Instituto de Educación Superior N11",
-  facebookUrl: "https://www.facebook.com/profile.php?id=100066551990089",
-  address: "Alvear 1151, San Salvador de Jujuy",
+  phone: INSTITUTIONAL_INFO.telefono,
+  phoneUrl: INSTITUTIONAL_INFO.telefonoUrl,
+  facebookLabel: INSTITUTIONAL_INFO.facebook.label,
+  facebookUrl: INSTITUTIONAL_INFO.facebook.url,
+  instagramHandle: INSTITUTIONAL_INFO.instagram.handle,
+  instagramUrl: INSTITUTIONAL_INFO.instagram.url,
+  address: INSTITUTIONAL_INFO.direccion,
 } as const;
 
 export const INSTITUTION_INFO = {
   name: "Instituto de Educación Superior N.° 11",
   motto: "De Jujuy al Mundo",
   offer: "Oferta Educativa 2027: 13 Tecnicaturas Superiores de 3 años con título oficial (Gestión Estatal).",
-  address: "Alvear 1151, San Salvador de Jujuy · Tel.: 3886014588 (solo llamadas).",
-  phone: "3886014588",
-  phoneUrl: "tel:3886014588",
-  enrolment:
-    "Consultá requisitos de ingreso, modalidades de cursado, horarios y períodos de inscripción en los canales oficiales del IES N.° 11 (Facebook oficial y línea 3886014588).",
-  website: "https://www.facebook.com/profile.php?id=100066551990089",
+  address: `${INSTITUTIONAL_INFO.direccion} · Tel.: ${INSTITUTIONAL_INFO.telefono} (solo llamadas).`,
+  phone: INSTITUTIONAL_INFO.telefono,
+  phoneUrl: INSTITUTIONAL_INFO.telefonoUrl,
+  enrolment: `${INSTITUTIONAL_INFO.preinscripcion.titulo}: ${INSTITUTIONAL_INFO.preinscripcion.periodo}. ${INSTITUTIONAL_INFO.preinscripcion.aviso}`,
+  website: INSTITUTIONAL_INFO.facebook.url,
+  instagramHandle: INSTITUTIONAL_INFO.instagram.handle,
+  instagramUrl: INSTITUTIONAL_INFO.instagram.url,
   brochureUrl: INSTITUTIONAL_BROCHURE.pdfUrl,
 };
 
@@ -276,6 +303,7 @@ type ActiveProgramSeed = {
   id: string;
   name: string;
   area: AreaKey;
+  turno: TurnoCursado;
   competencyKey: CompetencyKey;
   interests: InterestVector;
   summary: string;
@@ -298,6 +326,7 @@ function makeActiveProgram(seed: ActiveProgramSeed): ProgramDefinition {
     name: seed.name,
     status: "activa",
     area: seed.area,
+    turno: seed.turno,
     competencyKey: seed.competencyKey,
     competencies: buildSymmetricCompetencyVector(seed.competencyKey),
     summary: seed.summary,
@@ -329,13 +358,15 @@ function makeRetiredProgram(
   graduateRole: string,
   subjects: string[],
   tasks: string[],
-  field: string
+  field: string,
+  turno: TurnoCursado = "Noche"
 ): ProgramDefinition {
   return {
     id,
     name,
     status: "retirada",
     area,
+    turno,
     summary: profile,
     profile,
     professionalProfile: `${profile} ${graduateRole}`,
@@ -362,6 +393,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     id: "ts_acompanamiento_terapeutico",
     name: "TS en Acompañamiento Terapéutico",
     area: "Salud y Atención a las Personas",
+    turno: "Tarde",
     competencyKey: "at",
     interests: V({ R: 1, I: 3, A: 2, S: 5, E: 1, C: 2 }),
     summary:
@@ -431,6 +463,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     id: "ts_administracion_salud",
     name: "TS en Administración de Servicios de Salud",
     area: "Salud y Atención a las Personas",
+    turno: "Tarde",
     competencyKey: "adm_salud",
     interests: V({ I: 2, S: 2, E: 3, C: 5 }),
     summary:
@@ -494,6 +527,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     id: "ts_agente_sanitario",
     name: "TS en Agente Sanitario y Promotor de la Salud",
     area: "Salud y Atención a las Personas",
+    turno: "Noche",
     competencyKey: "aps",
     interests: V({ R: 2, I: 1, S: 5, E: 2, C: 2 }),
     summary:
@@ -561,6 +595,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     id: "ts_enfermeria",
     name: "TS en Enfermería",
     area: "Salud y Atención a las Personas",
+    turno: "Tarde",
     competencyKey: "enfermeria",
     interests: V({ R: 3, I: 2, S: 5, C: 2 }),
     summary:
@@ -624,6 +659,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     id: "ts_estadisticas_salud",
     name: "TS en Estadística de Salud",
     area: "Salud y Atención a las Personas",
+    turno: "Noche",
     competencyKey: "estadistica_salud",
     interests: V({ I: 5, S: 1, E: 1, C: 5 }),
     summary:
@@ -687,6 +723,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     id: "ts_gerontologia",
     name: "TS en Gerontología",
     area: "Salud y Atención a las Personas",
+    turno: "Noche",
     competencyKey: "gerontologia",
     interests: V({ A: 2, S: 5, E: 2, C: 2 }),
     summary:
@@ -755,6 +792,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     id: "ts_laboratorio_analisis_clinico",
     name: "TS en Laboratorio de Análisis Clínicos",
     area: "Salud y Atención a las Personas",
+    turno: "Noche",
     competencyKey: "laboratorio",
     interests: V({ R: 3, I: 5, S: 1, C: 3 }),
     summary:
@@ -819,6 +857,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     id: "ts_desarrollo_software",
     name: "TS en Desarrollo de Software",
     area: "Informática y Tecnología",
+    turno: "Mañana",
     competencyKey: "software",
     interests: V({ R: 2, I: 5, A: 2, E: 2, C: 2 }),
     summary:
@@ -884,6 +923,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     id: "ts_gestion_energias_renovables",
     name: "TS en Gestión de Energías Renovables",
     area: "Energía, Ambiente y Seguridad",
+    turno: "Noche",
     competencyKey: "energias",
     interests: V({ R: 5, I: 4, E: 2, C: 2 }),
     summary:
@@ -946,6 +986,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     id: "ts_seguridad_higiene_laboral",
     name: "TS en Higiene y Seguridad",
     area: "Energía, Ambiente y Seguridad",
+    turno: "Noche",
     competencyKey: "higiene_seguridad",
     interests: V({ R: 4, I: 2, S: 2, E: 1, C: 4 }),
     summary:
@@ -1012,6 +1053,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     id: "ts_cocinas_regionales",
     name: "TS en Cocinas Regionales y Cultura Alimentaria",
     area: "Gastronomía y Cultura Alimentaria",
+    turno: "Mañana",
     competencyKey: "cocinas",
     interests: V({ R: 3, I: 1, A: 4, S: 1, E: 3, C: 1 }),
     summary:
@@ -1076,6 +1118,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     id: "ts_diseno_indumentaria",
     name: "TS en Diseño de Indumentaria",
     area: "Diseño e Indumentaria",
+    turno: "Tarde",
     competencyKey: "indumentaria",
     interests: V({ R: 2, I: 1, A: 5, E: 3, C: 1 }),
     summary:
@@ -1143,6 +1186,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     id: "ts_turismo",
     name: "TS en Turismo",
     area: "Turismo y Servicios",
+    turno: "Tarde",
     competencyKey: "turismo",
     interests: V({ R: 1, I: 1, A: 2, S: 3, E: 5, C: 2 }),
     summary:
@@ -1314,6 +1358,18 @@ export const PROGRAM_BY_NAME: Record<string, ProgramDefinition> = {
 };
 
 export const ACTIVE_PROGRAMS = PROGRAM_CATALOG.filter((p) => p.status === "activa");
+
+export function filterProgramsByAreaAndTurno(
+  programs: readonly ProgramProfile[],
+  area: AreaKey | "ALL",
+  turno: TurnoCursado | "ALL"
+): ProgramProfile[] {
+  return programs.filter((program) => {
+    const matchesArea = area === "ALL" || program.area === area;
+    const matchesTurno = turno === "ALL" || program.turno === turno;
+    return matchesArea && matchesTurno;
+  });
+}
 export const ACTIVE_PROGRAM_IDS = ACTIVE_PROGRAMS.map((p) => p.id);
 export const ACTIVE_PROGRAM_NAMES = ACTIVE_PROGRAMS.map((p) => p.name);
 

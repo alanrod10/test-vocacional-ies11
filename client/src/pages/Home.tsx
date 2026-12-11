@@ -1,6 +1,7 @@
 import {
   ALL_PROGRAMS,
   INSTITUTIONAL_BROCHURE,
+  INSTITUTIONAL_INFO,
   INSTITUTION_INFO,
   PROGRAMS,
   QUESTIONS,
@@ -26,6 +27,7 @@ import {
   InstitutionalContactBanner,
   OfertaEducativa2027Section,
   ProgramDetailModal,
+  TurnoBadge,
 } from "@/components/OfertaEducativa2027Section";
 import { getAreaVisuals } from "@/lib/areaVisuals";
 import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
@@ -36,6 +38,7 @@ import {
   Award,
   BarChart3,
   BookOpen,
+  Calendar,
   Check,
   ChevronRight,
   Clock,
@@ -585,6 +588,28 @@ function Registration({
           <strong className="text-[#0B1B3A] dark:text-slate-100">13 Tecnicaturas Superiores</strong> del{" "}
           <strong className="text-[#0B1B3A] dark:text-slate-100">Instituto de Educación Superior N.° 11</strong> (3 años con título oficial · Gestión estatal) conectan mejor con vos.
         </p>
+
+        {/* Aviso oficial destacado de Preinscripción 2027 */}
+        <div
+          role="note"
+          aria-label="Fechas de Preinscripción 2027"
+          className="mt-5 flex max-w-xl items-start gap-3 rounded-2xl border border-[#1D4ED8]/20 bg-[#F2F7FF] px-4 py-3.5 shadow-2xs dark:border-sky-400/25 dark:bg-[#0F1E3A]"
+        >
+          <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#1D4ED8]/12 text-[#1D4ED8] dark:bg-sky-400/15 dark:text-sky-300">
+            <Calendar size={18} aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <p className="font-display text-sm font-black leading-snug text-[#0B1B3A] dark:text-slate-100 sm:text-[15px]">
+              {INSTITUTIONAL_INFO.preinscripcion.titulo}:{" "}
+              <span className="text-[#1D4ED8] dark:text-sky-300">
+                {INSTITUTIONAL_INFO.preinscripcion.periodo}
+              </span>
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              El cronograma y los requisitos se informarán en los próximos días por nuestros canales oficiales.
+            </p>
+          </div>
+        </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-2.5 text-xs font-bold text-[#0F2B5B] dark:text-slate-200">
           <span className="ies-card inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2">
@@ -1283,6 +1308,7 @@ function ResultStep({
               <span className="inline-flex items-center rounded-xl bg-white/20 px-3 py-2 text-xs font-extrabold text-sky-100 sm:text-sm">
                 {getAffinityBand(result.winner.score)}
               </span>
+              <TurnoBadge turno={profile.turno} variant="onDark" />
               <span className="inline-flex items-center rounded-xl bg-white/12 px-3 py-2 text-xs font-bold text-sky-200">
                 {profile.duration}
               </span>
@@ -1435,7 +1461,7 @@ function ResultStep({
                         className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${itemVisuals.barGradient}`}
                       />
                     )}
-                    <div className="mb-2 flex items-start justify-between gap-2 text-sm font-bold">
+                    <div className="mb-2 flex flex-wrap items-start justify-between gap-2 text-sm font-bold">
                       <span className="text-[#0B1B3A] dark:text-slate-100">
                         <span
                           className={`mr-1.5 font-black ${
@@ -1448,7 +1474,8 @@ function ResultStep({
                         </span>
                         {splitName(item.program)}
                       </span>
-                      <span className="flex shrink-0 items-center gap-1.5">
+                      <span className="flex shrink-0 flex-wrap items-center gap-1.5">
+                        {itemProfile && <TurnoBadge turno={itemProfile.turno} size="xs" />}
                         <span className="rounded-lg bg-[#EAF2FF] px-2 py-0.5 text-xs font-extrabold text-[#1D4ED8] dark:bg-sky-500/20 dark:text-sky-300">
                           {band}
                         </span>
@@ -1552,6 +1579,7 @@ function ResultStep({
                         <span className="rounded-full bg-[#EAF2FF] px-2.5 py-1 text-xs font-extrabold text-[#1D4ED8] dark:bg-sky-500/20 dark:text-sky-300">
                           {row.band}
                         </span>
+                        <TurnoBadge turno={row.turno} size="xs" />
                         {row.isTie && (
                           <span className="rounded-full border border-amber-300/70 bg-amber-50 px-2 py-0.5 text-xs font-extrabold text-amber-800 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-300">
                             Empate
@@ -1683,6 +1711,7 @@ function ResultStep({
                           <span className="inline-flex rounded-full bg-[#EAF2FF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1D4ED8] dark:bg-sky-500/20 dark:text-sky-300">
                             {row.band}
                           </span>
+                          <TurnoBadge turno={row.turno} size="xs" />
                           {row.isTie && (
                             <span className="inline-flex rounded-full border border-amber-300/70 bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-800 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-300">
                               Empate
@@ -1908,6 +1937,9 @@ const SocialResultCard = React.forwardRef<
           <span className="inline-flex items-center rounded-full bg-white/20 px-6 py-3 text-3xl font-extrabold text-[#d8efff]">
             {affinityBand}
           </span>
+          <span className="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-6 py-3 text-3xl font-extrabold text-white">
+            Turno {profile.turno}
+          </span>
           {isTie && (
             <span className="inline-flex items-center rounded-full bg-[#ffe082] px-6 py-3 text-3xl font-extrabold text-[#5c3e00]">
               Empate en 1.er lugar
@@ -1923,10 +1955,10 @@ const SocialResultCard = React.forwardRef<
       </div>
       <div className="relative border-t border-white/25 pt-8">
         <p className="text-2xl font-bold text-[#bfe8ff]">
-          Instituto de Educación Superior N.° 11 · Jujuy · Tel. {INSTITUTION_INFO.phone}
+          Instituto de Educación Superior N.° 11 · Jujuy · Tel. {INSTITUTION_INFO.phone} · IG {INSTITUTIONAL_INFO.instagram.handle}
         </p>
         <p className="mt-2 text-xl text-[#d8efff]">
-          13 Tecnicaturas Superiores · 3 años con título oficial · Gestión estatal
+          {INSTITUTIONAL_INFO.preinscripcion.titulo}: {INSTITUTIONAL_INFO.preinscripcion.periodo} · 13 Tecnicaturas Superiores (Gestión estatal)
         </p>
       </div>
     </div>

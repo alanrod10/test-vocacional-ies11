@@ -1,4 +1,4 @@
-import { INSTITUTION_INFO, PROGRAMS, type ProgramProfile } from "@shared/vocational";
+import { INSTITUTIONAL_INFO, INSTITUTION_INFO, PROGRAMS, type ProgramProfile } from "@shared/vocational";
 import { detectTies, getAffinityBand } from "./affinityBands";
 
 type RankingItem = { program: string; score: number; area: string };
@@ -101,9 +101,12 @@ export async function downloadVocationalReport(report: VocationalReport) {
   const winnerTie = ties[0] && report.topThree[0]?.score === report.topThree[1]?.score;
   const winnerTieNote = winnerTie ? " · [Empate en 1.er lugar]" : "";
 
+  const winnerTurno = report.profile.turno ?? PROGRAMS[report.winner.program]?.turno;
+
   const metadataParts = [
     `Área oficial: ${report.winner.area}`,
     `Nivel: ${getAffinityBand(report.winner.score)}${winnerTieNote}`,
+    ...(winnerTurno ? [`Turno ${winnerTurno}`] : []),
     `Duración: ${report.profile.duration ?? "3 años · Título oficial"}`,
     ...(report.profile.curriculum?.totalHoursLabel
       ? [`Carga horaria: ${report.profile.curriculum.totalHoursLabel}`]
@@ -146,7 +149,8 @@ export async function downloadVocationalReport(report: VocationalReport) {
   report.topThree.forEach((item, index) => {
     const tieTag = ties[index] ? " · [Empate]" : "";
     const linkedProfile = PROGRAMS[item.program];
-    const headerLine = `${index + 1}. ${item.program.replace("TS en ", "")} — ${getAffinityBand(item.score)}${tieTag}`;
+    const turnoTag = linkedProfile?.turno ? ` · Turno ${linkedProfile.turno}` : "";
+    const headerLine = `${index + 1}. ${item.program.replace("TS en ", "")} — ${getAffinityBand(item.score)}${turnoTag}${tieTag}`;
     const detailLine = linkedProfile
       ? `Área: ${item.area} | Materias troncales: ${linkedProfile.subjects.slice(0, 2).join(", ")} | Salida laboral: ${linkedProfile.field}`
       : `Área: ${item.area}`;
@@ -163,10 +167,18 @@ export async function downloadVocationalReport(report: VocationalReport) {
     );
   }
 
-  addTitle("Información institucional y contacto · Oferta Educativa 2027");
+  addTitle("Información institucional, preinscripción y contacto · Oferta 2027");
   addText(`${INSTITUTION_INFO.name} («${INSTITUTION_INFO.motto ?? "De Jujuy al Mundo"}»). ${INSTITUTION_INFO.offer}`);
-  addText(`Dirección y contacto oficial: ${INSTITUTION_INFO.address} · Facebook oficial: ${INSTITUTION_INFO.website}`);
-  addText(`${INSTITUTION_INFO.enrolment}`);
+  addText(
+    `${INSTITUTIONAL_INFO.preinscripcion.titulo}: ${INSTITUTIONAL_INFO.preinscripcion.periodo}. ${INSTITUTIONAL_INFO.preinscripcion.aviso}`,
+    true,
+    9
+  );
+  addText(
+    `Dirección y canales oficiales: ${INSTITUTIONAL_INFO.direccion} · Tel. ${INSTITUTIONAL_INFO.telefono} (solo llamadas) · Facebook: ${INSTITUTIONAL_INFO.facebook.url} · Instagram: ${INSTITUTIONAL_INFO.instagram.handle} (${INSTITUTIONAL_INFO.instagram.url})`,
+    false,
+    8.5
+  );
   addText(
     "Este informe orienta la exploración vocacional a partir de tus intereses en situaciones reales. Podés descargar los planes de estudio completos (PDF) de las 13 carreras desde la plataforma web.",
     false,

@@ -17,8 +17,11 @@ describe("comparación de afinidades principales (Oferta 2027)", () => {
       band: "Afinidad Alta",
       isTie: false,
       area: "Informática y Tecnología",
+      turno: "Mañana",
       pdfUrl: "/oferta-2027/desarrollo-de-software.pdf",
     });
+    expect(rows[1].turno).toBe("Noche");
+    expect(rows[2].turno).toBe("Noche");
     expect(
       rows.every(
         (row) =>
