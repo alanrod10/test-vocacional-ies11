@@ -367,7 +367,16 @@ export function InstitutionalContactBanner() {
             <strong>{INSTITUTIONAL_INFO.preinscripcion.titulo}:</strong>{" "}
             {INSTITUTIONAL_INFO.preinscripcion.periodo}. {INSTITUTIONAL_INFO.preinscripcion.aviso}{" "}
             Comunicate con el <strong>Instituto de Educación Superior N.° 11</strong> (
-            {INSTITUTIONAL_INFO.direccion}) por nuestros canales oficiales.
+            <a
+              href={INSTITUTIONAL_INFO.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Abrir ubicación del IES N.° 11 en Google Maps"
+              className="underline decoration-sky-300/60 underline-offset-2 transition-colors hover:text-white hover:decoration-white"
+            >
+              {INSTITUTIONAL_INFO.direccion}
+            </a>
+            ) por nuestros canales oficiales.
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2.5">
@@ -822,7 +831,17 @@ export function OfertaEducativa2027Section({
                 {INSTITUTIONAL_BROCHURE.vision}
               </p>
               <p className="mt-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Sede central: {INSTITUTIONAL_BROCHURE.address} · Línea directa:{" "}
+                Sede central:{" "}
+                <a
+                  href={INSTITUTIONAL_INFO.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Abrir ubicación del IES N.° 11 en Google Maps"
+                  className="underline-offset-2 transition-colors hover:text-[#1D4ED8] hover:underline dark:hover:text-sky-300"
+                >
+                  {INSTITUTIONAL_BROCHURE.address}
+                </a>{" "}
+                · Línea directa:{" "}
                 <Phone size={12} className="inline" /> {INSTITUTIONAL_BROCHURE.phone}.
               </p>
             </div>

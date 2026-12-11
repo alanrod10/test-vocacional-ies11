@@ -312,6 +312,7 @@ describe("motor vocacional — Oferta Educativa 2027 (13 TS · 26 situaciones)",
     expect(INSTITUTIONAL_INFO.preinscripcion.periodo).toBe("Del 14 al 29 de diciembre");
     expect(INSTITUTIONAL_INFO.preinscripcion.aviso).toContain("próximos días");
     expect(INSTITUTIONAL_INFO.direccion).toContain("Alvear 1151");
+    expect(INSTITUTIONAL_INFO.mapsUrl).toBe("https://maps.app.goo.gl/oKueb8FwJAL14fZn9");
     expect(INSTITUTIONAL_INFO.telefono).toBe("3886014588");
     expect(INSTITUTIONAL_INFO.telefonoUrl).toBe("tel:3886014588");
     expect(INSTITUTIONAL_INFO.facebook.url).toContain("facebook.com");

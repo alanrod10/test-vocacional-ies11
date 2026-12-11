@@ -175,6 +175,7 @@ export const INSTITUTIONAL_INFO = {
     aviso: "El cronograma y los requisitos se informarán en los próximos días.",
   },
   direccion: "Alvear 1151, Centro, San Salvador de Jujuy",
+  mapsUrl: "https://maps.app.goo.gl/oKueb8FwJAL14fZn9",
   telefono: "3886014588",
   telefonoUrl: "tel:3886014588",
   facebook: {
@@ -238,6 +239,7 @@ export const INSTITUTIONAL_BROCHURE = {
   instagramHandle: INSTITUTIONAL_INFO.instagram.handle,
   instagramUrl: INSTITUTIONAL_INFO.instagram.url,
   address: INSTITUTIONAL_INFO.direccion,
+  mapsUrl: INSTITUTIONAL_INFO.mapsUrl,
 } as const;
 
 export const INSTITUTION_INFO = {
@@ -251,6 +253,7 @@ export const INSTITUTION_INFO = {
   website: INSTITUTIONAL_INFO.facebook.url,
   instagramHandle: INSTITUTIONAL_INFO.instagram.handle,
   instagramUrl: INSTITUTIONAL_INFO.instagram.url,
+  mapsUrl: INSTITUTIONAL_INFO.mapsUrl,
   brochureUrl: INSTITUTIONAL_BROCHURE.pdfUrl,
 };
 

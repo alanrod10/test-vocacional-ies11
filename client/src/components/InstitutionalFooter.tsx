@@ -20,10 +20,16 @@ export function InstitutionalFooter() {
 
         {/* Datos y canales oficiales */}
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-200">
-          <span className="inline-flex items-center gap-1.5 text-slate-300">
+          <a
+            href={INSTITUTIONAL_INFO.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Abrir ubicación del IES N.° 11 en Google Maps"
+            className="inline-flex items-center gap-1.5 text-slate-200 underline-offset-4 transition-colors hover:text-white hover:underline"
+          >
             <MapPin size={13} className="shrink-0 text-sky-300/90" aria-hidden="true" />
             {INSTITUTIONAL_INFO.direccion}
-          </span>
+          </a>
           <a
             href={INSTITUTIONAL_INFO.telefonoUrl}
             className="inline-flex items-center gap-1.5 text-slate-200 underline-offset-4 transition-colors hover:text-white hover:underline"
