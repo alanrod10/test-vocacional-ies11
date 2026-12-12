@@ -111,9 +111,9 @@ export function CurriculumTabs({
   const prefersReducedMotion = useReducedMotion();
 
   const years = [
-    { key: "year1" as const, label: "1.º Año", items: curriculum.year1 },
-    { key: "year2" as const, label: "2.º Año", items: curriculum.year2 },
-    { key: "year3" as const, label: "3.º Año", items: curriculum.year3 },
+    { key: "year1" as const, label: "1.° año", items: curriculum.year1 },
+    { key: "year2" as const, label: "2.° año", items: curriculum.year2 },
+    { key: "year3" as const, label: "3.° año", items: curriculum.year3 },
   ];
 
   const currentItems = curriculum[activeYear] ?? [];
@@ -127,7 +127,7 @@ export function CurriculumTabs({
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
         <div>
           <p className="font-display text-sm font-extrabold text-[#0B1B3A] dark:text-slate-100">
-            Estructura Curricular Oficial ({totalSubjects} espacios)
+            Estructura curricular oficial ({totalSubjects} espacios curriculares)
           </p>
           {curriculum.totalHoursLabel && (
             <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
@@ -207,7 +207,7 @@ export function ProgramDetailModal({
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#040914]/70 p-3 backdrop-blur-md sm:p-6"
           role="dialog"
           aria-modal="true"
-          aria-label={`Plan de estudios de ${program.name}`}
+          aria-label={`Plan de estudios de Tecnicatura Superior en ${program.name.replace(/^TS en /, "")}`}
           onClick={onClose}
         >
           {(() => {
@@ -234,8 +234,11 @@ export function ProgramDetailModal({
                       {program.area}
                     </span>
                     <h3 className="mt-2.5 font-display text-2xl font-black leading-tight text-[#0B1B3A] dark:text-slate-100 sm:text-3xl">
-                      {program.name}
+                      {program.name.replace(/^TS en /, "")}
                     </h3>
+                    <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-sky-400">
+                      Tecnicatura Superior · Título oficial
+                    </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
                       <TurnoBadge turno={program.turno} />
                       <span className="inline-flex items-center gap-1 rounded-lg bg-[#EAF2FF] px-2.5 py-1 text-[#1D4ED8] dark:bg-sky-500/15 dark:text-sky-300">
@@ -278,7 +281,7 @@ export function ProgramDetailModal({
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <div className="ies-surface-subtle rounded-2xl p-4">
                     <p className="mb-2 text-xs font-black uppercase tracking-wider text-[#1D4ED8] dark:text-sky-400">
-                      Alcances y qué harás al egresar
+                      Alcances y tareas profesionales
                     </p>
                     <ul className="space-y-2">
                       {program.tasks.map((task) => (
@@ -322,12 +325,12 @@ export function ProgramDetailModal({
                       className="ies-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-display text-xs font-extrabold sm:text-sm"
                     >
                       <Download size={16} />
-                      Descargar PDF oficial de la carrera ({program.pdfSizeLabel})
+                      Descargar PDF ({program.pdfSizeLabel})
                     </a>
                     <a
                       href={program.pdfUrl}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 font-display text-xs font-extrabold text-[#1D4ED8] transition hover:border-[#1D4ED8]/40 hover:bg-[#EAF2FF] dark:border-slate-700/70 dark:bg-[#152544] dark:text-sky-300 dark:hover:border-sky-400/50 dark:hover:bg-[#1c3259] sm:text-sm"
                     >
                       <ExternalLink size={16} />
@@ -489,7 +492,7 @@ export function OfertaEducativa2027Section({
               </span>
               <div>
                 <p className="font-display text-sm font-black text-white">
-                  Cuadernillo Institucional Completo
+                  Cuadernillo institucional completo
                 </p>
                 <p className="text-xs text-sky-200">
                   Oferta Educativa 2027 · PDF ({INSTITUTIONAL_BROCHURE.pdfSizeLabel})
@@ -508,11 +511,11 @@ export function OfertaEducativa2027Section({
               <a
                 href={INSTITUTIONAL_BROCHURE.pdfUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/30 bg-white/5 px-3.5 py-2.5 font-display text-xs font-bold text-white transition hover:bg-white/15 active:scale-[0.985]"
               >
                 <ExternalLink size={14} />
-                Abrir online
+                Abrir PDF
               </a>
             </div>
           </div>
@@ -532,7 +535,7 @@ export function OfertaEducativa2027Section({
             }`}
           >
             <BookOpen size={16} />
-            13 Carreras y Planes de Estudio
+            13 carreras y planes de estudio
           </button>
           <button
             type="button"
@@ -544,7 +547,7 @@ export function OfertaEducativa2027Section({
             }`}
           >
             <Building2 size={16} />
-            Sobre el IES N.° 11 y Contacto
+            Sobre el IES N.° 11 y contacto
           </button>
         </div>
 
@@ -555,7 +558,7 @@ export function OfertaEducativa2027Section({
             className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#1D4ED8]/20 bg-[#EAF2FF] px-4 py-2 text-xs font-extrabold text-[#1D4ED8] transition hover:bg-[#dceaff] dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25 sm:text-sm"
           >
             <Sparkles size={15} />
-            ¿No sabés cuál elegir? Hacé el test en 3 min
+            ¿No sabés cuál elegir? Hacé el test en 3 minutos
           </button>
         )}
       </div>
@@ -565,12 +568,13 @@ export function OfertaEducativa2027Section({
           {/* Filtros por las 6 Áreas Oficiales */}
           <div
             className="mt-5 flex flex-wrap gap-2"
-            role="tablist"
+            role="group"
             aria-label="Filtrar por área oficial"
           >
             <button
               type="button"
               onClick={() => setSelectedArea("ALL")}
+              aria-pressed={selectedArea === "ALL"}
               className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-extrabold transition-all duration-150 ${
                 selectedArea === "ALL"
                   ? "border-[#0F2B5B] bg-[#0F2B5B] text-white shadow-xs dark:border-sky-400 dark:bg-[#2563EB]"
@@ -587,6 +591,7 @@ export function OfertaEducativa2027Section({
                   key={area}
                   type="button"
                   onClick={() => setSelectedArea(area)}
+                  aria-pressed={isSelected}
                   className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-extrabold transition-all duration-150 ${
                     isSelected
                       ? "text-white shadow-xs"
@@ -716,7 +721,7 @@ export function OfertaEducativa2027Section({
                       {prog.name.replace(/^TS en /, "")}
                     </h3>
                     <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-sky-400">
-                      Tecnicatura Superior · Título Oficial
+                      Tecnicatura Superior · Título oficial
                     </p>
 
                     <p className="mt-3 line-clamp-4 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
@@ -733,7 +738,7 @@ export function OfertaEducativa2027Section({
                         </span>
                       ))}
                       <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:bg-[#152544] dark:text-slate-300">
-                        {totalSubjects} materias (1.º a 3.º año)
+                        {totalSubjects} materias (1.° a 3.° año)
                       </span>
                       {prog.curriculum.totalHoursLabel && (
                         <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
@@ -755,7 +760,7 @@ export function OfertaEducativa2027Section({
                       className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#EAF2FF] px-3.5 py-2 font-display text-xs font-extrabold text-[#1D4ED8] transition hover:bg-[#1D4ED8] hover:text-white active:scale-[0.985] dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-[#2563EB] dark:hover:text-white"
                     >
                       <BookOpen size={15} />
-                      Ver Plan de Estudios (1.º, 2.º y 3.º Año)
+                      Ver plan de estudios (1.°, 2.° y 3.° año)
                     </button>
 
                     <div className="grid grid-cols-2 gap-2">
@@ -770,7 +775,7 @@ export function OfertaEducativa2027Section({
                       <a
                         href={prog.pdfUrl}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-[#1D4ED8] transition hover:border-[#1D4ED8]/50 hover:bg-[#F2F7FF] dark:border-slate-700/70 dark:bg-[#152544] dark:text-sky-300 dark:hover:border-sky-400/50 dark:hover:bg-[#1c3259]"
                       >
                         <ExternalLink size={13} />
@@ -790,7 +795,7 @@ export function OfertaEducativa2027Section({
           <div className="grid gap-5 lg:grid-cols-2">
             <div className="ies-card rounded-[1.85rem] p-6 sm:p-7">
               <span className="inline-flex items-center gap-2 rounded-xl bg-[#0F2B5B] px-3 py-1 text-xs font-black uppercase tracking-wider text-white dark:bg-[#2563EB]">
-                <GraduationCap size={15} /> {INSTITUTIONAL_BROCHURE.motto}
+                <GraduationCap size={15} /> «{INSTITUTIONAL_BROCHURE.motto}»
               </span>
               <h3 className="mt-3 font-display text-lg font-black text-[#0B1B3A] dark:text-slate-100">
                 {INSTITUTIONAL_BROCHURE.headline}
@@ -802,7 +807,7 @@ export function OfertaEducativa2027Section({
 
             <div className="ies-card rounded-[1.85rem] p-6 sm:p-7">
               <span className="inline-flex items-center gap-2 rounded-xl bg-[#EAF2FF] px-3 py-1 text-xs font-black uppercase tracking-wider text-[#1D4ED8] dark:bg-sky-500/15 dark:text-sky-300">
-                <Building2 size={15} /> Nuestra Historia e Identidad
+                <Building2 size={15} /> Nuestra historia e identidad
               </span>
               <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 {INSTITUTIONAL_BROCHURE.history}
@@ -816,7 +821,7 @@ export function OfertaEducativa2027Section({
           <div className="grid gap-5 lg:grid-cols-2">
             <div className="ies-card rounded-[1.85rem] p-6 sm:p-7">
               <span className="inline-flex items-center gap-2 rounded-xl bg-[#EAF2FF] px-3 py-1 text-xs font-black uppercase tracking-wider text-[#1D4ED8] dark:bg-sky-500/15 dark:text-sky-300">
-                <Award size={15} /> Nuestra Misión
+                <Award size={15} /> Nuestra misión
               </span>
               <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 {INSTITUTIONAL_BROCHURE.mission}
@@ -825,7 +830,7 @@ export function OfertaEducativa2027Section({
 
             <div className="ies-card rounded-[1.85rem] p-6 sm:p-7">
               <span className="inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-1 text-xs font-black uppercase tracking-wider text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
-                <Sparkles size={15} /> Nuestra Visión
+                <Sparkles size={15} /> Nuestra visión
               </span>
               <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 {INSTITUTIONAL_BROCHURE.vision}
@@ -860,7 +865,7 @@ export function OfertaEducativa2027Section({
               <div className="mb-4 flex items-center gap-2.5">
                 <HeartHandshake className="text-[#1D4ED8] dark:text-sky-400" size={20} />
                 <h3 className="font-display text-lg font-black text-[#0B1B3A] dark:text-slate-100">
-                  Nuestros Valores Institucionales
+                  Nuestros valores institucionales
                 </h3>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -882,7 +887,7 @@ export function OfertaEducativa2027Section({
               <div className="mb-4 flex items-center gap-2.5">
                 <Users className="text-[#1D4ED8] dark:text-sky-400" size={20} />
                 <h3 className="font-display text-lg font-black text-[#0B1B3A] dark:text-slate-100">
-                  Equipo de Gestión · IES N.° 11
+                  Equipo de gestión · IES N.° 11
                 </h3>
               </div>
               <ul className="space-y-2.5">

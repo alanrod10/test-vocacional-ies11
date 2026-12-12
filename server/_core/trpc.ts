@@ -16,7 +16,7 @@ const requireViewer = t.middleware(async (opts) => {
   if (!ctx.adminUser) {
     throw new TRPCError({
       code: "UNAUTHORIZED",
-      message: "Se requiere iniciar sesión en el panel de administración.",
+      message: "Iniciá sesión en el panel de coordinación para continuar.",
     });
   }
 
@@ -35,14 +35,14 @@ const requireAdmin = t.middleware(async (opts) => {
   if (!ctx.adminUser) {
     throw new TRPCError({
       code: "UNAUTHORIZED",
-      message: "Se requiere iniciar sesión en el panel de administración.",
+      message: "Iniciá sesión en el panel de coordinación para continuar.",
     });
   }
 
   if (ctx.adminUser.role !== "admin") {
     throw new TRPCError({
       code: "FORBIDDEN",
-      message: "Se requieren permisos de administrador (rol admin) para realizar esta acción.",
+      message: "Esta acción requiere permisos de administrador.",
     });
   }
 

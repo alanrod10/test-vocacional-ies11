@@ -32,6 +32,7 @@ export function InstitutionalFooter() {
           </a>
           <a
             href={INSTITUTIONAL_INFO.telefonoUrl}
+            aria-label={`Llamar al IES N.° 11 (${INSTITUTIONAL_INFO.telefono})`}
             className="inline-flex items-center gap-1.5 text-slate-200 underline-offset-4 transition-colors hover:text-white hover:underline"
           >
             <Phone size={13} className="shrink-0 text-sky-300/90" aria-hidden="true" />
@@ -41,6 +42,7 @@ export function InstitutionalFooter() {
             href={INSTITUTIONAL_INFO.facebook.url}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="Abrir Facebook oficial del IES N.° 11"
             className="inline-flex items-center gap-1.5 text-slate-200 underline-offset-4 transition-colors hover:text-white hover:underline"
           >
             <ExternalLink size={13} className="shrink-0 text-sky-300/90" aria-hidden="true" />
@@ -50,6 +52,7 @@ export function InstitutionalFooter() {
             href={INSTITUTIONAL_INFO.instagram.url}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={`Abrir Instagram oficial del IES N.° 11 (${INSTITUTIONAL_INFO.instagram.handle})`}
             className="inline-flex items-center gap-1.5 text-slate-200 underline-offset-4 transition-colors hover:text-white hover:underline"
           >
             <Instagram size={13} className="shrink-0 text-sky-300/90" aria-hidden="true" />

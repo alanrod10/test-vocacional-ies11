@@ -15,7 +15,9 @@ export default function AdminLogin() {
   const meQuery = trpc.adminAuth.me.useQuery();
   const loginMutation = trpc.adminAuth.login.useMutation({
     onSuccess: async (data) => {
-      toast.success(`Bienvenido, ${data.user.username} (${data.user.role})`);
+      toast.success(
+        `Sesión iniciada: ${data.user.username} (${data.user.role === "admin" ? "administrador" : "visualizador"}).`
+      );
       await utils.adminAuth.me.invalidate();
       setLocation("/admin");
     },
@@ -38,7 +40,7 @@ export default function AdminLogin() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !password) {
-      toast.error("Por favor completá todos los campos.");
+      toast.error("Completá el usuario y la contraseña para continuar.");
       return;
     }
     loginMutation.mutate({ username: username.trim(), password });
@@ -53,7 +55,7 @@ export default function AdminLogin() {
             onClick={() => setLocation("/")}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-2.5 text-xs font-extrabold text-slate-600 transition hover:bg-slate-100 hover:text-[#0B1B3A] dark:text-slate-300 dark:hover:bg-[#152544] dark:hover:text-white"
           >
-            <ArrowLeft size={15} /> Volver al Test Vocacional
+            <ArrowLeft size={15} /> Volver al test público
           </button>
           <ThemeToggle />
         </div>
@@ -78,7 +80,7 @@ export default function AdminLogin() {
           <div className="ies-card mt-8 rounded-3xl p-7 sm:p-9">
             <div className="ies-surface-subtle mb-6 flex items-center gap-2.5 rounded-2xl p-3.5 text-xs font-semibold text-[#0F2B5B] dark:text-sky-200">
               <ShieldCheck size={18} className="shrink-0 text-[#1D4ED8] dark:text-sky-400" />
-              <span>Acceso restringido para coordinadores y visualizadores.</span>
+              <span>Acceso exclusivo para perfiles autorizados de coordinación y consulta.</span>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
@@ -101,7 +103,7 @@ export default function AdminLogin() {
                     required
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="ej. admin"
+                    placeholder="Ej.: coord_ies11"
                     className="ies-input w-full rounded-xl py-3 pl-11 pr-4 text-sm font-bold outline-none"
                   />
                 </div>
@@ -143,7 +145,7 @@ export default function AdminLogin() {
                     Iniciando sesión…
                   </>
                 ) : (
-                  "Ingresar al Panel"
+                  "Ingresar al panel"
                 )}
               </button>
             </form>
@@ -154,7 +156,7 @@ export default function AdminLogin() {
                 onClick={() => setLocation("/")}
                 className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-500 transition hover:text-[#1D4ED8] dark:text-slate-400 dark:hover:text-sky-300"
               >
-                <ArrowLeft size={14} /> Volver al Test Vocacional
+                <ArrowLeft size={14} /> Volver al test público
               </button>
             </div>
           </div>

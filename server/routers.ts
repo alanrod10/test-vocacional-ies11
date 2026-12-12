@@ -72,7 +72,7 @@ const strictSelectionsRecordSchema = z
       if (candidate === undefined) {
         ctx.addIssue({
           code: "custom",
-          message: `Falta la respuesta para la actividad ${question.id}.`,
+          message: `Falta la respuesta para la situación ${question.id}.`,
         });
         return z.NEVER;
       }
@@ -80,7 +80,7 @@ const strictSelectionsRecordSchema = z
       if (!parsedOption.success) {
         ctx.addIssue({
           code: "custom",
-          message: `Valor de opción inválido para la actividad ${question.id}.`,
+          message: `Opción no válida para la situación ${question.id}.`,
         });
         return z.NEVER;
       }
@@ -95,10 +95,10 @@ const assessmentInput = z.object({
   age: z.number().int().min(13).max(99).optional(),
   ageGroup: z.enum(["13-15", "16-18", "19-25", "26+"]).optional(),
   sex: z.enum(["Femenino", "Masculino", "Otro / Prefiero no decir"]),
-  studyIntent: z.string().trim().min(2).max(100).default("Explorar la oferta académica del IES N.° 11"),
+  studyIntent: z.string().trim().min(2).max(100).default("Explorar la Oferta Educativa 2027 del IES N.° 11"),
   locality: z.string().trim().min(2).max(120),
   educationStatus: z.string().trim().min(2).max(100),
-  dataConsent: z.boolean().refine((value) => value, "Necesitamos tu consentimiento para guardar el resultado."),
+  dataConsent: z.boolean().refine((value) => value, "Marcá la casilla de consentimiento para continuar."),
   selections: z.union([
     strictSelectionsRecordSchema,
     z.array(z.number().int().min(0).max(3)).length(QUESTIONS.length),
@@ -431,7 +431,7 @@ export const appRouter = router({
 
   adminAuth: router({
     login: publicProcedure
-      .input(z.object({ username: z.string().trim().min(1, "El usuario es obligatorio"), password: z.string().min(1, "La contraseña es obligatoria") }))
+      .input(z.object({ username: z.string().trim().min(1, "Ingresá tu usuario."), password: z.string().min(1, "Ingresá tu contraseña.") }))
       .mutation(async ({ input, ctx }) => {
         enforceAdminRateLimit(ctx.req, "admin_login");
         await ensureInitialAdminSeeded();
@@ -483,7 +483,7 @@ export const appRouter = router({
       if (!hasScorableSignal(normalizedSelections)) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "Para calcular una afinidad, elegí al menos una actividad que te represente.",
+          message: "Elegí al menos una situación que despierte tu interés para calcular tu afinidad vocacional.",
         });
       }
       const scores = scoreSelections(normalizedSelections);

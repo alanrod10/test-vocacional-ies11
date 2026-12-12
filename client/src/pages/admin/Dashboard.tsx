@@ -74,11 +74,11 @@ export default function AdminDashboard() {
   const createResetChallenge = trpc.vocational.createResetChallenge.useMutation();
   const resetResults = trpc.vocational.reset.useMutation({
     onSuccess: (data) => {
-      toast.success(`Se reiniciaron las métricas. Registros eliminados: ${data.deleted}`);
+      toast.success(`Métricas reiniciadas. Registros eliminados: ${data.deleted}.`);
       analytics.refetch();
     },
     onError: (err) => {
-      toast.error(err.message || "Error al reiniciar métricas.");
+      toast.error(err.message || "No se pudieron reiniciar las métricas.");
     },
   });
 
@@ -88,7 +88,7 @@ export default function AdminDashboard() {
       analytics.refetch();
     },
     onError: (err) => {
-      toast.error(err.message || "Error al eliminar la evaluación.");
+      toast.error(err.message || "No se pudo eliminar la evaluación.");
     },
   });
 
@@ -190,23 +190,23 @@ export default function AdminDashboard() {
     }
 
     const firstConfirm = window.confirm(
-      "Primera confirmación: ¿estás seguro de reiniciar TODOS los resultados acumulados?"
+      "Primera confirmación: ¿confirmás el reinicio de TODOS los resultados acumulados? A continuación se descargará una copia de respaldo obligatoria."
     );
     if (!firstConfirm) return;
 
     try {
       // 1. Descargar copia de respaldo obligatoria
-      toast.info("Descargando copia de seguridad obligatoria antes de reiniciar…");
+      toast.info("Descargando copia de respaldo obligatoria antes de reiniciar…");
       const backup = await exportCsv.mutateAsync({ table: "evaluations" });
       saveCsvFile(backup);
-      toast.success("Copia de seguridad guardada.");
+      toast.success("Copia de respaldo descargada.");
 
       // 2. Generar challenge de reinicio
       const { challenge } = await createResetChallenge.mutateAsync();
 
       // 3. Segunda confirmación definitiva
       const secondConfirm = window.confirm(
-        "Segunda confirmación: la copia de seguridad ya fue descargada. ¿Confirmás la eliminación permanente de todas las evaluaciones?"
+        "Segunda confirmación: la copia de respaldo ya se descargó. ¿Confirmás la eliminación permanente de todas las evaluaciones registradas?"
       );
       if (secondConfirm) {
         await resetResults.mutateAsync({
@@ -273,7 +273,7 @@ export default function AdminDashboard() {
             />
             <div>
               <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#1D4ED8] dark:text-sky-400 sm:text-[11px]">
-                Panel de Coordinación e Investigación
+                Panel de coordinación e investigación
               </p>
               <h1 className="font-display text-base font-black tracking-tight text-[#0B1B3A] dark:text-slate-100 sm:text-lg">
                 IES N.° 11 · Jujuy
@@ -286,23 +286,25 @@ export default function AdminDashboard() {
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
               <span>{currentUser.username}</span>
               <span className="rounded-md bg-[#0F2B5B] px-1.5 py-0.5 text-[10px] uppercase text-white dark:bg-[#2563EB]">
-                {currentUser.role}
+                {currentUser.role === "admin" ? "Admin" : "Visualizador"}
               </span>
             </div>
 
             <button
               onClick={() => setLocation("/")}
+              aria-label="Ir al test público"
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/90 px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-[#1D4ED8]/40 hover:bg-[#F2F7FF] hover:text-[#0B1B3A] dark:border-slate-700/70 dark:bg-[#101D36]/90 dark:text-slate-300 dark:hover:border-sky-400/50 dark:hover:bg-[#152544] dark:hover:text-white"
             >
-              <ArrowLeft size={14} /> <span className="hidden sm:inline">Ir al Test Público</span>
+              <ArrowLeft size={14} /> <span className="hidden sm:inline">Ir al test público</span>
             </button>
 
             <button
               onClick={() => logoutMutation.mutate()}
               disabled={logoutMutation.isPending}
+              aria-label="Cerrar sesión"
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-red-200/80 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-100 dark:border-red-400/25 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25"
             >
-              <LogOut size={14} /> <span className="hidden sm:inline">Cerrar Sesión</span>
+              <LogOut size={14} /> <span className="hidden sm:inline">Cerrar sesión</span>
             </button>
 
             <ThemeToggle />
@@ -318,10 +320,10 @@ export default function AdminDashboard() {
               <BarChart3 size={14} />
               {HISTORICAL_ARCHIVE.enabled
                 ? "Archivo histórico"
-                : `En vivo ${analytics.isFetching ? "· Actualizando" : ""}`}
+                : `En vivo${analytics.isFetching ? " · Actualizando" : ""}`}
             </p>
             <h2 className="font-display text-3xl font-black tracking-[-0.045em] text-[#0B1B3A] dark:text-slate-100 sm:text-5xl">
-              Métricas y Estadísticas
+              Métricas y estadísticas
             </h2>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
               Resultados agrupados de evaluaciones vocacionales del IES N.° 11.
@@ -358,7 +360,7 @@ export default function AdminDashboard() {
                       />
                       <div className="ies-card absolute right-0 top-full z-20 mt-2 w-72 rounded-2xl p-2 shadow-2xl">
                         <div className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                          Tablas Dimensionales (Power BI)
+                          Tablas dimensionales (Power BI)
                         </div>
                         <button
                           type="button"
@@ -487,7 +489,7 @@ export default function AdminDashboard() {
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-50 px-3.5 py-1.5 text-xs font-black text-emerald-800 dark:border-emerald-400/25 dark:bg-emerald-500/15 dark:text-emerald-300">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                6 Áreas Oficiales · Gestión Estatal
+                6 áreas oficiales · Gestión estatal
               </span>
             </div>
 
@@ -532,7 +534,7 @@ export default function AdminDashboard() {
                   Aún no se registran evaluaciones
                 </h3>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                  Los datos aparecerán aquí tan pronto como los participantes completen el test.
+                  Los indicadores se actualizarán automáticamente a medida que se completen evaluaciones.
                 </p>
               </div>
             ) : (
@@ -543,7 +545,7 @@ export default function AdminDashboard() {
                     Ranking de las 13 Tecnicaturas Superiores
                   </h3>
                   <p className="mb-4 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    Frecuencia de afinidad número uno por tecnicatura (Oferta Educativa 2027)
+                    Frecuencia de primera afinidad por tecnicatura (Oferta Educativa 2027)
                   </p>
                   <div className="h-[560px]">
                     <ResponsiveContainer width="100%" height="100%">
@@ -596,7 +598,7 @@ export default function AdminDashboard() {
                   {/* Áreas Vocacionales */}
                   <div className="ies-card rounded-[1.65rem] p-6">
                     <h3 className="font-display text-lg font-extrabold text-[#0B1B3A] dark:text-slate-100">
-                      6 Áreas Oficiales (2027)
+                      Distribución por área oficial (2027)
                     </h3>
                     <p className="mb-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
                       Distribución por área oficial del conocimiento
@@ -652,12 +654,12 @@ export default function AdminDashboard() {
                   {/* Demográficos */}
                   <div className="ies-card rounded-[1.65rem] p-6">
                     <h3 className="font-display text-lg font-extrabold text-[#0B1B3A] dark:text-slate-100">
-                      Grupos de Edad
+                      Grupos de edad
                     </h3>
                     <p className="mb-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
                       {hasSafeDemographicSample
-                        ? "Distribución por rangos etarios (S6: N<3 suprimido)"
-                        : "Requiere al menos 5 respuestas para proteger la privacidad"}
+                        ? "Distribución por rangos etarios (categorías con menos de 3 casos agrupadas por privacidad)"
+                        : "Se habilita a partir de 5 evaluaciones para resguardar el anonimato."}
                     </p>
                     <SimpleBarsList
                       data={ageData}
@@ -671,12 +673,12 @@ export default function AdminDashboard() {
 
                   <div className="ies-card rounded-[1.65rem] p-6">
                     <h3 className="font-display text-lg font-extrabold text-[#0B1B3A] dark:text-slate-100">
-                      Identidad de Género / Sexo
+                      Sexo
                     </h3>
                     <p className="mb-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
                       {hasSafeDemographicSample
-                        ? "Distribución por género (S6: N<3 suprimido)"
-                        : "Requiere al menos 5 respuestas"}
+                        ? "Distribución declarada (categorías con menos de 3 casos agrupadas por privacidad)"
+                        : "Se habilita a partir de 5 evaluaciones para resguardar el anonimato."}
                     </p>
                     <SimpleBarsList
                       data={sexData}
@@ -690,12 +692,12 @@ export default function AdminDashboard() {
 
                   <div className="ies-card rounded-[1.65rem] p-6">
                     <h3 className="font-display text-lg font-extrabold text-[#0B1B3A] dark:text-slate-100">
-                      Situación Educativa
+                      Situación educativa
                     </h3>
                     <p className="mb-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
                       {hasSafeDemographicSample
-                        ? "Contexto de los participantes (S6: N<3 suprimido)"
-                        : "Requiere al menos 5 respuestas para proteger la privacidad"}
+                        ? "Contexto educativo declarado (categorías con menos de 3 casos agrupadas por privacidad)"
+                        : "Se habilita a partir de 5 evaluaciones para resguardar el anonimato."}
                     </p>
                     <SimpleBarsList
                       data={educationData}
@@ -709,12 +711,12 @@ export default function AdminDashboard() {
 
                   <div className="ies-card rounded-[1.65rem] p-6">
                     <h3 className="font-display text-lg font-extrabold text-[#0B1B3A] dark:text-slate-100">
-                      Localidad de Origen
+                      Localidad de origen
                     </h3>
                     <p className="mb-3 text-xs font-semibold text-slate-500 dark:text-slate-400">
                       {hasSafeDemographicSample
-                        ? "Distribución geográfica (S6: N<3 suprimido)"
-                        : "Requiere al menos 5 respuestas"}
+                        ? "Distribución geográfica (categorías con menos de 3 casos agrupadas por privacidad)"
+                        : "Se habilita a partir de 5 evaluaciones para resguardar el anonimato."}
                     </p>
                     <SimpleBarsList
                       data={localityData}

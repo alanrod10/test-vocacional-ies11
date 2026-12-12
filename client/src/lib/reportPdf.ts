@@ -115,13 +115,13 @@ export async function downloadVocationalReport(report: VocationalReport) {
   ];
 
   addTitle("Afinidad vocacional principal");
-  addText(report.winner.program.replace("TS en ", ""), true, 11);
+  addText(report.winner.program.replace(/^TS en /, ""), true, 11);
   addText(`${metadataParts.join(" · ")}.`);
 
   addTitle("Perfil profesional oficial (Oferta Educativa 2027)");
   addText(report.profile.professionalProfile ?? report.profile.profile);
 
-  addTitle("¿Qué podrás desarrollar al graduarte?");
+  addTitle("Alcances y rol profesional al egresar");
   addText(report.profile.graduateRole);
 
   addTitle("Tareas y competencias destacadas");
@@ -132,12 +132,12 @@ export async function downloadVocationalReport(report: VocationalReport) {
 
   if (report.profile.curriculum?.year1?.length) {
     addTitle("Estructura curricular oficial (resumen por año)");
-    addText(`1.er Año: ${report.profile.curriculum.year1.join(" · ")}`, false, 8.5);
+    addText(`1.° año: ${report.profile.curriculum.year1.join(" · ")}`, false, 8.5);
     if (report.profile.curriculum.year2?.length) {
-      addText(`2.do Año: ${report.profile.curriculum.year2.join(" · ")}`, false, 8.5);
+      addText(`2.° año: ${report.profile.curriculum.year2.join(" · ")}`, false, 8.5);
     }
     if (report.profile.curriculum.year3?.length) {
-      addText(`3.er Año: ${report.profile.curriculum.year3.join(" · ")}`, false, 8.5);
+      addText(`3.° año: ${report.profile.curriculum.year3.join(" · ")}`, false, 8.5);
     }
   }
 
@@ -150,7 +150,7 @@ export async function downloadVocationalReport(report: VocationalReport) {
     const tieTag = ties[index] ? " · [Empate]" : "";
     const linkedProfile = PROGRAMS[item.program];
     const turnoTag = linkedProfile?.turno ? ` · Turno ${linkedProfile.turno}` : "";
-    const headerLine = `${index + 1}. ${item.program.replace("TS en ", "")} — ${getAffinityBand(item.score)}${turnoTag}${tieTag}`;
+    const headerLine = `${index + 1}. ${item.program.replace(/^TS en /, "")} — ${getAffinityBand(item.score)}${turnoTag}${tieTag}`;
     const detailLine = linkedProfile
       ? `Área: ${item.area} | Materias troncales: ${linkedProfile.subjects.slice(0, 2).join(", ")} | Salida laboral: ${linkedProfile.field}`
       : `Área: ${item.area}`;
@@ -161,7 +161,7 @@ export async function downloadVocationalReport(report: VocationalReport) {
 
   if (ties.some(Boolean)) {
     addText(
-      "Nota sobre empates: Las tecnicaturas señaladas con [Empate] obtuvieron el mismo nivel de afinidad según tus respuestas; te sugerimos explorar los planes de estudio de ambas opciones.",
+      "Nota sobre empates: las tecnicaturas señaladas con [Empate] obtuvieron el mismo nivel de afinidad según tus respuestas; te sugerimos explorar los planes de estudio de ambas opciones.",
       false,
       8.5
     );
@@ -180,7 +180,7 @@ export async function downloadVocationalReport(report: VocationalReport) {
     8.5
   );
   addText(
-    "Este informe orienta la exploración vocacional a partir de tus intereses en situaciones reales. Podés descargar los planes de estudio completos (PDF) de las 13 carreras desde la plataforma web.",
+    "Este informe orienta tu exploración vocacional a partir de tus intereses en situaciones reales. Podés consultar y descargar los planes de estudio completos (PDF) de las 13 carreras en https://test-vocacional-ies11.vercel.app/.",
     false,
     8.5
   );

@@ -53,7 +53,7 @@ describe("informe PDF vocacional (Oferta Educativa 2027)", () => {
     expect(mocks.text).toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining("Programación")]), expect.any(Number), expect.any(Number));
     expect(mocks.text).toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining("Construir interfaces")]), expect.any(Number), expect.any(Number));
     expect(mocks.text).toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining("Afinidad Alta")]), expect.any(Number), expect.any(Number));
-    expect(mocks.text).toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining("1.er Año: Programación I")]), expect.any(Number), expect.any(Number));
+    expect(mocks.text).toHaveBeenCalledWith(expect.arrayContaining([expect.stringContaining("1.° año: Programación I")]), expect.any(Number), expect.any(Number));
     expect(mocks.text).toHaveBeenCalledWith("Desarrollo: Alan Bustamante · Estudiante de Ciencia de Datos e IA (IES N.° 11)", 15, 290.5);
 
     // Verificar que NINGÚN texto contenga "/100"

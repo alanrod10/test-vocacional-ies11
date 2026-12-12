@@ -86,7 +86,7 @@ const localityOptions = [
   "Prefiero no indicarla",
 ];
 const educationOptions = [
-  "Secundario: 4.º o 5.º año",
+  "Secundario: 4.° o 5.° año",
   "Secundario: último año",
   "Egresé del secundario",
   "Estudio o trabajo actualmente",
@@ -153,9 +153,7 @@ function clearPersistedSession() {
 }
 
 function splitName(name: string) {
-  const clean = name.replace(/^TS en /, "");
-  const parts = clean.split(" ");
-  return parts.length > 4 ? `${parts.slice(0, 4).join(" ")}…` : clean;
+  return name.replace(/^TS en /, "");
 }
 
 function estimateRemainingLabel(questionIndex: number, total: number): string {
@@ -233,7 +231,7 @@ function VocationalTestExperience() {
       setSelectedAnswer(null);
       setNoSignalError(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
-      toast.success("Resultado guardado con éxito.");
+      toast.success("Tu resultado vocacional está listo.");
     },
     onError: (error) => {
       setIsAdvancing(false);
@@ -246,7 +244,7 @@ function VocationalTestExperience() {
           ? "Elegí al menos una situación que te despierte interés para calcular tu afinidad."
           : error.data?.code === "FORBIDDEN"
           ? "El test no se encuentra disponible temporalmente."
-          : "No se pudo guardar el resultado. Revisá la conexión e intentá de nuevo."
+          : "No pudimos guardar tu resultado. Revisá tu conexión e intentá de nuevo."
       );
     },
   });
@@ -257,14 +255,14 @@ function VocationalTestExperience() {
 
   const validateProfile = () => {
     const next: Record<string, string> = {};
-    if (profile.firstName.trim().length < 2) next.firstName = "Ingresá al menos 2 letras.";
-    if (profile.lastName.trim().length < 2) next.lastName = "Ingresá al menos 2 letras.";
+    if (profile.firstName.trim().length < 2) next.firstName = "Ingresá tu nombre (al menos 2 letras).";
+    if (profile.lastName.trim().length < 2) next.lastName = "Ingresá tu apellido (al menos 2 letras).";
     const age = Number(profile.age);
-    if (!Number.isInteger(age) || age < 13 || age > 99) next.age = "Ingresá una edad válida (13 a 99).";
+    if (!Number.isInteger(age) || age < 13 || age > 99) next.age = "Ingresá una edad válida (de 13 a 99 años).";
     if (!profile.sex) next.sex = "Elegí una opción para continuar.";
-    if (!profile.locality) next.locality = "Elegí una localidad o la opción de preferencia.";
-    if (!profile.educationStatus) next.educationStatus = "Contanos tu situación educativa actual.";
-    if (!profile.dataConsent) next.dataConsent = "Necesitamos tu consentimiento para guardar el resultado.";
+    if (!profile.locality) next.locality = "Seleccioná tu localidad o «Prefiero no indicarla».";
+    if (!profile.educationStatus) next.educationStatus = "Seleccioná tu situación educativa actual.";
+    if (!profile.dataConsent) next.dataConsent = "Marcá la casilla de consentimiento para comenzar.";
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -445,7 +443,7 @@ function HistoricalLanding() {
       <div className="ies-card overflow-hidden rounded-[2rem]">
         <div className="ies-hero-panel border-0 px-7 py-9 text-white sm:px-10">
           <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-extrabold uppercase tracking-[0.12em] text-sky-200">
-            <ShieldCheck size={14} /> Archivo Institucional
+            <ShieldCheck size={14} /> Archivo institucional
           </p>
           <h1 className="mt-5 font-display text-4xl font-black tracking-[-0.05em] sm:text-5xl">
             Orientación Vocacional <span className="text-sky-300">IES N.° 11</span>
@@ -463,12 +461,12 @@ function HistoricalLanding() {
             </div>
             <div className="ies-surface-subtle rounded-2xl p-4">
               <BarChart3 className="text-[#1D4ED8] dark:text-sky-400" size={22} />
-              <p className="mt-3 font-display font-extrabold text-[#0B1B3A] dark:text-slate-100">Métricas Activas</p>
+              <p className="mt-3 font-display font-extrabold text-[#0B1B3A] dark:text-slate-100">Métricas activas</p>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Monitoreo institucional anónimo de intereses.</p>
             </div>
             <div className="ies-surface-subtle rounded-2xl p-4">
               <GraduationCap className="text-[#1D4ED8] dark:text-sky-400" size={22} />
-              <p className="mt-3 font-display font-extrabold text-[#0B1B3A] dark:text-slate-100">Gestión Estatal</p>
+              <p className="mt-3 font-display font-extrabold text-[#0B1B3A] dark:text-slate-100">Gestión estatal</p>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Carreras de 3 años con título oficial en Jujuy.</p>
             </div>
           </div>
@@ -508,7 +506,7 @@ function Header({
           />
           <div className="leading-tight">
             <p className="text-[10px] font-black uppercase tracking-[0.15em] text-[#1D4ED8] dark:text-sky-400 sm:text-[11px]">
-              Oferta Educativa 2027 · De Jujuy al Mundo
+              Oferta Educativa 2027 · «De Jujuy al Mundo»
             </p>
             <p className="font-display text-base font-black tracking-tight text-[#0B1B3A] dark:text-slate-100 sm:text-lg">
               IES N.° 11 · Jujuy
@@ -523,7 +521,7 @@ function Header({
               className="hidden min-h-[40px] items-center gap-1.5 rounded-xl border border-[#1D4ED8]/15 bg-[#EAF2FF] px-3.5 py-2 text-xs font-extrabold text-[#1D4ED8] transition hover:bg-[#dceaff] dark:border-sky-400/20 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25 md:inline-flex"
             >
               <BookOpen size={15} />
-              Carreras y Planes 2027
+              Carreras y planes 2027
             </button>
           )}
           <a
@@ -628,13 +626,13 @@ function Registration({
 
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
           <span className="rounded-full border border-slate-200/90 bg-white/85 px-3 py-1.5 shadow-2xs dark:border-slate-700/70 dark:bg-[#0D172B]/90">
-            Sin respuestas correctas
+            Sin respuestas correctas ni incorrectas
           </span>
           <span className="rounded-full border border-slate-200/90 bg-white/85 px-3 py-1.5 shadow-2xs dark:border-slate-700/70 dark:bg-[#0D172B]/90">
-            100% Anónimo y gratuito
+            100 % anónimo y gratuito
           </span>
           <span className="rounded-full border border-slate-200/90 bg-white/85 px-3 py-1.5 shadow-2xs dark:border-slate-700/70 dark:bg-[#0D172B]/90">
-            Informe PDF + Planes de estudio oficiales
+            Informe PDF + planes de estudio oficiales
           </span>
         </div>
 
@@ -645,7 +643,7 @@ function Registration({
             className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#1D4ED8]/30 bg-white px-5 py-3 font-display text-sm font-extrabold text-[#1D4ED8] shadow-xs transition hover:-translate-y-0.5 hover:border-[#1D4ED8] hover:bg-[#F2F7FF] active:scale-[0.985] dark:border-sky-400/35 dark:bg-[#101D36] dark:text-sky-300 dark:hover:border-sky-400/60 dark:hover:bg-[#152544]"
           >
             <BookOpen size={18} />
-            Explorar Oferta Educativa 2027 y Planes de Estudio
+            Explorar carreras y planes de estudio 2027
           </button>
           <a
             href={INSTITUTIONAL_BROCHURE.pdfUrl}
@@ -653,7 +651,7 @@ function Registration({
             className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-slate-200/90 bg-[#EAF2FF] px-4 py-3 font-display text-xs font-extrabold text-[#0F2B5B] transition hover:bg-[#dceaff] active:scale-[0.985] dark:border-slate-700/70 dark:bg-[#152544] dark:text-slate-100 dark:hover:bg-[#1c3259] sm:text-sm"
           >
             <Download size={16} />
-            Folleto 2027 (PDF · {INSTITUTIONAL_BROCHURE.pdfSizeLabel})
+            Cuadernillo 2027 (PDF · {INSTITUTIONAL_BROCHURE.pdfSizeLabel})
           </a>
         </div>
 
@@ -710,7 +708,7 @@ function Registration({
               onChange={(e) =>
                 setProfile((p) => ({ ...p, age: e.target.value.replace(/\D/g, "").slice(0, 2) }))
               }
-              placeholder="Ej. 18"
+              placeholder="Ej.: 18"
               inputMode="numeric"
             />
           </Field>
@@ -782,9 +780,9 @@ function Registration({
                 className="mt-0.5 h-5 w-5 shrink-0 rounded accent-[#1D4ED8] dark:accent-[#3B82F6]"
               />
               <span className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
-                <strong className="text-[#0B1B3A] dark:text-slate-100">Consentimiento informado.</strong> Entiendo que mis
-                respuestas se usarán exclusivamente para fines estadísticos y de orientación anónima. Mis
-                datos identificatorios NO se almacenan en la base de datos.
+                <strong className="text-[#0B1B3A] dark:text-slate-100">Consentimiento informado.</strong> Acepto que mis
+                respuestas se utilicen de forma anónima con fines de orientación y estadística institucional del
+                IES N.° 11. Mi nombre y apellido no se guardan ni se envían al servidor.
               </span>
             </label>
             {errors.dataConsent && (
@@ -804,7 +802,7 @@ function Registration({
             Comenzar mi test vocacional <ArrowRight size={20} />
           </motion.button>
           <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-            Tu nombre se utiliza únicamente en tu navegador para personalizar tu informe PDF y tarjeta compartible.
+            Tu nombre y apellido quedan solo en tu dispositivo para personalizar tu informe PDF y tu tarjeta compartible.
           </p>
         </div>
       </div>
@@ -1019,8 +1017,8 @@ function QuestionStep({
                 {question.prompt}
               </h1>
               <p className="mt-4 text-xs font-semibold leading-relaxed text-sky-100/90 sm:text-sm">
-                ¿Qué tanto te interesaría realizar o participar en esta situación?{" "}
-                <span className="hidden opacity-80 sm:inline">(En PC podés presionar 1, 2, 3 o 4)</span>
+                ¿Cuánto te interesaría realizar esta actividad?{" "}
+                <span className="hidden opacity-80 sm:inline">(En computadora podés usar las teclas 1, 2, 3 o 4)</span>
               </p>
             </div>
           </article>
@@ -1036,7 +1034,7 @@ function QuestionStep({
               </span>
               <div>
                 <p className="font-display text-base font-extrabold text-[#0B1B3A] dark:text-slate-100">
-                  Calculando y guardando tu resultado...
+                  Calculando tu resultado…
                 </p>
                 <p className="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-400">
                   Estamos procesando tu perfil vocacional sobre las 13 Tecnicaturas Superiores 2027.
@@ -1252,7 +1250,7 @@ function ResultStep({
           onClick={onReset}
           className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3.5 py-1.5 text-xs font-extrabold text-[#1D4ED8] shadow-2xs transition hover:border-[#1D4ED8]/40 hover:bg-[#F2F7FF] dark:border-slate-700/70 dark:bg-[#0D172B] dark:text-sky-300 dark:hover:border-sky-400/50 dark:hover:bg-[#152544]"
         >
-          <RefreshCw size={14} /> Nueva consulta
+          <RefreshCw size={14} /> Reiniciar test
         </button>
       </motion.div>
 
@@ -1337,16 +1335,16 @@ function ResultStep({
                 className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-display text-xs font-black text-[#0F2B5B] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.35)] transition hover:-translate-y-0.5 hover:bg-sky-50 active:scale-[0.985] sm:text-sm"
               >
                 <Download size={17} />
-                Descargar folleto y plan de estudios oficial (PDF · {profile.pdfSizeLabel})
+                Descargar plan de estudios oficial (PDF · {profile.pdfSizeLabel})
               </a>
               <a
                 href={profile.pdfUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-4 py-3 font-display text-xs font-bold text-white transition hover:bg-white/20 active:scale-[0.985] sm:text-sm"
               >
                 <ExternalLink size={15} />
-                Abrir PDF en pestaña nueva
+                Abrir PDF
               </a>
               <a
                 href={INSTITUTIONAL_BROCHURE.pdfUrl}
@@ -1354,7 +1352,7 @@ function ResultStep({
                 className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-3 font-display text-xs font-bold text-sky-100 transition hover:bg-white/20 active:scale-[0.985] sm:text-sm"
               >
                 <FileText size={15} />
-                Folleto general 2027 ({INSTITUTIONAL_BROCHURE.pdfSizeLabel})
+                Cuadernillo 2027 ({INSTITUTIONAL_BROCHURE.pdfSizeLabel})
               </a>
             </div>
           </div>
@@ -1392,7 +1390,7 @@ function ResultStep({
 
           <div className="ies-surface-subtle rounded-2xl p-4">
             <p className="mb-2 text-sm font-extrabold text-[#0B1B3A] dark:text-slate-100">
-              ¿Qué harás como Técnico/a Superior?
+              Alcances y rol profesional al egresar
             </p>
             <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
               {profile.graduateRole}
@@ -1407,7 +1405,7 @@ function ResultStep({
             </ul>
           </div>
 
-          {/* Acordeón / Tabs interactivos con las materias oficiales de 1.º, 2.º y 3.º Año */}
+          {/* Acordeón / Tabs interactivos con las materias oficiales de 1.°, 2.° y 3.° año */}
           <CurriculumTabs curriculum={profile.curriculum} accentColor={meta.color} />
 
           <div className="ies-surface-subtle rounded-2xl p-4">
@@ -1509,7 +1507,7 @@ function ResultStep({
                           className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#EAF2FF] px-2.5 py-1 text-[11px] font-extrabold text-[#1D4ED8] transition hover:bg-[#1D4ED8] hover:text-white dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-[#2563EB] dark:hover:text-white"
                         >
                           <BookOpen size={13} />
-                          Ver materias por año
+                          Ver plan de estudios
                         </button>
                         <a
                           href={itemProfile.pdfUrl}
@@ -1517,7 +1515,7 @@ function ResultStep({
                           className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#0B1B3A] transition hover:border-[#1D4ED8]/50 hover:bg-[#F2F7FF] dark:border-slate-700/70 dark:bg-[#0D172B] dark:text-slate-100 dark:hover:border-sky-400/50 dark:hover:bg-[#1c3259]"
                         >
                           <Download size={12} />
-                          Descargar PDF de esta carrera
+                          Descargar PDF
                         </a>
                       </div>
                     )}
@@ -1530,7 +1528,7 @@ function ResultStep({
           <p className="result-guidance mt-6 rounded-2xl border border-[#1D4ED8]/15 bg-[#EAF2FF] px-4 py-3 text-xs leading-relaxed text-[#0F2B5B] dark:border-sky-400/20 dark:bg-sky-500/12 dark:text-sky-200 sm:text-sm">
             {ties.some(Boolean)
               ? "Detectamos un nivel de afinidad compartido: descargá y compará los planes de estudio de ambas tecnicaturas para elegir con mayor certeza."
-              : "Te recomendamos revisar las materias de 1.º, 2.º y 3.º año de tus tres primeras opciones antes de definir tu inscripción."}
+              : "Te recomendamos revisar las materias de 1.°, 2.° y 3.° año de tus tres primeras opciones antes de definir tu preinscripción."}
           </p>
         </motion.div>
       </div>
@@ -1619,7 +1617,7 @@ function ResultStep({
                     </div>
                     <div>
                       <dt className="text-xs font-extrabold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
-                        Campo laboral
+                        Salida laboral
                       </dt>
                       <dd className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{row.field}</dd>
                     </div>
@@ -1631,7 +1629,7 @@ function ResultStep({
                         onClick={() => setModalProgram(fullProg)}
                         className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#EAF2FF] px-3 py-1.5 text-xs font-extrabold text-[#1D4ED8] dark:bg-sky-500/15 dark:text-sky-300"
                       >
-                        <BookOpen size={14} /> Plan 1.º a 3.º año
+                        <BookOpen size={14} /> Ver plan de estudios
                       </button>
                     )}
                     <a
@@ -1744,7 +1742,7 @@ function ResultStep({
                               className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-[#EAF2FF] px-3 py-1.5 text-[11px] font-extrabold text-[#1D4ED8] transition hover:bg-[#1D4ED8] hover:text-white dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-[#2563EB] dark:hover:text-white"
                             >
                               <BookOpen size={13} />
-                              Ver 1.º a 3.º año
+                              Ver plan de estudios
                             </button>
                           )}
                           <a
@@ -1753,7 +1751,7 @@ function ResultStep({
                             className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#0B1B3A] transition hover:border-[#1D4ED8]/50 hover:bg-[#F2F7FF] dark:border-slate-700/70 dark:bg-[#152544] dark:text-slate-100 dark:hover:border-sky-400/50 dark:hover:bg-[#1c3259]"
                           >
                             <Download size={13} />
-                            Descargar PDF de esta carrera
+                            Descargar PDF
                           </a>
                         </div>
                       </td>
@@ -1858,7 +1856,7 @@ function ResultStep({
             onClick={onReset}
             className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 font-display text-xs font-extrabold text-[#0B1B3A] shadow-2xs transition hover:border-[#1D4ED8]/50 hover:bg-[#F2F7FF] dark:border-slate-700/70 dark:bg-[#0D172B] dark:text-slate-100 dark:hover:border-sky-400/50 dark:hover:bg-[#1c3259] sm:text-sm"
           >
-            <RefreshCw size={16} /> Realizar otra consulta
+            <RefreshCw size={16} /> Reiniciar test
           </button>
         </div>
       </motion.section>
@@ -1907,11 +1905,12 @@ const SocialResultCard = React.forwardRef<
         <img
           src="/logo-ies11-jujuy.jpg"
           alt=""
+          aria-hidden="true"
           className="h-24 w-24 rounded-[1.6rem] border-4 border-[#75cff7] object-cover"
         />
         <div>
           <p className="text-2xl font-extrabold tracking-[0.16em] text-[#bfe8ff]">
-            IES N.° 11 · DE JUJUY AL MUNDO
+            IES N.° 11 · «DE JUJUY AL MUNDO»
           </p>
           <p className="mt-1 text-3xl font-bold">Oferta Educativa 2027 · Ingresantes</p>
         </div>
@@ -1921,7 +1920,7 @@ const SocialResultCard = React.forwardRef<
           MI RESULTADO VOCACIONAL
         </p>
         <p className="mt-8 text-4xl font-bold text-[#d8efff]">
-          {name ? `${name}, tu afinidad principal es` : "Tu afinidad principal es"}
+          {name ? `${name}, tu afinidad principal es:` : "Tu afinidad principal es:"}
         </p>
         <h1 className="mt-8 text-7xl font-black leading-[0.95] tracking-[-0.05em]">
           {programName.replace(/^TS en /, "")}
@@ -1993,7 +1992,7 @@ function SharedResultLanding({
     <div className="ies-canvas flex min-h-screen flex-col">
       <div className="mx-auto flex w-full max-w-md items-center justify-between px-4 pt-6">
         <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#1D4ED8] dark:text-sky-400">
-          Resultado Vocacional · Oferta 2027
+          Resultado vocacional · Oferta 2027
         </p>
         <ThemeToggle />
       </div>

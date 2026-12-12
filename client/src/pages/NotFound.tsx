@@ -17,6 +17,7 @@ export default function NotFound() {
           <button
             type="button"
             onClick={handleGoHome}
+            aria-label="Ir al inicio del Test Vocacional IES N.° 11"
             className="flex items-center gap-2.5 text-left"
           >
             <img
@@ -48,7 +49,7 @@ export default function NotFound() {
           </h1>
 
           <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-            La dirección que buscás no existe o fue movida. Podés volver al inicio del Test Vocacional del IES N.° 11.
+            La dirección que ingresaste no existe o cambió de ubicación. Podés volver al inicio para realizar el test vocacional o consultar las 13 carreras de la Oferta Educativa 2027.
           </p>
 
           <div

@@ -201,7 +201,7 @@ export const INSTITUTIONAL_BROCHURE = {
   identity:
     "El Instituto de Educación Superior N.° 11 es una institución pública de Educación Superior, dependiente de la Dirección de Educación Superior del Ministerio de Educación, comprometida con la formación de profesionales técnicos capaces de responder a las necesidades del mundo laboral y contribuir al desarrollo de Jujuy. A través de sus propuestas académicas, ofrece oportunidades de formación para quienes desean iniciar una carrera al concluir los estudios secundarios, ampliar sus conocimientos o prepararse para desempeñarse profesionalmente en distintos sectores.",
   history:
-    "Desde sus inicios, el IES N.° 11 trabaja en la construcción de propuestas de formación técnica superior vinculadas con las necesidades sociales, laborales y productivas de la región. El 24 de febrero de 2017 se estableció, mediante Resolución Ministerial N.° 4483-E-17, la conversión y funcionamiento del Instituto de Educación Superior N.° 11 de Gestión Estatal, iniciando sus actividades en el Ciclo Lectivo 2017 con 8 carreras técnicas superiores y consolidando hoy una Oferta Educativa 2027 de 13 Tecnicaturas Superiores Oficiales.",
+    "Desde sus inicios, el IES N.° 11 trabaja en la construcción de propuestas de formación técnica superior vinculadas con las necesidades sociales, laborales y productivas de la región. El 24 de febrero de 2017 se estableció, mediante Resolución Ministerial N.° 4483-E-17, la conversión y el funcionamiento del Instituto de Educación Superior N.° 11 de gestión estatal, que inició sus actividades en el ciclo lectivo 2017 con 8 carreras técnicas superiores y consolida hoy una Oferta Educativa 2027 de 13 Tecnicaturas Superiores oficiales.",
   mission:
     "Formar profesionales técnicos de nivel superior competentes, mediante una educación de calidad, integral e inclusiva, que contribuya al desarrollo socioproductivo de Jujuy y de la región. Para ello, promovemos una formación que articula conocimientos, habilidades y prácticas profesionalizantes, favoreciendo el desarrollo de capacidades para la inserción laboral, el crecimiento profesional y el compromiso con la comunidad.",
   vision:
@@ -245,7 +245,7 @@ export const INSTITUTIONAL_BROCHURE = {
 export const INSTITUTION_INFO = {
   name: "Instituto de Educación Superior N.° 11",
   motto: "De Jujuy al Mundo",
-  offer: "Oferta Educativa 2027: 13 Tecnicaturas Superiores de 3 años con título oficial (Gestión Estatal).",
+  offer: "Oferta Educativa 2027: 13 Tecnicaturas Superiores de 3 años con título oficial (gestión estatal).",
   address: `${INSTITUTIONAL_INFO.direccion} · Tel.: ${INSTITUTIONAL_INFO.telefono} (solo llamadas).`,
   phone: INSTITUTIONAL_INFO.telefono,
   phoneUrl: INSTITUTIONAL_INFO.telefonoUrl,
@@ -400,9 +400,9 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     competencyKey: "at",
     interests: V({ R: 1, I: 3, A: 2, S: 5, E: 1, C: 2 }),
     summary:
-      "La Tecnicatura Superior en Acompañamiento Terapéutico forma profesionales capacitados para integrar equipos interdisciplinarios de salud, educación y desarrollo social, brindando acompañamiento a personas que atraviesan situaciones de vulnerabilidad, discapacidad o padecimiento subjetivo.",
+      "Forma profesionales capacitados para integrar equipos interdisciplinarios de salud, educación y desarrollo social, acompañando a personas en situaciones de vulnerabilidad, discapacidad o padecimiento subjetivo.",
     professionalProfile:
-      "La Tecnicatura Superior en Acompañamiento Terapéutico forma profesionales capacitados para integrar equipos interdisciplinarios de salud, educación y desarrollo social, brindando acompañamiento a personas que atraviesan situaciones de vulnerabilidad, discapacidad o padecimiento subjetivo. El Acompañante Terapéutico (AT) interviene en contextos clínicos, institucionales y comunitarios, promoviendo la autonomía, la inclusión social y la mejora de la calidad de vida de los sujetos a los que acompaña. Su formación combina fundamentos teóricos de la psicología, la salud mental y las ciencias sociales, con prácticas profesionalizantes que fortalecen su posicionamiento ético y vincular. La carrera busca desarrollar una mirada integral del sujeto y su entorno, fomentando la reflexión crítica, el trabajo en red y el compromiso con los derechos humanos.",
+      "La Tecnicatura Superior en Acompañamiento Terapéutico forma profesionales capacitados para integrar equipos interdisciplinarios de salud, educación y desarrollo social, brindando acompañamiento a personas que atraviesan situaciones de vulnerabilidad, discapacidad o padecimiento subjetivo. Quien egresa interviene en contextos clínicos, institucionales y comunitarios, promoviendo la autonomía, la inclusión social y la mejora de la calidad de vida de las personas acompañadas. Su formación combina fundamentos teóricos de la psicología, la salud mental y las ciencias sociales con prácticas profesionalizantes que fortalecen su posicionamiento ético, vincular y comprometido con los derechos humanos.",
     graduateRole:
       "Interviene en contextos clínicos, institucionales y comunitarios, promoviendo la autonomía, la inclusión social y la mejora de la calidad de vida, con una mirada integral, trabajo en red y compromiso con los derechos humanos.",
     coreSubjects: [
@@ -419,7 +419,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     occupationalField:
       "Equipos interdisciplinarios de salud mental, hospitales, clínicas, instituciones educativas, dispositivos de discapacidad y redes comunitarias en Jujuy y la región.",
     curriculum: {
-      totalHoursLabel: "2.896 hs cátedra · 1.930 hs reloj",
+      totalHoursLabel: "2.896 h cátedra · 1.930 h reloj",
       year1: [
         "Introducción al Acompañamiento Terapéutico",
         "Primeros Auxilios",
@@ -470,9 +470,9 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     competencyKey: "adm_salud",
     interests: V({ I: 2, S: 2, E: 3, C: 5 }),
     summary:
-      "El Técnico en Administración de Servicios de Salud es un recurso estratégico clave para la optimización del sector sanitario, con un rol de apoyo técnico en la gestión, planificación y dirección de recursos financieros, humanos y tecnológicos en hospitales, clínicas y entidades de salud.",
+      "Forma profesionales especializados en la gestión, planificación y organización de recursos financieros, humanos y tecnológicos en hospitales, clínicas, obras sociales y entidades del sistema sanitario.",
     professionalProfile:
-      "El Técnico en Administración de Servicios de Salud es un recurso estratégico clave para la optimización del sector sanitario. Este profesional tiene un rol de apoyo técnico en la gestión, planificación y dirección de los recursos (financieros, humanos y tecnológicos) en hospitales, clínicas y entidades de salud. Su función principal es contribuir a garantizar la eficiencia. El futuro técnico adquirirá una visión que le permitirá integrar los equipos tomadores de decisiones en áreas administrativas y no asistenciales como la auditoría, la logística y las finanzas, convirtiéndose en el apoyo operativo que moderniza y hace viable la prestación de servicios de salud.",
+      "La Tecnicatura Superior en Administración de Servicios de Salud forma profesionales clave para la organización y optimización del sector sanitario, con un rol técnico en la gestión, planificación y administración de recursos financieros, humanos y tecnológicos en hospitales, clínicas y entidades de salud. Quien egresa adquiere herramientas para integrar equipos de decisión en áreas administrativas y no asistenciales como auditoría, presupuesto, logística y finanzas, convirtiéndose en el soporte operativo que moderniza y sostiene la calidad de las prestaciones sanitarias.",
     graduateRole:
       "Integra equipos tomadores de decisiones en áreas administrativas y no asistenciales como la auditoría, la logística y las finanzas, convirtiéndose en el apoyo operativo que moderniza y hace viable la prestación de servicios de salud.",
     coreSubjects: [
@@ -489,7 +489,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     occupationalField:
       "Hospitales públicos, clínicas, sanatorios, obras sociales, ministerios y entidades de salud en áreas de administración, finanzas, logística y auditoría.",
     curriculum: {
-      totalHoursLabel: "2.784 hs cátedra · 1.856 hs reloj",
+      totalHoursLabel: "2.784 h cátedra · 1.856 h reloj",
       year1: [
         "Introducción a la Administración de Servicios de Salud",
         "Recursos Humanos",
@@ -534,9 +534,9 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     competencyKey: "aps",
     interests: V({ R: 2, I: 1, S: 5, E: 2, C: 2 }),
     summary:
-      "El Técnico Agente Sanitario y Promotor de la Salud adquiere un profundo compromiso con la comunidad, transformándose en un trabajador de salud que orienta, promociona y realiza acciones de Atención Primaria de la Salud de manera programada y sistematizada.",
+      "Forma profesionales con compromiso comunitario dedicados a orientar, promover la salud y ejecutar acciones programadas de atención primaria, articulando a las familias con el sistema sanitario.",
     professionalProfile:
-      "El Técnico Agente Sanitario y Promotor de la Salud es el profesional que con su formación adquiere un profundo compromiso con la comunidad, transformándose en un trabajador de salud que orienta, promociona y realiza las acciones de Atención Primaria de la Salud de modo programado y sistematizado. Realiza visitas domiciliarias programadas articulando el contacto directo entre la población y los servicios de salud. Las incumbencias del título obtenido le permiten realizar algunas acciones de enfermería, educación para la salud, intervención social y comunitaria y rehabilitación básica en instituciones de salud públicas y privadas con diferentes niveles de complejidad o en organizaciones de base y ONGs.",
+      "La Tecnicatura Superior en Agente Sanitario y Promotor de la Salud forma profesionales con profundo compromiso territorial para orientar, promover y ejecutar acciones de Atención Primaria de la Salud de manera programada y sistematizada. Quien egresa realiza visitas domiciliarias articulando el vínculo directo entre la población y los servicios sanitarios. Sus alcances incluyen educación para la salud, intervención social y comunitaria, acciones básicas de enfermería y rehabilitación básica en instituciones públicas y privadas de distintos niveles de complejidad, organizaciones de base y ONG.",
     graduateRole:
       "Realiza visitas domiciliarias programadas articulando el contacto directo entre la población y los servicios de salud, junto con educación para la salud, intervención social y comunitaria, acciones básicas de enfermería y rehabilitación básica.",
     coreSubjects: [
@@ -548,10 +548,10 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     tasks: [
       "Realizar visitas domiciliarias programadas relevando factores sanitarios y articulando el acceso al CAPS u hospital.",
       "Desarrollar campañas de educación para la salud, inmunizaciones, interculturalidad y prevención de enfermedades.",
-      "Diseñar y ejecutar proyectos de intervención social/comunitaria y acciones básicas de enfermería y rehabilitación en APS.",
+      "Diseñar y ejecutar proyectos de intervención social y comunitaria, junto con acciones básicas de enfermería y rehabilitación en APS.",
     ],
     occupationalField:
-      "Centros de Atención Primaria de la Salud (CAPS), hospitales públicos y privados, programas territoriales, municipios, organizaciones de base y ONGs.",
+      "Centros de Atención Primaria de la Salud (CAPS), hospitales públicos y privados, programas territoriales, municipios, organizaciones de base y ONG.",
     curriculum: {
       year1: [
         "Anatomía y Fisiología Humana",
@@ -602,9 +602,9 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     competencyKey: "enfermeria",
     interests: V({ R: 3, I: 2, S: 5, C: 2 }),
     summary:
-      "El Técnico en Enfermería es un profesional esencial en el cuidado de la salud y en la promoción del bienestar integral de las personas, familias y comunidades, preparado para desempeñar un rol asistencial y humanizado basado en sólidos conocimientos científicos, técnicos y éticos.",
+      "Forma profesionales esenciales para el cuidado integral y humanizado de personas, familias y comunidades, con sólida preparación científica, clínica y ética para actuar en distintos niveles de complejidad.",
     professionalProfile:
-      "El Técnico en Enfermería es un profesional esencial en el cuidado de la salud y en la promoción del bienestar integral de las personas, familias y comunidades. Su formación lo prepara para desempeñar un rol asistencial y humanizado, basado en sólidos conocimientos científicos, técnicos y éticos. Constituye un pilar fundamental del equipo de salud, participando activamente en la atención, prevención, recuperación y rehabilitación de los pacientes en diferentes niveles de complejidad. Su práctica combina destrezas clínicas, sensibilidad social y compromiso con la vida, garantizando una atención segura, empática y de calidad, e integrándose eficazmente en hospitales, centros de salud, instituciones educativas y comunitarias.",
+      "La Tecnicatura Superior en Enfermería forma profesionales esenciales para el cuidado de la salud y la promoción del bienestar integral de las personas, las familias y las comunidades, con un rol asistencial y humanizado basado en sólidos conocimientos científicos, técnicos y éticos. Quien egresa integra el equipo de salud y participa activamente en la atención, prevención, recuperación y rehabilitación de pacientes en diferentes niveles de complejidad, garantizando cuidados seguros, empáticos y de calidad en hospitales, centros de salud e instituciones educativas y comunitarias.",
     graduateRole:
       "Participa activamente en la atención, prevención, recuperación y rehabilitación de pacientes en diferentes niveles de complejidad, combinando destrezas clínicas, sensibilidad social y compromiso con la vida.",
     coreSubjects: [
@@ -621,7 +621,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     occupationalField:
       "Hospitales de distinta complejidad, clínicas, sanatorios, guardias, centros de salud, atención domiciliaria e instituciones educativas y comunitarias.",
     curriculum: {
-      totalHoursLabel: "3.552 hs cátedra · 2.368 hs reloj",
+      totalHoursLabel: "3.552 h cátedra · 2.368 h reloj",
       year1: [
         "Fundamentos de Enfermería Básica y Comunitaria",
         "Anatomía y Fisiología Humana",
@@ -666,11 +666,11 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     competencyKey: "estadistica_salud",
     interests: V({ I: 5, S: 1, E: 1, C: 5 }),
     summary:
-      "La carrera de Técnico Superior en Estadística de Salud forma recurso humano capacitado para aplicar la Estadística en la problemática sanitaria, tanto para su interpretación como para la participación activa en procesos de investigación científica y Epidemiología.",
+      "Forma profesionales capacitados para relevar, procesar e interpretar información estadística sanitaria, elaborar indicadores hospitalarios y participar en proyectos de investigación científica y epidemiología.",
     professionalProfile:
-      "La Estadística se ha convertido en una herramienta básica esencial para el trabajo profesional, particularmente en la investigación científica en el área de la salud. En este contexto, la carrera de Técnico Superior en Estadística de Salud se constituye como una estrategia para formar recurso humano capacitado con la facultad de aplicar la Estadística en la problemática de salud, ya sea como herramienta para la mejor interpretación de los problemas sanitarios como en la participación activa en los procesos de investigación científica de la salud y la enfermedad, como es el caso de la Epidemiología.",
+      "La Tecnicatura Superior en Estadística de Salud forma profesionales capacitados para aplicar la estadística y los sistemas de información al análisis de la realidad sanitaria. En un contexto donde los datos resultan esenciales para la gestión pública y clínica, quien egresa procesa registros demográficos y hospitalarios, aplica normas de codificación de enfermedades y construye indicadores de calidad, tanto para fundamentar la toma de decisiones sanitarias como para participar activamente en estudios de epidemiología e investigación científica.",
     graduateRole:
-      "Aplica herramientas estadísticas, sistemas de información sanitaria, codificación de enfermedades e indicadores de calidad para interpretar problemáticas sanitarias y participar activamente en investigación científica y Epidemiología.",
+      "Aplica herramientas estadísticas, sistemas de información sanitaria, codificación de enfermedades e indicadores de calidad para interpretar problemáticas sanitarias y participar activamente en investigación científica y epidemiología.",
     coreSubjects: [
       "Estadística Descriptiva e Inferencial",
       "Epidemiología y Estadística Epidemiológica",
@@ -730,11 +730,11 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     competencyKey: "gerontologia",
     interests: V({ A: 2, S: 5, E: 2, C: 2 }),
     summary:
-      "La Tecnicatura Superior en Gerontología forma profesionales técnicos capacitados desde la teoría y la práctica para el buen trato, dedicados a mejorar la calidad y condiciones de vida de las personas adultas mayores con vocación, respeto y contención afectiva.",
+      "Forma profesionales preparados desde la teoría y la práctica para promover el buen trato, la autonomía, el envejecimiento activo y la calidad de vida de las personas adultas mayores y su entorno.",
     professionalProfile:
-      "La Tecnicatura Superior en Gerontología es una carrera que se construye y se aplica con compromiso y respeto hacia todos los adultos mayores, nutriéndose de responsabilidad por una profesión dedicada a mejorar su calidad de vida. La gerontología incide en la calidad y condiciones de vida del adulto mayor mediante el diseño, ejecución y seguimiento de políticas y programas destinados al beneficio de la población adulta. Desarrolla un campo profesional para personas con vocación de dedicarse al cuidado y atención del adulto mayor desde la teoría, la práctica, el buen trato y la contención afectiva.",
+      "La Tecnicatura Superior en Gerontología forma profesionales comprometidos con el respeto, el buen trato y la mejora integral de la calidad de vida de las personas adultas mayores. A través de fundamentos teóricos, herramientas de gestión y prácticas en terreno, quien egresa interviene en el diseño, la ejecución y el seguimiento de políticas, dispositivos institucionales y programas de envejecimiento activo, articulando el cuidado cotidiano, la recreación, la rehabilitación y la contención afectiva junto a las familias y la comunidad.",
     graduateRole:
-      "Incide en la calidad y condiciones de vida del adulto mayor mediante el diseño, ejecución y seguimiento de políticas, programas y cuidados integrales basados en el buen trato y la contención afectiva.",
+      "Incide en la calidad y las condiciones de vida de las personas adultas mayores mediante el diseño, la ejecución y el seguimiento de políticas, programas y cuidados integrales basados en el buen trato y la contención afectiva.",
     coreSubjects: [
       "Introducción y Fundamento de la Gerontología",
       "Legislación y Derechos del Adulto Mayor",
@@ -747,7 +747,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
       "Acompañar procesos de cuidado integral, nutrición, rehabilitación y orientación familiar promoviendo la autonomía.",
     ],
     occupationalField:
-      "Residencias y centros de día para adultos mayores, obras sociales (PAMI/ISJ), municipios, hospitales, programas socio-comunitarios y emprendimientos gerontológicos.",
+      "Residencias y centros de día para personas adultas mayores, obras sociales (PAMI e ISJ), municipios, hospitales, programas sociocomunitarios y emprendimientos gerontológicos.",
     curriculum: {
       year1: [
         "Introducción y Fundamento de la Gerontología",
@@ -799,9 +799,9 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     competencyKey: "laboratorio",
     interests: V({ R: 3, I: 5, S: 1, C: 3 }),
     summary:
-      "Esta Tecnicatura perfila la formación de profesionales técnicos esenciales que constituyen un pilar fundamental en el equipo de salud, capacitados para ejecutar todas las actividades de un laboratorio clínico orientadas al diagnóstico, tratamiento y control de distintas patologías.",
+      "Forma profesionales esenciales del equipo de salud capacitados para procesar muestras biológicas y ejecutar determinaciones analíticas bajo normas de calidad y bioseguridad orientadas al diagnóstico clínico.",
     professionalProfile:
-      "La Tecnicatura Superior en Laboratorio de Análisis Clínicos perfila la formación de profesionales técnicos esenciales al constituir un pilar fundamental en el trabajo en equipo de la salud. El ejercicio del técnico superior se sustenta y desarrolla desde sus conocimientos y sus capacidades en la ejecución y el análisis crítico para realizar todas las actividades que se requieren en un laboratorio clínico con el propósito de llegar a un diagnóstico, tratamiento y control de distintas patologías.",
+      "La Tecnicatura Superior en Laboratorio de Análisis Clínicos forma profesionales esenciales dentro del equipo de salud para el apoyo diagnóstico, el seguimiento terapéutico y el control de distintas patologías. Quien egresa combina rigor técnico, manejo de instrumental específico y análisis crítico para recibir, acondicionar y procesar muestras biológicas en hematología, bioquímica clínica, inmunología y microbiología, cumpliendo protocolos de trazabilidad, control de calidad y bioseguridad.",
     graduateRole:
       "Ejecuta con rigor técnico y análisis crítico todas las actividades requeridas en un laboratorio clínico en áreas de hematología, bioquímica clínica, inmunología y microbiología para el diagnóstico, tratamiento y control de patologías.",
     coreSubjects: [
@@ -811,7 +811,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
       "Técnicas de Laboratorio I y II",
     ],
     tasks: [
-      "Recepcionar, acondicionar y procesar muestras biológicas aplicando técnicas bioquímicas, hematológicas y microbiológicas.",
+      "Recibir, acondicionar y procesar muestras biológicas aplicando técnicas bioquímicas, hematológicas y microbiológicas.",
       "Operar instrumental analítico de laboratorio verificando controles de calidad, trazabilidad y normas de bioseguridad.",
       "Colaborar con bioquímicos y equipos médicos en la generación de resultados confiables para el diagnóstico clínico.",
     ],
@@ -864,9 +864,9 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     competencyKey: "software",
     interests: V({ R: 2, I: 5, A: 2, E: 2, C: 2 }),
     summary:
-      "La Tecnicatura Superior en Desarrollo de Software está orientada a quienes desean integrarse al mundo de la tecnología y la innovación, aprendiendo a analizar necesidades, diseñar soluciones informáticas y desarrollar aplicaciones que aporten valor productivo y social.",
+      "Forma profesionales capaces de analizar requerimientos, diseñar arquitecturas y programar aplicaciones y sistemas informáticos seguros que aporten soluciones digitales concretas al ámbito productivo y social.",
     professionalProfile:
-      "La Tecnicatura Superior en Desarrollo de Software es una propuesta formativa orientada a quienes desean integrarse al mundo de la tecnología y la innovación. A lo largo de la carrera, los estudiantes aprenden a analizar necesidades, diseñar soluciones informáticas y desarrollar aplicaciones que aporten valor en distintos ámbitos productivos y sociales. La formación combina conocimientos técnicos —como programación, bases de datos y diseño de sistemas— con habilidades blandas esenciales para el trabajo en equipo y la comunicación profesional. Además, promueve una actitud ética y creativa y la actualización constante frente a los cambios tecnológicos, preparando profesionales capaces de transformar ideas en soluciones digitales concretas y eficientes.",
+      "La Tecnicatura Superior en Desarrollo de Software forma profesionales preparados para integrarse al sector tecnológico y de la innovación digital. A lo largo de la carrera se desarrollan competencias para relevar necesidades, diseñar sistemas y programar aplicaciones que aporten valor en distintos ámbitos productivos, institucionales y sociales. La propuesta articula programación, bases de datos, redes, ingeniería de software y seguridad informática con trabajo colaborativo, comunicación técnica y actualización permanente para transformar ideas en soluciones digitales concretas y eficientes.",
     graduateRole:
       "Transforma ideas en soluciones digitales concretas y eficientes combinando programación, bases de datos, redes, diseño de sistemas, comunicación profesional y trabajo en equipo.",
     coreSubjects: [
@@ -930,9 +930,9 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     competencyKey: "energias",
     interests: V({ R: 5, I: 4, E: 2, C: 2 }),
     summary:
-      "La Tecnicatura Superior en Gestión de Energías Renovables forma profesionales con sólida preparación en energías limpias, eficiencia energética y cuidado del medio ambiente, con amplia salida laboral y capacidad de trabajo autónomo a nivel local y regional.",
+      "Forma profesionales especializados en el aprovechamiento de energías limpias, eficiencia energética y sustentabilidad ambiental, preparados para proyectar y gestionar sistemas solares, eólicos y de biomasa.",
     professionalProfile:
-      "La Tecnicatura Superior en Gestión de Energías Renovables forma profesionales para gestionar y optimizar el uso de las energías renovables, constituyendo una carrera con presente, futuro y amplia salida laboral. Su objetivo es preparar profesionales con una sólida formación en la gestión de energías renovables, la eficiencia energética y el cuidado del medio ambiente, con capacidad para trabajar de forma autónoma o en equipo a nivel local y regional en aprovechamiento solar fotovoltaico y térmico, eólico, hidráulico y de biomasa.",
+      "La Tecnicatura Superior en Gestión de Energías Renovables forma profesionales preparados para proyectar, gestionar y optimizar sistemas de generación limpia con enfoque en la eficiencia energética y el cuidado ambiental. Quien egresa cuenta con herramientas técnicas y normativas para desempeñarse de manera autónoma o en equipos interdisciplinarios a nivel local y regional en el dimensionamiento, la instalación y el mantenimiento de sistemas de aprovechamiento solar fotovoltaico y térmico, eólico, hidráulico y de biomasa.",
     graduateRole:
       "Gestiona y optimiza el uso de las energías renovables, la eficiencia energética y el cuidado ambiental, con capacidad para proyectar e instalar sistemas solares, eólicos, hidráulicos y de biomasa de forma autónoma a nivel local y regional.",
     coreSubjects: [
@@ -993,9 +993,9 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     competencyKey: "higiene_seguridad",
     interests: V({ R: 4, I: 2, S: 2, E: 1, C: 4 }),
     summary:
-      "El Técnico Superior en Higiene y Seguridad en el Trabajo tiene como objetivo prevenir, promover y proteger la salud y seguridad de los trabajadores, instalando una cultura de la seguridad que reduzca los riesgos derivados del ámbito laboral.",
+      "Forma profesionales dedicados a prevenir riesgos laborales y proteger la salud de las personas en su ámbito de trabajo, evaluando condiciones operativas y diseñando planes de seguridad y capacitación.",
     professionalProfile:
-      "El Técnico Superior en Higiene y Seguridad en el Trabajo tiene como objetivo prevenir, promover y proteger la salud y seguridad de los trabajadores, instalando una cultura de la seguridad y favoreciendo la reducción de riesgos derivados del ámbito laboral. Así, analiza y evalúa ambientes de trabajo para la detección de riesgos causantes de accidentes y enfermedades profesionales, para luego trazar planes de acción concretos a fin de reducir los riesgos identificados.",
+      "La Tecnicatura Superior en Higiene y Seguridad forma profesionales orientados a prevenir riesgos, promover entornos seguros y proteger la salud e integridad de las personas en los ámbitos laborales. Quien egresa inspecciona y evalúa condiciones y medio ambiente de trabajo para detectar factores de riesgo físico, químico, mecánico o ergonómico causantes de accidentes y enfermedades profesionales, diseñando planes de acción preventiva, protocolos de emergencia y programas de capacitación continua.",
     motto: "Protege vidas, crea futuro",
     graduateRole:
       "Analiza y evalúa ambientes de trabajo para detectar riesgos causantes de accidentes y enfermedades profesionales, trazando planes de acción preventiva y capacitación laboral bajo el lema «Protege vidas, crea futuro».",
@@ -1013,7 +1013,7 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     occupationalField:
       "Empresas constructoras, mineras, agroindustriales, plantas fabriles, organismos públicos, ART y consultoría técnica en Jujuy y la región.",
     curriculum: {
-      totalHoursLabel: "2.832 hs cátedra · 1.888 hs reloj",
+      totalHoursLabel: "2.832 h cátedra · 1.888 h reloj",
       year1: [
         "Física",
         "Química Aplicada",
@@ -1060,9 +1060,9 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     competencyKey: "cocinas",
     interests: V({ R: 3, I: 1, A: 4, S: 1, E: 3, C: 1 }),
     summary:
-      "Esta oferta educativa rescata, revaloriza y preserva la rica y dinámica cultura culinaria de Jujuy, destacando las tradiciones locales de los Valles, la Quebrada, las Yungas y la Puna junto con sus valiosos patrimonios culturales.",
+      "Forma profesionales capaces de rescatar, revalorizar y proyectar el patrimonio culinario de Jujuy, integrando técnicas gastronómicas con los productos e identidades de los Valles, la Quebrada, las Yungas y la Puna.",
     professionalProfile:
-      "Esta oferta educativa se fundamenta en la necesidad de rescatar, revalorizar y preservar la rica y dinámica cultura culinaria de la provincia, destacando las tradiciones locales de regiones emblemáticas como los Valles, la Quebrada, las Yungas y la Puna, junto con sus valiosos patrimonios culturales. Como egresado podrás desempeñarte en restaurantes, hoteles, centros turísticos, clubes públicos y privados, así como en servicios de banquetes y eventos especiales, además de emprender proyectos gastronómicos propios y brindar asesoramiento en circuitos alimentarios locales e iniciativas culturales.",
+      "La Tecnicatura Superior en Cocinas Regionales y Cultura Alimentaria forma profesionales capaces de rescatar, revalorizar y preservar la cultura culinaria de Jujuy, integrando la técnica gastronómica con las tradiciones e ingredientes de los Valles, la Quebrada, las Yungas y la Puna. Quien egresa cuenta con preparación integral para desempeñarse en restaurantes, hoteles, centros turísticos, servicios de eventos y establecimientos gastronómicos, así como para gestionar emprendimientos propios y asesorar circuitos alimentarios e iniciativas culturales.",
     graduateRole:
       "Se desempeña en restaurantes, hoteles, centros turísticos, clubes y servicios de banquetes y eventos especiales, y está capacitado para emprender proyectos gastronómicos propios y asesorar circuitos alimentarios e iniciativas culturales.",
     coreSubjects: [
@@ -1072,14 +1072,14 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
       "Antropología Sociocultural y Cultura Alimentaria",
     ],
     tasks: [
-      "Diseñar y elaborar propuestas gastronómicas de autor y regionales valorizando ingredientes de Valles, Quebrada, Yungas y Puna.",
+      "Diseñar y elaborar propuestas gastronómicas de autor y regionales valorizando ingredientes de los Valles, la Quebrada, las Yungas y la Puna.",
       "Gestionar procesos culinarios, bromatología, costos, panadería, pastelería y servicios de eventos y banquetes.",
       "Emprender proyectos gastronómicos propios y asesorar circuitos alimentarios, agroindustria rural e iniciativas culturales.",
     ],
     occupationalField:
       "Restaurantes, hoteles, centros turísticos, clubes, servicios de banquetes y eventos especiales, emprendimientos propios y circuitos alimentarios regionales.",
     curriculum: {
-      totalHoursLabel: "3.104 hs cátedra",
+      totalHoursLabel: "3.104 h cátedra",
       year1: [
         "Historia de la Alimentación y Procesos del Gusto",
         "Introducción a la Gastronomía",
@@ -1125,11 +1125,11 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     competencyKey: "indumentaria",
     interests: V({ R: 2, I: 1, A: 5, E: 3, C: 1 }),
     summary:
-      "La Tecnicatura Superior en Diseño de Indumentaria forma profesionales capaces de crear, desarrollar y producir proyectos de moda con identidad regional y proyección nacional e internacional, uniendo arte, técnica y territorio desde Jujuy.",
+      "Forma profesionales capaces de crear, desarrollar y producir colecciones y proyectos textiles con identidad regional y proyección nacional e internacional, articulando creatividad, moldería y territorio.",
     professionalProfile:
-      "La Tecnicatura Superior en Diseño de Indumentaria forma profesionales capaces de crear, desarrollar y producir proyectos de moda con identidad regional y proyección nacional e internacional. Desde la provincia de Jujuy, esta carrera impulsa el diseño como herramienta de expresión cultural, innovación estética y desarrollo socioproductivo. A lo largo de tres años, la formación integra materias teóricas, técnicas y proyectuales que permiten construir una mirada integral sobre el diseño y la industria textil. Sus Prácticas Profesionalizantes vinculan al estudiante con el ámbito productivo real, promoviendo el trabajo colaborativo con emprendimientos locales, talleres y proyectos de diseño sustentable.",
+      "La Tecnicatura Superior en Diseño de Indumentaria forma profesionales capaces de crear, desarrollar y producir proyectos de indumentaria y moda con identidad regional y proyección nacional e internacional. Desde Jujuy, la carrera impulsa el diseño como herramienta de expresión cultural, innovación estética y desarrollo socioproductivo. A lo largo de tres años integra formación teórica, técnica y proyectual con prácticas profesionalizantes que vinculan con el entramado productivo real junto a talleres, marcas independientes y proyectos de diseño sustentable.",
     graduateRole:
-      "Integra materias teóricas, técnicas y proyectuales —diseño, moldería, tecnología textil, confección y vestuario— vinculándose mediante Prácticas Profesionalizantes con emprendimientos locales, talleres y proyectos de diseño sustentable.",
+      "Desarrolla colecciones, moldería, prototipos y proyectos textiles con identidad regional, articulando diseño, selección de materiales, confección y gestión productiva junto a talleres, marcas y emprendimientos sustentables.",
     coreSubjects: [
       "Diseño de Indumentaria I, II y III",
       "Moldería Inicial, Avanzada y Experimental",
@@ -1193,9 +1193,9 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
     competencyKey: "turismo",
     interests: V({ R: 1, I: 1, A: 2, S: 3, E: 5, C: 2 }),
     summary:
-      "Forma recursos humanos profesionales con capacidades y competencias para desempeñarse con eficiencia como promotores y gestores de la actividad turística, comprendiendo sus impactos sociales, culturales, económicos y ambientales.",
+      "Forma profesionales preparados para promover, planificar y gestionar emprendimientos, circuitos y políticas turísticas sostenibles, integrando el patrimonio natural y cultural de Jujuy con desarrollo local.",
     professionalProfile:
-      "La propuesta de la carrera se basa en la formación de recursos humanos profesionales con capacidades y competencias para desempeñarse con eficiencia como promotores y gestores de la actividad turística. El Técnico Superior en Turismo está capacitado para comprender la actividad turística como un todo, conociendo sus impactos sociales, culturales, económicos y ambientales, y su potencial a través de procesos participativos de los distintos actores sociales, regionales, provinciales y nacionales. Esta carrera brinda herramientas para diagnosticar, diseñar y organizar emprendimientos turísticos en ámbitos privados y públicos, generando proyectos que reconozcan la naturaleza social y económica de los fenómenos turísticos.",
+      "La Tecnicatura Superior en Turismo forma profesionales con competencias para desempeñarse como promotores, planificadores y gestores de la actividad turística desde una mirada integral y sostenible. Quien egresa comprende las dimensiones sociales, culturales, económicas y ambientales del turismo y articula procesos participativos junto a actores locales, regionales y nacionales. La formación brinda herramientas para diagnosticar, diseñar y organizar productos, servicios y emprendimientos turísticos tanto en el sector privado como en organismos públicos.",
     graduateRole:
       "Diagnostica, diseña y organiza emprendimientos, productos y proyectos turísticos en ámbitos públicos y privados mediante procesos participativos que reconozcan los impactos sociales, culturales, económicos y ambientales del turismo.",
     coreSubjects: [
@@ -1210,9 +1210,9 @@ export const PROGRAM_CATALOG: ProgramDefinition[] = [
       "Formular proyectos y políticas turísticas participativas articulando comunidades locales, municipios y prestadores.",
     ],
     occupationalField:
-      "Agencias de viajes, operadoras receptivas, emprendimientos turísticos y hoteleros, secretarías de turismo municipales/provinciales y proyectos comunitarios.",
+      "Agencias de viajes, operadoras receptivas, emprendimientos turísticos y hoteleros, secretarías de turismo municipales y provinciales, y proyectos comunitarios.",
     curriculum: {
-      totalHoursLabel: "3.008 hs cátedra",
+      totalHoursLabel: "3.008 h cátedra",
       year1: [
         "Introducción al Turismo",
         "Servicios Turísticos",
@@ -1812,7 +1812,7 @@ export const QUESTIONS: TestQuestion[] = [
     "laboratorio",
     "task",
     "🔬",
-    "Analizar muestras de sangre u otros estudios usando microscopio y equipos de precisión para ayudar a descubrir qué le pasa a un paciente.",
+    "Analizar muestras de sangre u otras muestras biológicas usando microscopio y equipos de precisión para ayudar a descubrir qué le pasa a un paciente.",
     { I: 3, R: 2, C: 1 }
   ),
   makeScenarioQuestion(
@@ -1830,7 +1830,7 @@ export const QUESTIONS: TestQuestion[] = [
     "aps",
     "task",
     "🏘️",
-    "Recorrer barrios y parajes visitando casa por casa a las familias para conocer cómo están de salud y acercarlas al puesto o centro de salud.",
+    "Recorrer barrios y parajes visitando casa por casa a las familias para conocer cómo están de salud y acercarlas al puesto o centro sanitario.",
     { S: 4, E: 1, R: 1 }
   ),
   makeScenarioQuestion(
@@ -1848,7 +1848,7 @@ export const QUESTIONS: TestQuestion[] = [
     "adm_salud",
     "task",
     "🏥",
-    "Organizar turnos, compras de insumos, gastos y trámites diarios para que una clínica o un hospital funcione ordenado y sin demoras.",
+    "Organizar turnos, compras de insumos, gastos y trámites diarios para que una clínica o un hospital funcione de forma ordenada y sin demoras.",
     { C: 4, E: 2 }
   ),
   makeScenarioQuestion(
@@ -1875,7 +1875,7 @@ export const QUESTIONS: TestQuestion[] = [
     "turismo",
     "task",
     "🗺️",
-    "Armar recorridos turísticos por Jujuy coordinando alojamientos, traslados, paisajes y experiencias culturales junto a emprendedores locales.",
+    "Armar recorridos turísticos por Jujuy coordinando alojamientos, traslados, excursiones y experiencias culturales junto a emprendedores locales.",
     { E: 3, S: 2, A: 1 }
   ),
   makeScenarioQuestion(
@@ -1884,7 +1884,7 @@ export const QUESTIONS: TestQuestion[] = [
     "estadistica_salud",
     "task",
     "📊",
-    "Ordenar planillas y números de consultas en hospitales para armar gráficos e informes claros que muestren cómo está la salud de la población.",
+    "Ordenar planillas y datos de consultas en hospitales para armar gráficos e informes claros que muestren cómo está la salud de la población.",
     { I: 3, C: 3 }
   ),
 
@@ -1895,7 +1895,7 @@ export const QUESTIONS: TestQuestion[] = [
     "software",
     "context",
     "🧩",
-    "Un negocio o institución de Jujuy pierde tiempo haciendo todo en papel: te entusiasmaría crearles un sistema digital práctico y seguro.",
+    "Crear un sistema digital práctico y seguro para un comercio o una institución de Jujuy que pierde tiempo haciendo todo en papel.",
     { I: 3, C: 1, E: 1, A: 1 }
   ),
   makeScenarioQuestion(
@@ -1904,7 +1904,7 @@ export const QUESTIONS: TestQuestion[] = [
     "enfermeria",
     "context",
     "🚑",
-    "En una guardia o sala de internación, te sentirías bien brindando atención directa, aliviando el malestar y acompañando de cerca a pacientes en recuperación.",
+    "Brindar atención directa en una guardia o sala de internación, aliviando el malestar y acompañando de cerca a pacientes en recuperación.",
     { S: 4, R: 1, I: 1 }
   ),
   makeScenarioQuestion(
@@ -1913,7 +1913,7 @@ export const QUESTIONS: TestQuestion[] = [
     "energias",
     "context",
     "⚡",
-    "Una escuela rural o un emprendimiento local necesita bajar su gasto de luz: te gustaría diseñarles una solución con energía del sol, el viento o biomasa.",
+    "Diseñar una solución con energía del sol, del viento o de biomasa para una escuela rural o un emprendimiento local que necesita bajar su gasto de luz.",
     { R: 3, I: 2, E: 1 }
   ),
   makeScenarioQuestion(
@@ -1940,7 +1940,7 @@ export const QUESTIONS: TestQuestion[] = [
     "laboratorio",
     "context",
     "🧪",
-    "Cuando los médicos necesitan confirmar qué causa una enfermedad, te gustaría trabajar detrás de escena haciendo pruebas precisas para entregar resultados confiables.",
+    "Trabajar detrás de escena realizando pruebas precisas para entregar resultados confiables cuando el equipo médico necesita confirmar qué causa una enfermedad.",
     { I: 4, C: 1, R: 1 }
   ),
   makeScenarioQuestion(
@@ -1994,7 +1994,7 @@ export const QUESTIONS: TestQuestion[] = [
     "gerontologia",
     "context",
     "🤍",
-    "Orientar a familias y residencias sobre el buen trato, los derechos, la buena alimentación y cómo adaptar la casa para que los adultos mayores vivan activos y acompañados.",
+    "Orientar a familias y residencias sobre el buen trato, los derechos, la alimentación saludable y cómo adaptar el hogar para que las personas adultas mayores vivan activas y acompañadas.",
     { S: 5, C: 1 }
   ),
   makeScenarioQuestion(
