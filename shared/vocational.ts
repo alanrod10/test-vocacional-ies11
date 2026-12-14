@@ -170,9 +170,23 @@ export function getAreaMeta(area: string) {
 
 export const INSTITUTIONAL_INFO = {
   preinscripcion: {
-    periodo: "Del 14 al 29 de diciembre",
     titulo: "Preinscripción 2027",
-    aviso: "El cronograma y los requisitos se informarán en los próximos días.",
+    etapa: "1.ª etapa · Preinscripción online (Plataforma Nexo)",
+    periodo: "Del 14 al 29 de diciembre",
+    periodoDetallado: "Desde el lunes 14 a las 09:00 h hasta el martes 29 de diciembre",
+    plataformaNombre: "Nexo",
+    plataformaDominio: "nexo.jujuy.edu.ar",
+    plataformaUrl: "https://nexo.jujuy.edu.ar",
+    pasoPrevio: "Deberás crear usuario y contraseña en la plataforma Nexo para poder inscribirte en las carreras.",
+    requisitosDigitales: [
+      "DNI (frente y dorso) digitalizado.",
+      "Título secundario (sin autenticar) o constancia de finalización del nivel secundario digitalizada.",
+    ],
+    notaRequisitos:
+      "La plataforma solicitará esta documentación digitalizada al momento de completar el formulario de preinscripción online.",
+    aviso:
+      "En los próximos días se informarán la fecha y los horarios para la recepción presencial de documentación en el instituto.",
+    aficheUrl: "/preinscripcion-nexo-2027.jpeg",
   },
   direccion: "Alvear 1151, Centro, San Salvador de Jujuy",
   mapsUrl: "https://maps.app.goo.gl/oKueb8FwJAL14fZn9",
@@ -207,7 +221,7 @@ export const INSTITUTIONAL_BROCHURE = {
   vision:
     "Consolidarnos como una institución de Educación Superior innovadora, emprendedora y en crecimiento, reconocida por la calidad y pertinencia de sus propuestas formativas. Aspiramos a fortalecer una educación técnica superior vinculada con las necesidades del contexto, capaz de acompañar los cambios tecnológicos, sociales y productivos, y de generar nuevas oportunidades de formación y desarrollo para la comunidad.",
   studentInfo:
-    `Preinscripción 2027: ${INSTITUTIONAL_INFO.preinscripcion.periodo}. ${INSTITUTIONAL_INFO.preinscripcion.aviso} Consultá los canales oficiales del Instituto: Facebook oficial, Instagram (${INSTITUTIONAL_INFO.instagram.handle}) y línea telefónica ${INSTITUTIONAL_INFO.telefono}.`,
+    `${INSTITUTIONAL_INFO.preinscripcion.titulo} (${INSTITUTIONAL_INFO.preinscripcion.etapa}): ${INSTITUTIONAL_INFO.preinscripcion.periodoDetallado.toLowerCase()} en ${INSTITUTIONAL_INFO.preinscripcion.plataformaDominio}. ${INSTITUTIONAL_INFO.preinscripcion.pasoPrevio} Requisitos digitalizados: ${INSTITUTIONAL_INFO.preinscripcion.requisitosDigitales.join(" ")} ${INSTITUTIONAL_INFO.preinscripcion.aviso} Consultá los canales oficiales del Instituto: Facebook oficial, Instagram (${INSTITUTIONAL_INFO.instagram.handle}) y línea telefónica ${INSTITUTIONAL_INFO.telefono}.`,
   values: [
     {
       name: "Integridad",
@@ -249,7 +263,7 @@ export const INSTITUTION_INFO = {
   address: `${INSTITUTIONAL_INFO.direccion} · Tel.: ${INSTITUTIONAL_INFO.telefono} (solo llamadas).`,
   phone: INSTITUTIONAL_INFO.telefono,
   phoneUrl: INSTITUTIONAL_INFO.telefonoUrl,
-  enrolment: `${INSTITUTIONAL_INFO.preinscripcion.titulo}: ${INSTITUTIONAL_INFO.preinscripcion.periodo}. ${INSTITUTIONAL_INFO.preinscripcion.aviso}`,
+  enrolment: `${INSTITUTIONAL_INFO.preinscripcion.titulo} (${INSTITUTIONAL_INFO.preinscripcion.etapa}): ${INSTITUTIONAL_INFO.preinscripcion.periodoDetallado.toLowerCase()} en ${INSTITUTIONAL_INFO.preinscripcion.plataformaDominio}. ${INSTITUTIONAL_INFO.preinscripcion.aviso}`,
   website: INSTITUTIONAL_INFO.facebook.url,
   instagramHandle: INSTITUTIONAL_INFO.instagram.handle,
   instagramUrl: INSTITUTIONAL_INFO.instagram.url,

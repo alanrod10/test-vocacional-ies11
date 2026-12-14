@@ -14,11 +14,11 @@ import {
   type TurnoCursado,
 } from "@shared/vocational";
 import { getAreaVisuals } from "@/lib/areaVisuals";
+import { PreinscripcionNexoCard } from "@/components/PreinscripcionNexoCard";
 import {
   Award,
   BookOpen,
   Building2,
-  Calendar,
   Check,
   Clock,
   Download,
@@ -354,60 +354,70 @@ export function ProgramDetailModal({
   );
 }
 
-export function InstitutionalContactBanner() {
+export { PreinscripcionNexoCard };
+
+export function InstitutionalContactBanner({
+  preinscripcionId,
+}: {
+  preinscripcionId?: string;
+} = {}) {
   return (
-    <div className="ies-hero-panel relative overflow-hidden rounded-[1.85rem] p-6 text-white sm:p-7">
-      <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-sky-400/15 blur-2xl" />
-      <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-        <div className="min-w-0 flex-1">
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-sky-200">
-            <Calendar size={13} /> {INSTITUTIONAL_INFO.preinscripcion.titulo} · {INSTITUTIONAL_INFO.preinscripcion.periodo}
-          </p>
-          <h3 className="mt-2 font-display text-xl font-black leading-snug sm:text-2xl">
-            Próximos pasos y canales oficiales
-          </h3>
-          <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-sky-100/90 sm:text-sm">
-            <strong>{INSTITUTIONAL_INFO.preinscripcion.titulo}:</strong>{" "}
-            {INSTITUTIONAL_INFO.preinscripcion.periodo}. {INSTITUTIONAL_INFO.preinscripcion.aviso}{" "}
-            Comunicate con el <strong>Instituto de Educación Superior N.° 11</strong> (
+    <div className="space-y-5">
+      <PreinscripcionNexoCard id={preinscripcionId} />
+
+      <div className="ies-hero-panel relative overflow-hidden rounded-[1.85rem] p-6 text-white sm:p-7">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-sky-400/15 blur-2xl" />
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+          <div className="min-w-0 flex-1">
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-sky-200">
+              <Building2 size={13} aria-hidden="true" /> IES N.° 11 · San Salvador de Jujuy
+            </p>
+            <h3 className="mt-2 font-display text-xl font-black leading-snug sm:text-2xl">
+              Canales oficiales de consulta
+            </h3>
+            <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-sky-100/90 sm:text-sm">
+              Ante cualquier consulta sobre las carreras o las próximas novedades de recepción
+              presencial de documentación, comunicate con el{" "}
+              <strong>Instituto de Educación Superior N.° 11</strong> (
+              <a
+                href={INSTITUTIONAL_INFO.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Abrir ubicación del IES N.° 11 en Google Maps"
+                className="underline decoration-sky-300/60 underline-offset-2 transition-colors hover:text-white hover:decoration-white"
+              >
+                {INSTITUTIONAL_INFO.direccion}
+              </a>
+              ) a través de nuestros canales oficiales.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2.5">
             <a
-              href={INSTITUTIONAL_INFO.mapsUrl}
+              href={INSTITUTIONAL_INFO.telefonoUrl}
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#0ea5e9] px-4 py-2.5 font-display text-xs font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_20px_-6px_rgba(2,132,199,0.55)] transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.985] sm:text-sm"
+            >
+              <Phone size={16} />
+              Tel. {INSTITUTIONAL_INFO.telefono}
+            </a>
+            <a
+              href={INSTITUTIONAL_INFO.facebook.url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Abrir ubicación del IES N.° 11 en Google Maps"
-              className="underline decoration-sky-300/60 underline-offset-2 transition-colors hover:text-white hover:decoration-white"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 font-display text-xs font-black text-[#0F2B5B] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.3)] transition hover:-translate-y-0.5 hover:bg-sky-50 active:scale-[0.985] sm:text-sm"
             >
-              {INSTITUTIONAL_INFO.direccion}
+              <ExternalLink size={16} />
+              Facebook oficial
             </a>
-            ) por nuestros canales oficiales.
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2.5">
-          <a
-            href={INSTITUTIONAL_INFO.telefonoUrl}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#0ea5e9] px-4 py-2.5 font-display text-xs font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_20px_-6px_rgba(2,132,199,0.55)] transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.985] sm:text-sm"
-          >
-            <Phone size={16} />
-            Tel. {INSTITUTIONAL_INFO.telefono}
-          </a>
-          <a
-            href={INSTITUTIONAL_INFO.facebook.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 font-display text-xs font-black text-[#0F2B5B] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.3)] transition hover:-translate-y-0.5 hover:bg-sky-50 active:scale-[0.985] sm:text-sm"
-          >
-            <ExternalLink size={16} />
-            Facebook oficial
-          </a>
-          <a
-            href={INSTITUTIONAL_INFO.instagram.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 font-display text-xs font-black text-white transition hover:-translate-y-0.5 hover:bg-white/20 active:scale-[0.985] sm:text-sm"
-          >
-            <Instagram size={16} />
-            Instagram {INSTITUTIONAL_INFO.instagram.handle}
-          </a>
+            <a
+              href={INSTITUTIONAL_INFO.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 font-display text-xs font-black text-white transition hover:-translate-y-0.5 hover:bg-white/20 active:scale-[0.985] sm:text-sm"
+            >
+              <Instagram size={16} />
+              Instagram {INSTITUTIONAL_INFO.instagram.handle}
+            </a>
+          </div>
         </div>
       </div>
     </div>
@@ -852,13 +862,6 @@ export function OfertaEducativa2027Section({
             </div>
           </div>
 
-          <div className="ies-surface-subtle rounded-[1.6rem] px-5 py-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">
-            <strong className="text-[#0B1B3A] dark:text-slate-100">
-              Información para futuros estudiantes:
-            </strong>{" "}
-            {INSTITUTIONAL_BROCHURE.studentInfo}
-          </div>
-
           <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
             {/* Valores Institucionales */}
             <div className="ies-card rounded-[1.85rem] p-6 sm:p-7">
@@ -907,10 +910,12 @@ export function OfertaEducativa2027Section({
               </ul>
             </div>
           </div>
-
-          <InstitutionalContactBanner />
         </div>
       )}
+
+      <div className="mt-8">
+        <InstitutionalContactBanner preinscripcionId="preinscripcion-nexo-2027" />
+      </div>
 
       <ProgramDetailModal program={modalProgram} onClose={() => setModalProgram(null)} />
     </section>

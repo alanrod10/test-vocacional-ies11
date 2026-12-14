@@ -344,6 +344,17 @@ function VocationalTestExperience() {
     document.getElementById("oferta-2027")?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const scrollToPreinscripcion = () => {
+    if (stage !== "register") {
+      setStage("register");
+      window.setTimeout(() => {
+        document.getElementById("preinscripcion-nexo-2027")?.scrollIntoView({ behavior: "smooth" });
+      }, 80);
+      return;
+    }
+    document.getElementById("preinscripcion-nexo-2027")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   const scrollToRegistration = () => {
     registrationCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
@@ -372,6 +383,7 @@ function VocationalTestExperience() {
                     errors={errors}
                     onStart={startTest}
                     onExploreOferta={scrollToOferta}
+                    onViewPreinscripcion={scrollToPreinscripcion}
                     registrationCardRef={registrationCardRef}
                   />
                 </div>
@@ -543,6 +555,7 @@ function Registration({
   errors,
   onStart,
   onExploreOferta,
+  onViewPreinscripcion,
   registrationCardRef,
 }: {
   profile: ParticipantProfile;
@@ -550,6 +563,7 @@ function Registration({
   errors: Record<string, string>;
   onStart: () => void;
   onExploreOferta: () => void;
+  onViewPreinscripcion: () => void;
   registrationCardRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const prefersReducedMotion = useReducedMotion();
@@ -587,25 +601,43 @@ function Registration({
           <strong className="text-[#0B1B3A] dark:text-slate-100">Instituto de Educación Superior N.° 11</strong> (3 años con título oficial · Gestión estatal) conectan mejor con vos.
         </p>
 
-        {/* Aviso oficial destacado de Preinscripción 2027 */}
+        {/* Aviso oficial destacado de Preinscripción 2027 (Plataforma Nexo) */}
         <div
           role="note"
-          aria-label="Fechas de Preinscripción 2027"
+          aria-label="Preinscripción 2027 en Plataforma Nexo"
           className="mt-5 flex max-w-xl items-start gap-3 rounded-2xl border border-[#1D4ED8]/20 bg-[#F2F7FF] px-4 py-3.5 shadow-2xs dark:border-sky-400/25 dark:bg-[#0F1E3A]"
         >
           <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#1D4ED8]/12 text-[#1D4ED8] dark:bg-sky-400/15 dark:text-sky-300">
             <Calendar size={18} aria-hidden="true" />
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="font-display text-sm font-black leading-snug text-[#0B1B3A] dark:text-slate-100 sm:text-[15px]">
-              {INSTITUTIONAL_INFO.preinscripcion.titulo}:{" "}
+              {INSTITUTIONAL_INFO.preinscripcion.titulo} (1.ª etapa online · Plataforma{" "}
+              {INSTITUTIONAL_INFO.preinscripcion.plataformaNombre}):{" "}
               <span className="text-[#1D4ED8] dark:text-sky-300">
-                {INSTITUTIONAL_INFO.preinscripcion.periodo}
+                del lunes 14 (09:00 h) al martes 29 de diciembre
               </span>
             </p>
-            <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              El cronograma y los requisitos se informarán en los próximos días por nuestros canales oficiales.
-            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <a
+                href={INSTITUTIONAL_INFO.preinscripcion.plataformaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Abrir Plataforma Nexo para realizar la preinscripción online"
+                className="ies-btn-primary inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl px-3.5 py-1.5 font-display text-xs font-extrabold"
+              >
+                <ExternalLink size={13} aria-hidden="true" />
+                <span>Ir a Plataforma Nexo</span>
+              </a>
+              <button
+                type="button"
+                onClick={onViewPreinscripcion}
+                className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-[#1D4ED8]/25 bg-white px-3 py-1.5 font-display text-xs font-extrabold text-[#1D4ED8] transition hover:border-[#1D4ED8]/50 hover:bg-[#EAF2FF] dark:border-sky-400/30 dark:bg-[#152544] dark:text-sky-300 dark:hover:border-sky-400/55 dark:hover:bg-[#1c3259]"
+              >
+                <FileText size={13} aria-hidden="true" />
+                <span>Ver requisitos y afiche</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1957,7 +1989,7 @@ const SocialResultCard = React.forwardRef<
           Instituto de Educación Superior N.° 11 · Jujuy · Tel. {INSTITUTION_INFO.phone} · IG {INSTITUTIONAL_INFO.instagram.handle}
         </p>
         <p className="mt-2 text-xl text-[#d8efff]">
-          {INSTITUTIONAL_INFO.preinscripcion.titulo}: {INSTITUTIONAL_INFO.preinscripcion.periodo} · 13 Tecnicaturas Superiores (Gestión estatal)
+          {INSTITUTIONAL_INFO.preinscripcion.titulo}: {INSTITUTIONAL_INFO.preinscripcion.periodo} ({INSTITUTIONAL_INFO.preinscripcion.plataformaDominio}) · 13 Tecnicaturas Superiores
         </p>
       </div>
     </div>

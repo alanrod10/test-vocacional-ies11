@@ -64,6 +64,13 @@ describe("informe PDF vocacional (Oferta Educativa 2027)", () => {
     expect(allCalls.some((c) => c.includes("Turno Mañana"))).toBe(true);
     expect(allCalls.some((c) => c.includes("Turno Noche"))).toBe(true);
     expect(allCalls.some((c) => c.includes("Del 14 al 29 de diciembre"))).toBe(true);
+    expect(allCalls.some((c) => c.includes("nexo.jujuy.edu.ar"))).toBe(true);
+    expect(allCalls.some((c) => c.includes("09:00 h"))).toBe(true);
+    expect(allCalls.some((c) => c.includes("usuario y contraseña"))).toBe(true);
+    expect(allCalls.some((c) => c.includes("DNI (frente y dorso)"))).toBe(true);
+    expect(allCalls.some((c) => c.includes("Título secundario (sin autenticar)"))).toBe(true);
+    expect(allCalls.some((c) => c.includes("recepción presencial de documentación"))).toBe(true);
+    expect(allCalls.some((c) => c.includes("El cronograma y los requisitos"))).toBe(false);
     expect(allCalls.some((c) => c.includes("@ies11jujuy"))).toBe(true);
 
     expect(mocks.save).toHaveBeenCalledWith("informe-ies11-ana-prueba.pdf");

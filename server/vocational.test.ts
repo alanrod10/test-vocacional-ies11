@@ -307,10 +307,34 @@ describe("motor vocacional — Oferta Educativa 2027 (13 TS · 26 situaciones)",
     ]);
   });
 
-  it("centraliza INSTITUTIONAL_INFO con preinscripción 2027, aviso oficial, teléfono e Instagram", () => {
-    expect(INSTITUTIONAL_INFO.preinscripcion.titulo).toBe("Preinscripción 2027");
-    expect(INSTITUTIONAL_INFO.preinscripcion.periodo).toBe("Del 14 al 29 de diciembre");
-    expect(INSTITUTIONAL_INFO.preinscripcion.aviso).toContain("próximos días");
+  it("centraliza INSTITUTIONAL_INFO con la 1.ª etapa de preinscripción online (Plataforma Nexo), requisitos digitalizados, afiche oficial y canales de contacto", () => {
+    const pre = INSTITUTIONAL_INFO.preinscripcion;
+    expect(pre.titulo).toBe("Preinscripción 2027");
+    expect(pre.etapa).toBe("1.ª etapa · Preinscripción online (Plataforma Nexo)");
+    expect(pre.periodo).toBe("Del 14 al 29 de diciembre");
+    expect(pre.periodoDetallado).toContain("lunes 14");
+    expect(pre.periodoDetallado).toContain("09:00 h");
+    expect(pre.periodoDetallado).toContain("martes 29 de diciembre");
+    expect(pre.plataformaNombre).toBe("Nexo");
+    expect(pre.plataformaDominio).toBe("nexo.jujuy.edu.ar");
+    expect(pre.plataformaUrl).toBe("https://nexo.jujuy.edu.ar");
+    expect(pre.pasoPrevio).toContain("usuario y contraseña");
+    expect(pre.requisitosDigitales).toHaveLength(2);
+    expect(pre.requisitosDigitales[0]).toContain("DNI (frente y dorso)");
+    expect(pre.requisitosDigitales[1]).toContain("Título secundario (sin autenticar)");
+    expect(pre.requisitosDigitales[1]).toContain("constancia de finalización");
+    expect(pre.notaRequisitos).toContain("preinscripción online");
+    expect(pre.aviso).toContain("recepción presencial de documentación");
+    expect(pre.aviso).not.toContain("El cronograma y los requisitos");
+    expect(pre.aficheUrl).toBe("/preinscripcion-nexo-2027.jpeg");
+
+    const aficheDiskPath = path.resolve(
+      process.cwd(),
+      "client/public",
+      pre.aficheUrl.replace(/^\//, "")
+    );
+    expect(fs.existsSync(aficheDiskPath)).toBe(true);
+
     expect(INSTITUTIONAL_INFO.direccion).toContain("Alvear 1151");
     expect(INSTITUTIONAL_INFO.mapsUrl).toBe("https://maps.app.goo.gl/oKueb8FwJAL14fZn9");
     expect(INSTITUTIONAL_INFO.telefono).toBe("3886014588");
