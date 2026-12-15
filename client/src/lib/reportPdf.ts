@@ -167,20 +167,21 @@ export async function downloadVocationalReport(report: VocationalReport) {
     );
   }
 
+  const pre = INSTITUTIONAL_INFO.preinscripcion;
   addTitle("Información institucional, preinscripción y contacto · Oferta 2027");
   addText(`${INSTITUTION_INFO.name} («${INSTITUTION_INFO.motto ?? "De Jujuy al Mundo"}»). ${INSTITUTION_INFO.offer}`);
   addText(
-    `${INSTITUTIONAL_INFO.preinscripcion.titulo} — 1.ª etapa online (Plataforma ${INSTITUTIONAL_INFO.preinscripcion.plataformaNombre}): ${INSTITUTIONAL_INFO.preinscripcion.periodo}, ${INSTITUTIONAL_INFO.preinscripcion.periodoDetallado.toLowerCase()} en ${INSTITUTIONAL_INFO.preinscripcion.plataformaDominio} (requiere crear usuario y contraseña).`,
+    `${pre.etapa} — ${pre.periodo} (${pre.plataformaDominio}).`,
     true,
     9
   );
   addText(
-    `Requisitos digitalizados: ${INSTITUTIONAL_INFO.preinscripcion.requisitosDigitales.join(" ")}`,
+    `${pre.paso1.titulo} (${pre.paso1.periodo.toLowerCase()} en ${pre.plataformaDominio}): ${pre.paso1.pasos.join(" ")}`,
     false,
     8.5
   );
   addText(
-    `Documentación presencial: ${INSTITUTIONAL_INFO.preinscripcion.aviso}`,
+    `${pre.paso2.titulo} (${pre.paso2.cronograma.replace(/\.$/, "")}): ${pre.paso2.requisitos.join(" ")}`,
     false,
     8.5
   );

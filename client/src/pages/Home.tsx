@@ -601,10 +601,10 @@ function Registration({
           <strong className="text-[#0B1B3A] dark:text-slate-100">Instituto de Educación Superior N.° 11</strong> (3 años con título oficial · Gestión estatal) conectan mejor con vos.
         </p>
 
-        {/* Aviso oficial destacado de Preinscripción 2027 (Plataforma Nexo) */}
+        {/* Aviso oficial destacado de Preinscripción 2027 (Plataforma Nexo + confirmación presencial) */}
         <div
           role="note"
-          aria-label="Preinscripción 2027 en Plataforma Nexo"
+          aria-label="Preinscripción 2027 en Plataforma Nexo y confirmación presencial"
           className="mt-5 flex max-w-xl items-start gap-3 rounded-2xl border border-[#1D4ED8]/20 bg-[#F2F7FF] px-4 py-3.5 shadow-2xs dark:border-sky-400/25 dark:bg-[#0F1E3A]"
         >
           <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#1D4ED8]/12 text-[#1D4ED8] dark:bg-sky-400/15 dark:text-sky-300">
@@ -612,11 +612,19 @@ function Registration({
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-display text-sm font-black leading-snug text-[#0B1B3A] dark:text-slate-100 sm:text-[15px]">
-              {INSTITUTIONAL_INFO.preinscripcion.titulo} (1.ª etapa online · Plataforma{" "}
-              {INSTITUTIONAL_INFO.preinscripcion.plataformaNombre}):{" "}
+              {INSTITUTIONAL_INFO.preinscripcion.titulo} ·{" "}
               <span className="text-[#1D4ED8] dark:text-sky-300">
-                del lunes 14 (09:00 h) al martes 29 de diciembre
-              </span>
+                {INSTITUTIONAL_INFO.preinscripcion.periodo}
+              </span>{" "}
+              (Plataforma {INSTITUTIONAL_INFO.preinscripcion.plataformaNombre})
+            </p>
+            <p className="mt-1 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300">
+              Confirmación presencial en el IES N.° 11:{" "}
+              <strong className="font-extrabold text-[#0B1B3A] dark:text-slate-100">
+                {INSTITUTIONAL_INFO.preinscripcion.paso2.fechas}
+              </strong>{" "}
+              ({INSTITUTIONAL_INFO.preinscripcion.paso2.horarioManana} y{" "}
+              {INSTITUTIONAL_INFO.preinscripcion.paso2.horarioTarde}).
             </p>
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
               <a
@@ -635,7 +643,7 @@ function Registration({
                 className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-[#1D4ED8]/25 bg-white px-3 py-1.5 font-display text-xs font-extrabold text-[#1D4ED8] transition hover:border-[#1D4ED8]/50 hover:bg-[#EAF2FF] dark:border-sky-400/30 dark:bg-[#152544] dark:text-sky-300 dark:hover:border-sky-400/55 dark:hover:bg-[#1c3259]"
               >
                 <FileText size={13} aria-hidden="true" />
-                <span>Ver requisitos y afiche</span>
+                <span>Ver pasos, requisitos y afiche</span>
               </button>
             </div>
           </div>

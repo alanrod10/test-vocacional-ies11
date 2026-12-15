@@ -171,22 +171,34 @@ export function getAreaMeta(area: string) {
 export const INSTITUTIONAL_INFO = {
   preinscripcion: {
     titulo: "Preinscripción 2027",
-    etapa: "1.ª etapa · Preinscripción online (Plataforma Nexo)",
+    etapa: "Preinscripción 2027 en 2 pasos (Plataforma Nexo + confirmación presencial)",
     periodo: "Del 14 al 29 de diciembre",
-    periodoDetallado: "Desde el lunes 14 a las 09:00 h hasta el martes 29 de diciembre",
     plataformaNombre: "Nexo",
     plataformaDominio: "nexo.jujuy.edu.ar",
     plataformaUrl: "https://nexo.jujuy.edu.ar",
-    pasoPrevio: "Deberás crear usuario y contraseña en la plataforma Nexo para poder inscribirte en las carreras.",
-    requisitosDigitales: [
-      "DNI (frente y dorso) digitalizado.",
-      "Título secundario (sin autenticar) o constancia de finalización del nivel secundario digitalizada.",
-    ],
-    notaRequisitos:
-      "La plataforma solicitará esta documentación digitalizada al momento de completar el formulario de preinscripción online.",
-    aviso:
-      "En los próximos días se informarán la fecha y los horarios para la recepción presencial de documentación en el instituto.",
     aficheUrl: "/preinscripcion-nexo-2027.jpeg",
+    paso1: {
+      titulo: "1. Ingresar a la Plataforma Nexo",
+      periodo: "Del 14 al 29 de diciembre",
+      pasos: [
+        "Crear cuenta, usuario y contraseña (para nuevos usuarios).",
+        "Completar la solicitud de preinscripción (Institución, Carrera y Documentación).",
+        "Adjuntar la documentación solicitada en formato JPG o PDF: DNI y título de nivel secundario o equivalente, constancia de título en trámite o constancia de finalización de estudios secundarios.",
+        "Descargar o imprimir la constancia de preinscripción.",
+      ],
+    },
+    paso2: {
+      titulo: "2. Confirmar la preinscripción en el IES N.° 11",
+      fechas: "28, 29 y 30 de diciembre",
+      horarioManana: "7:30 a 12:00 h",
+      horarioTarde: "14:00 a 19:00 h",
+      cronograma:
+        "Días 28, 29 y 30 de diciembre, de 7:30 a 12:00 h (turno mañana) y de 14:00 a 19:00 h (turno tarde), en Alvear 1151, Centro.",
+      requisitos: [
+        "Presentar la constancia de preinscripción de Nexo impresa por duplicado.",
+        "Bono contribución.",
+      ],
+    },
   },
   direccion: "Alvear 1151, Centro, San Salvador de Jujuy",
   mapsUrl: "https://maps.app.goo.gl/oKueb8FwJAL14fZn9",
@@ -221,7 +233,7 @@ export const INSTITUTIONAL_BROCHURE = {
   vision:
     "Consolidarnos como una institución de Educación Superior innovadora, emprendedora y en crecimiento, reconocida por la calidad y pertinencia de sus propuestas formativas. Aspiramos a fortalecer una educación técnica superior vinculada con las necesidades del contexto, capaz de acompañar los cambios tecnológicos, sociales y productivos, y de generar nuevas oportunidades de formación y desarrollo para la comunidad.",
   studentInfo:
-    `${INSTITUTIONAL_INFO.preinscripcion.titulo} (${INSTITUTIONAL_INFO.preinscripcion.etapa}): ${INSTITUTIONAL_INFO.preinscripcion.periodoDetallado.toLowerCase()} en ${INSTITUTIONAL_INFO.preinscripcion.plataformaDominio}. ${INSTITUTIONAL_INFO.preinscripcion.pasoPrevio} Requisitos digitalizados: ${INSTITUTIONAL_INFO.preinscripcion.requisitosDigitales.join(" ")} ${INSTITUTIONAL_INFO.preinscripcion.aviso} Consultá los canales oficiales del Instituto: Facebook oficial, Instagram (${INSTITUTIONAL_INFO.instagram.handle}) y línea telefónica ${INSTITUTIONAL_INFO.telefono}.`,
+    `${INSTITUTIONAL_INFO.preinscripcion.titulo} (${INSTITUTIONAL_INFO.preinscripcion.etapa}): Paso 1 online (${INSTITUTIONAL_INFO.preinscripcion.periodo.toLowerCase()} en ${INSTITUTIONAL_INFO.preinscripcion.plataformaDominio}): ${INSTITUTIONAL_INFO.preinscripcion.paso1.pasos.join(" ")} Paso 2 presencial (${INSTITUTIONAL_INFO.preinscripcion.paso2.cronograma}): ${INSTITUTIONAL_INFO.preinscripcion.paso2.requisitos.join(" ")} Consultá los canales oficiales del Instituto: Facebook oficial, Instagram (${INSTITUTIONAL_INFO.instagram.handle}) y línea telefónica ${INSTITUTIONAL_INFO.telefono}.`,
   values: [
     {
       name: "Integridad",
@@ -263,7 +275,7 @@ export const INSTITUTION_INFO = {
   address: `${INSTITUTIONAL_INFO.direccion} · Tel.: ${INSTITUTIONAL_INFO.telefono} (solo llamadas).`,
   phone: INSTITUTIONAL_INFO.telefono,
   phoneUrl: INSTITUTIONAL_INFO.telefonoUrl,
-  enrolment: `${INSTITUTIONAL_INFO.preinscripcion.titulo} (${INSTITUTIONAL_INFO.preinscripcion.etapa}): ${INSTITUTIONAL_INFO.preinscripcion.periodoDetallado.toLowerCase()} en ${INSTITUTIONAL_INFO.preinscripcion.plataformaDominio}. ${INSTITUTIONAL_INFO.preinscripcion.aviso}`,
+  enrolment: `${INSTITUTIONAL_INFO.preinscripcion.titulo} (${INSTITUTIONAL_INFO.preinscripcion.etapa}): online ${INSTITUTIONAL_INFO.preinscripcion.periodo.toLowerCase()} en ${INSTITUTIONAL_INFO.preinscripcion.plataformaDominio}; confirmación presencial en el IES N.° 11: ${INSTITUTIONAL_INFO.preinscripcion.paso2.cronograma}`,
   website: INSTITUTIONAL_INFO.facebook.url,
   instagramHandle: INSTITUTIONAL_INFO.instagram.handle,
   instagramUrl: INSTITUTIONAL_INFO.instagram.url,

@@ -14,6 +14,7 @@ import {
   hasScorableSignal,
   INSTITUTIONAL_BROCHURE,
   INSTITUTIONAL_INFO,
+  INSTITUTION_INFO,
   INTEREST_KEYS,
   LEGACY_PROGRAM_NAMES,
   NEUTRAL_RESPONSE_LABEL,
@@ -307,26 +308,51 @@ describe("motor vocacional — Oferta Educativa 2027 (13 TS · 26 situaciones)",
     ]);
   });
 
-  it("centraliza INSTITUTIONAL_INFO con la 1.ª etapa de preinscripción online (Plataforma Nexo), requisitos digitalizados, afiche oficial y canales de contacto", () => {
+  it("centraliza INSTITUTIONAL_INFO con la Preinscripción 2027 en 2 pasos (Plataforma Nexo + confirmación presencial), afiche oficial y canales de contacto", () => {
     const pre = INSTITUTIONAL_INFO.preinscripcion;
     expect(pre.titulo).toBe("Preinscripción 2027");
-    expect(pre.etapa).toBe("1.ª etapa · Preinscripción online (Plataforma Nexo)");
+    expect(pre.etapa).toBe("Preinscripción 2027 en 2 pasos (Plataforma Nexo + confirmación presencial)");
     expect(pre.periodo).toBe("Del 14 al 29 de diciembre");
-    expect(pre.periodoDetallado).toContain("lunes 14");
-    expect(pre.periodoDetallado).toContain("09:00 h");
-    expect(pre.periodoDetallado).toContain("martes 29 de diciembre");
     expect(pre.plataformaNombre).toBe("Nexo");
     expect(pre.plataformaDominio).toBe("nexo.jujuy.edu.ar");
     expect(pre.plataformaUrl).toBe("https://nexo.jujuy.edu.ar");
-    expect(pre.pasoPrevio).toContain("usuario y contraseña");
-    expect(pre.requisitosDigitales).toHaveLength(2);
-    expect(pre.requisitosDigitales[0]).toContain("DNI (frente y dorso)");
-    expect(pre.requisitosDigitales[1]).toContain("Título secundario (sin autenticar)");
-    expect(pre.requisitosDigitales[1]).toContain("constancia de finalización");
-    expect(pre.notaRequisitos).toContain("preinscripción online");
-    expect(pre.aviso).toContain("recepción presencial de documentación");
-    expect(pre.aviso).not.toContain("El cronograma y los requisitos");
     expect(pre.aficheUrl).toBe("/preinscripcion-nexo-2027.jpeg");
+
+    // Paso 1: 4 pasos ordenados de preinscripción online en Nexo
+    expect(pre.paso1.titulo).toBe("1. Ingresar a la Plataforma Nexo");
+    expect(pre.paso1.periodo).toBe("Del 14 al 29 de diciembre");
+    expect(pre.paso1.pasos).toHaveLength(4);
+    expect(pre.paso1.pasos[0]).toContain("Crear cuenta, usuario y contraseña");
+    expect(pre.paso1.pasos[1]).toContain("Completar la solicitud de preinscripción");
+    expect(pre.paso1.pasos[2]).toContain("JPG");
+    expect(pre.paso1.pasos[2]).toContain("PDF");
+    expect(pre.paso1.pasos[2]).toContain("DNI");
+    expect(pre.paso1.pasos[2]).toContain("título en trámite");
+    expect(pre.paso1.pasos[2]).toContain("finalización de estudios secundarios");
+    expect(pre.paso1.pasos[3]).toContain("Descargar o imprimir la constancia de preinscripción");
+
+    // Paso 2: confirmación presencial en el IES N.° 11 con fechas, horarios y requisitos
+    expect(pre.paso2.titulo).toBe("2. Confirmar la preinscripción en el IES N.° 11");
+    expect(pre.paso2.fechas).toBe("28, 29 y 30 de diciembre");
+    expect(pre.paso2.horarioManana).toBe("7:30 a 12:00 h");
+    expect(pre.paso2.horarioTarde).toBe("14:00 a 19:00 h");
+    expect(pre.paso2.cronograma).toContain("28, 29 y 30 de diciembre");
+    expect(pre.paso2.cronograma).toContain("7:30 a 12:00 h");
+    expect(pre.paso2.cronograma).toContain("14:00 a 19:00 h");
+    expect(pre.paso2.cronograma).toContain("Alvear 1151");
+    expect(pre.paso2.requisitos).toHaveLength(2);
+    expect(pre.paso2.requisitos[0]).toContain("constancia de preinscripción de Nexo impresa por duplicado");
+    expect(pre.paso2.requisitos[1]).toContain("Bono contribución");
+
+    // Ausencia de avisos obsoletos en todos los textos sincronizados
+    const serializedPre = JSON.stringify({
+      pre,
+      studentInfo: INSTITUTIONAL_BROCHURE.studentInfo,
+      enrolment: INSTITUTION_INFO.enrolment,
+    }).toLowerCase();
+    expect(serializedPre).not.toContain("en los próximos días");
+    expect(serializedPre).not.toContain("lunes 14 a las 09:00");
+    expect(serializedPre).not.toContain("el cronograma y los requisitos");
 
     const aficheDiskPath = path.resolve(
       process.cwd(),
@@ -334,6 +360,7 @@ describe("motor vocacional — Oferta Educativa 2027 (13 TS · 26 situaciones)",
       pre.aficheUrl.replace(/^\//, "")
     );
     expect(fs.existsSync(aficheDiskPath)).toBe(true);
+    expect(fs.statSync(aficheDiskPath).size).toBeGreaterThan(50_000);
 
     expect(INSTITUTIONAL_INFO.direccion).toContain("Alvear 1151");
     expect(INSTITUTIONAL_INFO.mapsUrl).toBe("https://maps.app.goo.gl/oKueb8FwJAL14fZn9");

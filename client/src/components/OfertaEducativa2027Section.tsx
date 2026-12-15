@@ -376,8 +376,8 @@ export function InstitutionalContactBanner({
               Canales oficiales de consulta
             </h3>
             <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-sky-100/90 sm:text-sm">
-              Ante cualquier consulta sobre las carreras o las próximas novedades de recepción
-              presencial de documentación, comunicate con el{" "}
+              Ante cualquier consulta sobre las carreras, la preinscripción online en Nexo o la
+              confirmación presencial en sede, comunicate con el{" "}
               <strong>Instituto de Educación Superior N.° 11</strong> (
               <a
                 href={INSTITUTIONAL_INFO.mapsUrl}
